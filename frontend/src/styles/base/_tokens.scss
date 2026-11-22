@@ -1,0 +1,136 @@
+// =============================================================================
+// Design tokens — exposed as CSS custom properties so themes switch at runtime.
+// Light theme is the default. Dark theme applies when the OS prefers dark and
+// the user has not chosen light, or when <html data-theme="dark"> is set.
+// =============================================================================
+
+@mixin light-theme {
+  --color-bg: #faf8f5;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f3f0ea;
+  --color-border: #e6e1d8;
+  --color-border-strong: #d4cdc1;
+
+  --color-text: #1a1917;
+  --color-text-muted: #5f5b53;
+  --color-text-subtle: #7d786f;
+
+  --color-accent: #2e3a8c;
+  --color-accent-hover: #232d70;
+  --color-accent-soft: #e9ebf7;
+  --color-on-accent: #ffffff;
+
+  --color-success: #1f7a4d;
+  --color-success-soft: #e3f2ea;
+  --color-warning: #8a5a00;
+  --color-warning-soft: #fbf0d9;
+  --color-danger: #b42318;
+  --color-danger-soft: #fbe6e4;
+
+  --color-focus: #4c5bd4;
+  --shadow-color: 30 25 15;
+}
+
+@mixin dark-theme {
+  --color-bg: #121214;
+  --color-surface: #1a1a1d;
+  --color-surface-muted: #222226;
+  --color-border: #2c2c31;
+  --color-border-strong: #3a3a40;
+
+  --color-text: #f2f0ec;
+  --color-text-muted: #a9a59d;
+  --color-text-subtle: #8d897f;
+
+  --color-accent: #8c9bff;
+  --color-accent-hover: #a6b2ff;
+  --color-accent-soft: rgb(140 155 255 / 14%);
+  --color-on-accent: #101225;
+
+  --color-success: #5cc48f;
+  --color-success-soft: rgb(92 196 143 / 14%);
+  --color-warning: #e6b450;
+  --color-warning-soft: rgb(230 180 80 / 14%);
+  --color-danger: #f08a80;
+  --color-danger-soft: rgb(240 138 128 / 14%);
+
+  --color-focus: #a6b2ff;
+  --shadow-color: 0 0 0;
+}
+
+:root {
+  @include light-theme;
+
+  color-scheme: light;
+
+  // Typography
+  --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Fraunces Variable', ui-serif, Georgia, 'Times New Roman', serif;
+
+  // Modular type scale (ratio 1.25)
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5625rem;
+  --text-2xl: 1.953rem;
+  --text-3xl: 2.441rem;
+  --text-4xl: clamp(2.441rem, 1.6rem + 3.5vw, 3.815rem);
+
+  --leading-tight: 1.15;
+  --leading-snug: 1.35;
+  --leading-normal: 1.6;
+
+  // 8pt spacing scale (with a 4px half-step)
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+
+  // Shape
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-pill: 999px;
+  --border-hairline: 1px solid var(--color-border);
+
+  // Elevation (3 levels)
+  --shadow-1: 0 1px 2px rgb(var(--shadow-color) / 6%);
+  --shadow-2: 0 2px 4px rgb(var(--shadow-color) / 4%), 0 8px 24px rgb(var(--shadow-color) / 8%);
+  --shadow-3: 0 4px 8px rgb(var(--shadow-color) / 6%), 0 24px 48px rgb(var(--shadow-color) / 14%);
+
+  // Motion
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --ease-standard: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  // Layout
+  --container-max: 72rem;
+  --container-gutter: var(--space-4);
+  --header-height: 4rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    @include dark-theme;
+
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  @include dark-theme;
+
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+}

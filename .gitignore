@@ -1,0 +1,5 @@
+# Root-level ignores (backend/ and frontend/ have their own .gitignore files)
+.claude/settings.local.json
+.DS_Store
+Thumbs.db
+*.log

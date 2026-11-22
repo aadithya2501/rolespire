@@ -1,0 +1,21 @@
+@use 'sass:map';
+
+// Mobile-first breakpoints (min-width).
+$breakpoints: (
+  sm: 36rem,  // 576px
+  md: 48rem,  // 768px
+  lg: 64rem,  // 1024px
+  xl: 80rem,  // 1280px
+);
+
+/// Applies styles from the given breakpoint upwards.
+/// @param {String} $name - one of sm | md | lg | xl
+@mixin from($name) {
+  @if not map.has-key($breakpoints, $name) {
+    @error 'Unknown breakpoint `#{$name}`.';
+  }
+
+  @media (min-width: map.get($breakpoints, $name)) {
+    @content;
+  }
+}

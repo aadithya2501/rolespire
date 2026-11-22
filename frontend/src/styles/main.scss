@@ -1,0 +1,5 @@
+// Global stylesheet: tokens, reset, and base element styles.
+// Component styles live next to each component as *.module.scss.
+@use 'base/tokens';
+@use 'base/reset';
+@use 'base/base';

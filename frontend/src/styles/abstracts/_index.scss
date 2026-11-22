@@ -1,0 +1,4 @@
+// Single entry point for SCSS modules: `@use 'abstracts' as *;`
+// Contains only Sass-time helpers (no CSS output).
+@forward 'breakpoints';
+@forward 'mixins';

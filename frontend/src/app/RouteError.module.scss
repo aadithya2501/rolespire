@@ -1,0 +1,13 @@
+.wrap {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: var(--space-4);
+  min-height: 100vh;
+  padding: var(--space-6);
+  text-align: center;
+
+  p {
+    color: var(--color-text-muted);
+  }
+}
