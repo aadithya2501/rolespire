@@ -1,0 +1,84 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer } from 'react';
+import * as authApi from '@/api/auth';
+import { onUnauthenticated } from '@/api/client';
+
+/**
+ * Session state for the whole app.
+ *   status: 'loading' (checking the session) | 'authenticated' | 'guest'
+ */
+const AuthContext = createContext(null);
+
+const initialState = { status: 'loading', user: null };
+
+function reducer(state, action) {
+  switch (action.type) {
+    case 'signedIn':
+      return { status: 'authenticated', user: action.user };
+    case 'signedOut':
+      return { status: 'guest', user: null };
+    default:
+      throw new Error(`Unknown auth action: ${action.type}`);
+  }
+}
+
+export function AuthProvider({ children }) {
+  const [state, dispatch] = useReducer(reducer, initialState);
+
+  // Restore the session on first load.
+  useEffect(() => {
+    const controller = new AbortController();
+
+    authApi.fetchCurrentUser({ signal: controller.signal }).then(
+      (user) => dispatch({ type: 'signedIn', user }),
+      (error) => {
+        if (error?.name !== 'AbortError') dispatch({ type: 'signedOut' });
+      },
+    );
+
+    return () => controller.abort();
+  }, []);
+
+  // Any 401 from the API means the session ended (expired, signed out elsewhere).
+  useEffect(() => onUnauthenticated(() => dispatch({ type: 'signedOut' })), []);
+
+  const login = useCallback(async (credentials) => {
+    const user = await authApi.login(credentials);
+    dispatch({ type: 'signedIn', user });
+    return user;
+  }, []);
+
+  const register = useCallback(async (data) => {
+    const user = await authApi.register(data);
+    dispatch({ type: 'signedIn', user });
+    return user;
+  }, []);
+
+  const logout = useCallback(async () => {
+    try {
+      await authApi.logout();
+    } finally {
+      // Even if the request fails, the user asked to leave: clear local state.
+      dispatch({ type: 'signedOut' });
+    }
+  }, []);
+
+  const value = useMemo(
+    () => ({
+      ...state,
+      isAuthenticated: state.status === 'authenticated',
+      login,
+      register,
+      logout,
+    }),
+    [state, login, register, logout],
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+/** @returns {{ status: string, user: object|null, isAuthenticated: boolean, login: Function, register: Function, logout: Function }} */
+export function useAuth() {
+  const context = useContext(AuthContext);
+  if (!context) throw new Error('useAuth must be used inside <AuthProvider>.');
+  return context;
+}

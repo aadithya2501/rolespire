@@ -15,3 +15,7 @@
 | 11 | 2026-11-22 | Self-hosted fonts via `@fontsource-variable/manrope` + `fraunces` | Static font files only (no JS); avoids a Google Fonts runtime request. |
 | 12 | 2026-11-22 | `useFetch(loader, key)` takes a primitive key instead of a deps array | Satisfies React Compiler lint rules; keys map naturally to URL query strings. |
 | 13 | 2026-11-22 | "Hireline" is a working brand name | Placeholder, defined once in `frontend/src/config.js`. |
+| 14 | 2026-11-22 | Employers add company details after signup (Phase 2 onboarding), not on the register form | Keeps signup fast and identical for both roles. |
+| 15 | 2026-11-22 | `role` is not mass assignable; only `RegisterUser` sets it | A crafted request can never self-assign `admin`. |
+| 16 | 2026-11-22 | Password reset signs the account out of all sessions | A reset usually means the old password may be known to someone else. |
+| 17 | 2026-11-22 | Required-field asterisk drawn with CSS, not in label text | Keeps accessible names clean ("Email", not "Email *"); `required` is announced natively. |

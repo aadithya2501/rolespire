@@ -4,8 +4,8 @@ Each phase follows: **Plan → Feedback → Execute → Unit/feature tests → R
 
 | # | Phase | Scope | Status |
 |---|---|---|---|
-| 0 | Foundation | Scaffold backend + frontend, Sanctum/CORS, design tokens, base primitives, fetch client, smoke tests | Done — in review |
-| 1 | Auth & roles | Register (seeker/employer), login/logout, `/auth/me`, role guards (API + SPA), password reset (log mailer) | Pending |
+| 0 | Foundation | Scaffold backend + frontend, Sanctum/CORS, design tokens, base primitives, fetch client, smoke tests | Done |
+| 1 | Auth & roles | Register (seeker/employer), login/logout, `/auth/me`, role guards (API + SPA), password reset (log mailer) | Done — in review |
 | 2 | Employer job management | Company profile + logo, create/edit/publish/close/archive listings, employer listings table | Pending |
 | 3 | Job search | Public search: keyword (FULLTEXT), location, job type, work mode, salary range + currency, industry, experience; sorting; URL-synced filters; job detail | Pending |
 | 4 | Applications & resumes | Resume upload/manage (PDF/DOCX), apply flow, resume snapshot, status state machine + timeline, domain events | Pending |

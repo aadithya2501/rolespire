@@ -1,0 +1,117 @@
+@use 'abstracts' as *;
+
+.fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.legend {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.options {
+  display: grid;
+  gap: var(--space-3);
+
+  @include from(sm) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.option {
+  position: relative;
+  display: flex;
+  cursor: pointer;
+}
+
+.input {
+  @include visually-hidden;
+}
+
+.card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+
+  @include transition(border-color, box-shadow, background-color);
+
+  &:hover {
+    border-color: var(--color-text-subtle);
+  }
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-bottom: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+
+  @include transition(background-color, color);
+}
+
+.title {
+  font-weight: 700;
+  font-size: var(--text-sm);
+}
+
+.description {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  line-height: var(--leading-snug);
+}
+
+.check {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  opacity: 0;
+  transform: scale(0.6);
+
+  @include transition(opacity, transform);
+}
+
+.input:checked + .card {
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent-soft) 45%, var(--color-surface));
+  box-shadow: 0 0 0 1px var(--color-accent);
+
+  .icon {
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+  }
+
+  .check {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.input:focus-visible + .card {
+  @include focus-ring;
+}
+
+.error {
+  margin-top: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+}

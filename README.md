@@ -30,6 +30,10 @@ npm run dev     # http://localhost:5173
 
 Create the databases first: `job_portal` (app) and `job_portal_test` (MySQL-specific tests).
 
+Demo accounts (`php artisan db:seed`): `seeker@jobportal.test` and `employer@jobportal.test`,
+both with the password `Password1`. Password-reset emails are written to
+`backend/storage/logs/laravel.log` in development (mail driver `log`).
+
 ## Tests & quality
 
 ```powershell

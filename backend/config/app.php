@@ -55,6 +55,13 @@ return [
     'url' => env('APP_URL', 'http://localhost'),
 
     /*
+    | Origin of the React SPA. Used for password-reset links and guest
+    | redirects. FRONTEND_URL may list several origins for CORS; the first
+    | one is the canonical public URL.
+    */
+    'frontend_url' => rtrim(explode(',', (string) env('FRONTEND_URL', 'http://localhost:5173'))[0], '/'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------

@@ -1,10 +1,30 @@
 import { Link, NavLink } from 'react-router';
-import { Button, Icon } from '@/components';
+import { Button, Icon, Skeleton } from '@/components';
 import { APP_NAME } from '@/config';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { UserMenu } from '@/features/auth/components/UserMenu';
 import { useTheme } from '@/hooks/useTheme';
 import styles from './SiteHeader.module.scss';
 
 const navClass = ({ isActive }) => [styles.navLink, isActive && styles.active].filter(Boolean).join(' ');
+
+function AccountActions() {
+  const { status } = useAuth();
+
+  if (status === 'loading') return <Skeleton width="7rem" height="2.25rem" radius="999px" />;
+  if (status === 'authenticated') return <UserMenu />;
+
+  return (
+    <>
+      <Button to="/login" variant="ghost" size="sm" className={styles.signIn}>
+        Sign in
+      </Button>
+      <Button to="/register" size="sm">
+        Get started
+      </Button>
+    </>
+  );
+}
 
 export function SiteHeader() {
   const { theme, toggleTheme } = useTheme();
@@ -38,12 +58,7 @@ export function SiteHeader() {
           >
             <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={18} />
           </button>
-          <Button to="/login" variant="ghost" size="sm" className={styles.signIn}>
-            Sign in
-          </Button>
-          <Button to="/register" size="sm">
-            Get started
-          </Button>
+          <AccountActions />
         </div>
       </div>
     </header>

@@ -76,11 +76,25 @@ export function buildUrl(path, query = {}) {
   return url.toString();
 }
 
+const unauthenticatedListeners = new Set();
+
+/**
+ * Subscribes to "session is no longer valid" (any 401 response).
+ * @returns {() => void} unsubscribe
+ */
+export function onUnauthenticated(listener) {
+  unauthenticatedListeners.add(listener);
+  return () => unauthenticatedListeners.delete(listener);
+}
+
 let csrfRequest = null;
 
-/** Ensures the Sanctum CSRF cookie exists (concurrent callers share one request). */
-export async function ensureCsrfCookie() {
-  if (readCookie(XSRF_COOKIE)) return;
+/**
+ * Ensures the Sanctum CSRF cookie exists (concurrent callers share one request).
+ * @param {{ force?: boolean }} [options] force=true fetches a fresh token
+ */
+export async function ensureCsrfCookie({ force = false } = {}) {
+  if (!force && readCookie(XSRF_COOKIE)) return;
 
   csrfRequest ??= fetch(`${API_ORIGIN}/sanctum/csrf-cookie`, {
     credentials: 'include',
@@ -106,10 +120,30 @@ async function parseBody(response) {
 /**
  * Performs an API request.
  * @param {string} path Path relative to /api/v1, e.g. "jobs"
- * @param {{ method?: string, body?: unknown, query?: object, signal?: AbortSignal, headers?: object }} [options]
+ * @param {{ method?: string, body?: unknown, query?: object, signal?: AbortSignal,
+ *           headers?: object, skipAuthEvent?: boolean }} [options]
+ *   skipAuthEvent: don't broadcast a 401 (used when probing the session).
  * @returns {Promise<any>} Parsed JSON body, or null for 204 responses
  */
-export async function request(path, { method = 'GET', body, query, signal, headers = {} } = {}) {
+export async function request(path, options = {}) {
+  try {
+    return await send(path, options);
+  } catch (error) {
+    // 419 = CSRF token mismatch (usually an expired token). Refresh it and retry once.
+    if (error instanceof ApiError && error.status === 419 && !options.isRetry) {
+      await ensureCsrfCookie({ force: true });
+      return send(path, { ...options, isRetry: true });
+    }
+
+    if (error instanceof ApiError && error.isUnauthenticated && !options.skipAuthEvent) {
+      unauthenticatedListeners.forEach((listener) => listener(error));
+    }
+
+    throw error;
+  }
+}
+
+async function send(path, { method = 'GET', body, query, signal, headers = {} } = {}) {
   const verb = method.toUpperCase();
 
   if (!SAFE_METHODS.has(verb)) {

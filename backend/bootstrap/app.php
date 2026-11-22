@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\EnsureGuest;
+use App\Http\Middleware\EnsureRole;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -16,6 +18,14 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Sanctum SPA auth: requests from the SPA origin get session + CSRF protection.
         $middleware->statefulApi();
+
+        $middleware->alias([
+            'role' => EnsureRole::class,
+            'guest.api' => EnsureGuest::class,
+        ]);
+
+        // API clients get a JSON 401; this only matters for browser navigation.
+        $middleware->redirectGuestsTo(fn () => config('app.frontend_url').'/login');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // The API never renders HTML error pages: every api/* error is JSON,

@@ -1,0 +1,103 @@
+import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Alert, Button, PasswordField, TextField } from '@/components';
+import { useForm } from '@/hooks/useForm';
+import { isEmail, isStrongPassword } from '@/lib/validation';
+import { RoleSelector } from '../components/RoleSelector';
+import { useAuth } from '../AuthProvider';
+import { dashboardPath, ROLES } from '../roles';
+import styles from './AuthPage.module.scss';
+
+function validate(values) {
+  const errors = {};
+  if (!values.role) errors.role = 'Choose whether you are looking for work or hiring.';
+  if (values.name.trim().length < 2) errors.name = 'Enter your full name.';
+  if (!isEmail(values.email)) errors.email = 'Enter a valid email address.';
+  if (!isStrongPassword(values.password)) errors.password = 'Your password does not meet all the requirements yet.';
+  if (values.password_confirmation !== values.password) errors.password_confirmation = 'Passwords do not match.';
+  return errors;
+}
+
+export function RegisterPage() {
+  const { register } = useAuth();
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const presetRole = Object.values(ROLES).includes(params.get('role')) && params.get('role') !== ROLES.ADMIN
+    ? params.get('role')
+    : '';
+
+  const { values, errors, formError, isSubmitting, handleChange, handleSubmit } = useForm(
+    { role: presetRole, name: '', email: '', password: '', password_confirmation: '' },
+    {
+      validate,
+      onSubmit: async (data) => {
+        const user = await register(data);
+        navigate(dashboardPath(user.role), { replace: true });
+      },
+    },
+  );
+
+  return (
+    <>
+      <header className={styles.header}>
+        <h1>Create your account</h1>
+        <p>It takes less than a minute. No credit card, no spam.</p>
+      </header>
+
+      <form className={styles.form} onSubmit={handleSubmit} noValidate>
+        {formError && <Alert tone="danger">{formError}</Alert>}
+
+        <RoleSelector value={values.role} onChange={handleChange} error={errors.role} />
+
+        <TextField
+          label="Full name"
+          name="name"
+          autoComplete="name"
+          value={values.name}
+          onChange={handleChange}
+          error={errors.name}
+          required
+        />
+
+        <TextField
+          label="Email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          value={values.email}
+          onChange={handleChange}
+          error={errors.email}
+          required
+        />
+
+        <PasswordField
+          label="Password"
+          name="password"
+          autoComplete="new-password"
+          value={values.password}
+          onChange={handleChange}
+          error={errors.password}
+          showRules
+          required
+        />
+
+        <PasswordField
+          label="Confirm password"
+          name="password_confirmation"
+          autoComplete="new-password"
+          value={values.password_confirmation}
+          onChange={handleChange}
+          error={errors.password_confirmation}
+          required
+        />
+
+        <Button type="submit" size="lg" block isLoading={isSubmitting}>
+          Create account
+        </Button>
+      </form>
+
+      <p className={styles.footer}>
+        Already have an account? <Link to="/login">Sign in</Link>
+      </p>
+    </>
+  );
+}

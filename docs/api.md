@@ -67,3 +67,63 @@ Status codes: `200/201` success, `204` no content, `401` unauthenticated, `403` 
 | `sort` | `relevance` \| `newest` \| `salary_desc` | `newest` |
 
 Detailed request/response examples are added to this file as each phase ships.
+
+---
+
+## Authentication (Phase 1)
+
+Session-based (Sanctum SPA mode). Every write first needs the CSRF cookie:
+`GET /sanctum/csrf-cookie` → sets `XSRF-TOKEN`; send it back as `X-XSRF-TOKEN`.
+Requests must come from a stateful origin (`SANCTUM_STATEFUL_DOMAINS`) with `credentials: 'include'`.
+
+**User object** (returned as `{ "data": User }`)
+```json
+{
+  "id": 7,
+  "name": "Priya Nair",
+  "email": "priya@example.com",
+  "role": "employer",
+  "role_label": "Employer",
+  "avatar_url": null,
+  "email_verified": false,
+  "created_at": "2026-11-22T06:10:00+00:00"
+}
+```
+
+### `POST /auth/register` — guest · throttle 10/min/IP
+```json
+{ "name": "Priya Nair", "email": "priya@example.com", "password": "Secret123",
+  "password_confirmation": "Secret123", "role": "employer" }
+```
+`201` → `{ "data": User }` and the user is signed in.
+`422` on validation (`role` must be `seeker` or `employer`; password ≥ 8 chars, mixed case, a number; email unique).
+`409` if already signed in.
+
+### `POST /auth/login` — guest · throttle 10/min/IP + 5 failures/min per email+IP
+```json
+{ "email": "priya@example.com", "password": "Secret123", "remember": true }
+```
+`200` → `{ "data": User }`. Wrong credentials → `422` with `errors.email` (same message
+whether or not the email exists). Too many failures → `429`. Already signed in → `409`.
+
+### `POST /auth/logout` — auth
+`204`. Invalidates the session and rotates the CSRF token.
+
+### `GET /auth/me` — auth
+`200` → `{ "data": User }`, or `401` when signed out.
+
+### `POST /auth/forgot-password` — throttle 10/min/IP
+`{ "email": "priya@example.com" }` → always `200`
+`{ "message": "If an account exists for that email, we have sent a link to reset the password." }`.
+The emailed link opens `FRONTEND_URL/reset-password?token=…&email=…`. Tokens expire after 60 minutes.
+
+### `POST /auth/reset-password` — throttle 10/min/IP
+```json
+{ "token": "…", "email": "priya@example.com", "password": "NewSecret1", "password_confirmation": "NewSecret1" }
+```
+`200` → `{ "message": "Your password has been reset." }` and every existing session for the
+account is ended. Invalid/expired token → `422` with `errors.email`.
+
+### Role-gated routes
+Middleware `role:employer` / `role:seeker` (after `auth:sanctum`) returns `403`
+`{ "message": "Your account does not have access to this area." }` for other roles.

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { jsonResponse } from '@/test/http';
-import { ApiError, api, buildUrl } from './client';
+import { ApiError, api, buildUrl, onUnauthenticated } from './client';
 
 describe('buildUrl', () => {
   it('prefixes the versioned API base and serialises arrays Laravel-style', () => {
@@ -97,6 +97,40 @@ describe('request', () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
 
     await expect(api.get('health')).rejects.toMatchObject({ status: 0 });
+  });
+
+  it('refreshes the CSRF token and retries once on 419', async () => {
+    document.cookie = 'XSRF-TOKEN=stale; path=/';
+    let attempts = 0;
+    const fetchMock = vi.fn(async (url) => {
+      if (String(url).endsWith('/sanctum/csrf-cookie')) {
+        document.cookie = 'XSRF-TOKEN=fresh; path=/';
+        return new Response(null, { status: 204 });
+      }
+      attempts += 1;
+      return attempts === 1 ? jsonResponse({ message: 'CSRF token mismatch.' }, 419) : jsonResponse({ ok: true });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(api.post('auth/logout')).resolves.toEqual({ ok: true });
+
+    const retry = fetchMock.mock.calls.at(-1)[1];
+    expect(retry.headers['X-XSRF-TOKEN']).toBe('fresh');
+    expect(attempts).toBe(2);
+  });
+
+  it('notifies listeners on 401 unless asked not to', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({ message: 'Unauthenticated.' }, 401)));
+    const listener = vi.fn();
+    const unsubscribe = onUnauthenticated(listener);
+
+    await api.get('auth/me', { skipAuthEvent: true }).catch(() => {});
+    expect(listener).not.toHaveBeenCalled();
+
+    await api.get('seeker/applications').catch(() => {});
+    expect(listener).toHaveBeenCalledTimes(1);
+
+    unsubscribe();
   });
 
   it('returns null for 204 responses', async () => {

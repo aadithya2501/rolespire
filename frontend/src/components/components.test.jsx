@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
-import { Badge, Button, Icon, TextField } from '.';
+import { Alert, Badge, Button, Checkbox, Icon, PasswordField, TextField } from '.';
 
 describe('Button', () => {
   it('renders a button with type="button" by default', () => {
@@ -40,6 +41,46 @@ describe('TextField', () => {
     const input = screen.getByLabelText('Email');
     expect(input).toHaveAttribute('aria-invalid', 'true');
     expect(input).toHaveAccessibleDescription('Enter a valid email.');
+  });
+});
+
+describe('PasswordField', () => {
+  it('toggles visibility', async () => {
+    const user = userEvent.setup();
+    render(<PasswordField label="Password" value="" onChange={() => {}} />);
+
+    const input = screen.getByLabelText('Password');
+    expect(input).toHaveAttribute('type', 'password');
+
+    await user.click(screen.getByRole('button', { name: 'Show password' }));
+    expect(input).toHaveAttribute('type', 'text');
+    expect(screen.getByRole('button', { name: 'Hide password' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('shows which password rules are met', () => {
+    render(<PasswordField label="Password" value="secret12" onChange={() => {}} showRules />);
+
+    expect(screen.getByText('At least 8 characters')).toHaveTextContent('(met)');
+    expect(screen.getByText('Upper and lower case letters')).toHaveTextContent('(not met)');
+    expect(screen.getByText('At least one number')).toHaveTextContent('(met)');
+  });
+});
+
+describe('Checkbox', () => {
+  it('is a labelled native checkbox', async () => {
+    const user = userEvent.setup();
+    render(<Checkbox label="Keep me signed in" />);
+
+    const box = screen.getByRole('checkbox', { name: 'Keep me signed in' });
+    await user.click(box);
+    expect(box).toBeChecked();
+  });
+});
+
+describe('Alert', () => {
+  it('announces danger alerts immediately', () => {
+    render(<Alert tone="danger">Nope</Alert>);
+    expect(screen.getByRole('alert')).toHaveTextContent('Nope');
   });
 });
 
