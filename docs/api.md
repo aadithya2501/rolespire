@@ -28,9 +28,8 @@ Status codes: `200/201` success, `204` no content, `401` unauthenticated, `403` 
 | POST | `/auth/reset-password` | guest | 1 |
 | GET | `/jobs` | public | 3 |
 | GET | `/jobs/{slug}` | public | 3 |
-| GET | `/industries` | public | 2 |
+| GET | `/reference-data` | public | 2 |
 | GET | `/skills?q=` | public | 2 |
-| GET | `/currencies` | public | 2 |
 | GET | `/companies/{slug}` | public | 3 |
 | GET / PUT | `/employer/company` | employer | 2 |
 | GET | `/employer/jobs?status=` | employer | 2 |
@@ -57,16 +56,60 @@ Status codes: `200/201` success, `204` no content, `401` unauthenticated, `403` 
 |---|---|---|
 | `q` | string | `react developer` |
 | `country` | ISO alpha-2 | `IN` |
-| `location` | string (city/state) | `Bengaluru` |
+| `location` | string (city/state, partial match; `Remote` = remote jobs) | `Bengaluru` |
 | `employment_type[]` | enum | `full_time` |
 | `work_mode[]` | enum | `remote` |
 | `industry[]` | slug | `information-technology` |
 | `experience_level[]` | enum | `mid` |
 | `currency` | ISO 4217 (default `INR`) | `INR` |
 | `salary_min`, `salary_max` | int, annual, in `currency` | `600000` |
-| `sort` | `relevance` \| `newest` \| `salary_desc` | `newest` |
+| `sort` | `relevance` (default with `q`) \| `newest` (default) \| `salary` | `newest` |
+| `page` | int, 20 per page | `2` |
 
-Detailed request/response examples are added to this file as each phase ships.
+Rules: only **open** jobs (published and not past `expires_at`). Keywords use MySQL FULLTEXT on
+title + description (LIKE fallback for words under 3 characters) and also match company names.
+A salary filter compares **yearly** amounts in **one** currency and matches any overlap; jobs
+with a hidden salary never match a salary filter and sort last by salary.
+
+**Public job object**
+```json
+{ "id": 1, "slug": "senior-react-developer-bengaluru-hu7tfk", "title": "Senior React Developer",
+  "company": { "name": "Kaveri Labs", "slug": "kaveri-labs", "logo_url": null },
+  "industry": { "name": "Information Technology & Software", "slug": "information-technology-software" },
+  "employment_type": "full_time", "employment_type_label": "Full-time",
+  "work_mode": "hybrid", "work_mode_label": "Hybrid",
+  "experience_level": "senior", "experience_level_label": "Senior (5–10 yrs)",
+  "location_city": "Bengaluru", "location_state": "Karnataka", "location_country": "IN",
+  "salary": { "min": 1800000, "max": 2800000, "currency": "INR", "period": "year" },
+  "excerpt": "Join the team building…", "is_open": true,
+  "published_at": "…", "expires_at": "…" }
+```
+`salary` is `null` when hidden or not given. Lists carry `excerpt`; the job page carries
+`description` (sanitised HTML) and `skills` instead.
+
+### `GET /jobs/{slug}`
+`{ "data": Job, "more_from_company": [Job] }` (up to 4). Published **and closed** jobs are
+viewable (`is_open: false` for closed); drafts and archived jobs are `404`.
+
+### `GET /companies/{slug}`
+`{ "data": { name, slug, industry, size_label, website, logo_url, description, headquarters_* },
+"jobs": [Job] }` — open jobs only, newest first.
+
+## Pages served by Laravel (Phase 3)
+
+Laravel serves the built React app (`frontend` → `backend/public/spa`) for every page URL and
+adds page-specific head tags, so link previews and crawlers see real content:
+
+| URL | Head tags | Status |
+|---|---|---|
+| `/jobs/{slug}` (open) | job title, description, canonical, Open Graph, **JobPosting JSON-LD** | 200 |
+| `/jobs/{slug}` (closed) | as above, `noindex`, no JSON-LD | 200 |
+| `/jobs/{slug}` (other) | "Job not found", `noindex` | 404 |
+| `/companies/{slug}` | company name and description | 200 / 404 |
+| `/employer/*`, `/seeker`, sign-in pages | defaults, `noindex` | 200 |
+| unknown paths | "Page not found", `noindex` | 404 |
+| `/robots.txt` | private areas disallowed, `Sitemap:` line | 200 |
+| `/sitemap.xml` | home, `/jobs`, every open job and its company | 200 |
 
 ---
 

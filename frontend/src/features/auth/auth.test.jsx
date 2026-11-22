@@ -39,7 +39,7 @@ describe('route guards', () => {
     const router = renderApp('/employer');
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/seeker'));
-    expect(await screen.findByRole('heading', { name: 'Welcome, Asha' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument();
   });
 
   it('keeps signed-in users away from the login page', async () => {
@@ -74,7 +74,8 @@ describe('login', () => {
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/employer'));
-    expect(await screen.findByRole('heading', { name: 'Welcome, Rohan' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Overview' })).toBeInTheDocument();
+    expect(screen.getByText(/Signed in as Rohan/)).toBeInTheDocument();
     expect(sentBody(api, 'POST', 'auth/login')).toEqual({
       email: 'rohan@example.com',
       password: 'Secret123',

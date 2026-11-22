@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { ConfirmDialog, FileDropzone, RichTextEditor, SelectField, Tabs, TagInput } from '.';
+import { CheckboxGroup, ConfirmDialog, FileDropzone, RangeSlider, RichTextEditor, SelectField, Tabs, TagInput } from '.';
 
 function ControlledTags({ fetchSuggestions, max, initial = [] }) {
   const [tags, setTags] = useState(initial);
@@ -117,6 +117,53 @@ describe('Tabs', () => {
     screen.getByRole('tab', { name: 'All 3' }).focus();
     await user.keyboard('{ArrowLeft}');
     expect(onChange).toHaveBeenLastCalledWith('draft');
+  });
+});
+
+describe('RangeSlider', () => {
+  function Controlled({ onChange }) {
+    const [value, setValue] = useState([100, 400]);
+    return (
+      <RangeSlider
+        label="Salary"
+        min={0}
+        max={500}
+        step={50}
+        value={value}
+        onChange={(next) => {
+          setValue(next);
+          onChange(next);
+        }}
+        formatValue={(n) => `₹${n}`}
+      />
+    );
+  }
+
+  it('has two labelled handles that announce formatted values and cannot cross', () => {
+    const onChange = vi.fn();
+    render(<Controlled onChange={onChange} />);
+
+    const low = screen.getByRole('slider', { name: 'Minimum salary' });
+    const high = screen.getByRole('slider', { name: 'Maximum salary' });
+    expect(low).toHaveAttribute('aria-valuetext', '₹100');
+
+    fireEvent.change(low, { target: { value: '450' } });
+    expect(onChange).toHaveBeenLastCalledWith([350, 400]); // stops one step below the max handle
+
+    fireEvent.change(high, { target: { value: '0' } });
+    expect(onChange).toHaveBeenLastCalledWith([350, 400]);
+  });
+});
+
+describe('CheckboxGroup', () => {
+  it('shows the first options, keeps checked ones visible, and expands', async () => {
+    const user = userEvent.setup();
+    const options = ['A', 'B', 'C', 'D'].map((value) => ({ value, label: `Option ${value}` }));
+    render(<CheckboxGroup legend="Industry" options={options} value={['D']} onChange={() => {}} visible={2} />);
+
+    expect(screen.getAllByRole('checkbox')).toHaveLength(3); // A, B and the checked D
+    await user.click(screen.getByRole('button', { name: 'Show all 4' }));
+    expect(screen.getAllByRole('checkbox')).toHaveLength(4);
   });
 });
 

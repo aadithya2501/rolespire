@@ -8,13 +8,12 @@ import styles from './DashboardStub.module.scss';
  */
 export function DashboardStub({ intro, items }) {
   const { user } = useAuth();
-  const firstName = user.name.split(' ')[0];
 
   return (
     <section className={`container ${styles.wrap}`}>
       <header className={styles.header}>
         <Badge tone="accent">{user.role_label}</Badge>
-        <h1>Welcome, {firstName}</h1>
+        <h1>Dashboard</h1>
         <p>{intro}</p>
       </header>
 

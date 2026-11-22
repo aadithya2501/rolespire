@@ -27,3 +27,9 @@
 | 23 | 2026-11-23 | Listings expire after 7–90 days (default 30); hourly `jobs:close-expired` | Keeps search fresh; fires `JobListingExpired` for Phase 8 emails. |
 | 24 | 2026-11-23 | Single `GET /reference-data` endpoint instead of `/industries` + `/currencies` | One cacheable request for every form; names come from `Intl.DisplayNames`. |
 | 25 | 2026-11-23 | Company logos on the public disk (raster only, no SVG) | Logos are public by nature; SVG can carry scripts. Requires `php artisan storage:link`. |
+| 26 | 2026-11-23 | Laravel serves the built React app (one origin) and injects per-page head tags | Shared job links and Google for Jobs need real content without JavaScript; one origin also removes CORS preflights in production. |
+| 27 | 2026-11-23 | Hidden salaries never match a salary filter and sort last | Otherwise searching or sorting by pay would reveal a salary the employer hid. |
+| 28 | 2026-11-23 | Closed jobs stay viewable (with `noindex`, no JSON-LD); drafts/archived are 404 | People who saved a link see "no longer accepting applications" instead of an error. |
+| 29 | 2026-11-23 | Public search and job pages stay in the main bundle | They are where visitors land; lazy-loading them would add a request to the first view. |
+| 30 | 2026-11-23 | Design direction "newspaper jobs column": salary set as the main figure, mono dateline as signature, ink-blue accent | From the unslop pass; replaced the sparkle pill, colour glow, italic accent word, greeting titles, uppercase labels and invented quote. |
+| 31 | 2026-11-23 | `APP_NAME=Hireline` (was "Job Portal") | Server-rendered titles must match the brand the app shows. |

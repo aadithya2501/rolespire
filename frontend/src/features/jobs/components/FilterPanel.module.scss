@@ -1,0 +1,20 @@
+.panel {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.salary {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.clear {
+  justify-self: start;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-accent);
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

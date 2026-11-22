@@ -117,12 +117,11 @@
   color: var(--color-text);
   text-decoration: none;
 
-  @include transition(box-shadow, transform);
+  @include transition(border-color);
 
   &:hover {
     color: var(--color-text);
-    box-shadow: var(--shadow-2);
-    transform: translateY(-2px);
+    border-color: var(--color-border-strong);
   }
 }
 

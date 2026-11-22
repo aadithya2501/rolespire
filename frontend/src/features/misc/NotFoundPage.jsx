@@ -7,7 +7,7 @@ export function NotFoundPage() {
   return (
     <section className={`container ${styles.wrap}`}>
       <p className={styles.kicker}>404</p>
-      <h1>This page took a different job.</h1>
+      <h1>Page not found</h1>
       <p className={styles.muted}>The page you are looking for does not exist or has moved.</p>
       <Button to="/jobs" iconEnd="arrowRight">
         Browse jobs

@@ -105,8 +105,10 @@ export function EmployerOverviewPage() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <h1>Welcome, {firstName}</h1>
-        <p>{company ? `Here’s what’s happening with ${company.name}.` : 'Your hiring home.'}</p>
+        <h1>Overview</h1>
+        <p>
+          {company ? `Signed in as ${firstName}, hiring for ${company.name}.` : `Signed in as ${firstName}. Set up your company to start hiring.`}
+        </p>
       </header>
 
       {isLoading ? <Skeleton height="12rem" radius="12px" /> : company ? <Stats /> : <Onboarding />}

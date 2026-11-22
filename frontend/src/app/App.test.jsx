@@ -10,7 +10,9 @@ describe('App shell', () => {
 
     renderApp('/');
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Find work that fits your life.');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Jobs across India, by city, pay and how you work',
+    );
     expect(await screen.findByText('API online')).toBeInTheDocument();
   });
 
@@ -33,7 +35,9 @@ describe('App shell', () => {
 
     expect(router.state.location.pathname).toBe('/jobs');
     expect(router.state.location.search).toBe('?q=React+developer&location=Pune');
-    expect(await screen.findByText('Coming in Phase 3')).toBeInTheDocument();
+    // The search page picks the search up from the URL.
+    expect(await screen.findByLabelText('Job title, skill or company')).toHaveValue('React developer');
+    expect(screen.getByLabelText('Location')).toHaveValue('Pune');
   });
 
   it('renders the 404 page for unknown routes', async () => {

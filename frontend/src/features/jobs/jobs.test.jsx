@@ -1,0 +1,228 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { makePublicJob, REFERENCE_DATA, searchPage } from '@/test/fixtures';
+import { mockApi, requestsTo, UNAUTHENTICATED } from '@/test/http';
+import { renderApp } from '@/test/renderApp';
+
+const base = { 'GET auth/me': UNAUTHENTICATED, 'GET reference-data': [200, { data: REFERENCE_DATA }] };
+
+const JOBS = [
+  makePublicJob(),
+  makePublicJob({
+    id: 102,
+    slug: 'data-analyst-dubai-xyz',
+    title: 'Data Analyst',
+    work_mode: 'onsite',
+    work_mode_label: 'On-site',
+    location_city: 'Dubai',
+    location_state: null,
+    location_country: 'AE',
+    salary: { min: 14000, max: 18000, currency: 'AED', period: 'month' },
+  }),
+  makePublicJob({ id: 103, slug: 'quiet-pay-1', title: 'Quiet Pay Role', salary: null }),
+];
+
+describe('job search page', () => {
+  it('shows results with salary as the main figure and a dateline', async () => {
+    mockApi({ ...base, 'GET jobs': [200, searchPage(JOBS, { total: 3 })] });
+
+    renderApp('/jobs');
+
+    expect(await screen.findByText('3 jobs')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Senior React Developer' })).toHaveAttribute(
+      'href',
+      '/jobs/senior-react-developer-bengaluru-abc123',
+    );
+    expect(screen.getByText('₹18–28 LPA')).toBeInTheDocument();
+    expect(screen.getByText('AED 14,000 – AED 18,000 /mo')).toBeInTheDocument();
+    expect(screen.getByText('Salary not disclosed')).toBeInTheDocument();
+    expect(screen.getByText(/Kaveri Labs · Dubai, United Arab Emirates/)).toBeInTheDocument();
+    expect(screen.getAllByText(/^Posted 3 days ago · Closes in/)).toHaveLength(3);
+    expect(document.title).toBe('Find jobs · Hireline');
+  });
+
+  it('turns filter choices into the URL and the API query', async () => {
+    const api = mockApi({ ...base, 'GET jobs': [200, searchPage(JOBS)] });
+    const user = userEvent.setup();
+    const router = renderApp('/jobs?q=react');
+
+    const sidebar = await screen.findByRole('complementary', { name: 'Filters' });
+    await user.click(await within(sidebar).findByRole('checkbox', { name: 'Remote' }));
+    await user.click(within(sidebar).getByRole('checkbox', { name: 'Internship' }));
+
+    await waitFor(() => expect(router.state.location.search).toBe('?q=react&work_mode=remote&employment_type=internship'));
+    await waitFor(() => {
+      const last = requestsTo(api, 'GET', 'jobs').at(-1);
+      expect(last.searchParams.getAll('work_mode[]')).toEqual(['remote']);
+      expect(last.searchParams.getAll('employment_type[]')).toEqual(['internship']);
+      expect(last.searchParams.get('q')).toBe('react');
+    });
+    expect(document.title).toBe('react jobs · Hireline');
+  });
+
+  it('applies the salary slider after a pause, with the currency', async () => {
+    const api = mockApi({ ...base, 'GET jobs': [200, searchPage(JOBS)] });
+    const router = renderApp('/jobs');
+
+    const sidebar = await screen.findByRole('complementary', { name: 'Filters' });
+    fireEvent.change(await within(sidebar).findByRole('slider', { name: 'Minimum salary per year' }), {
+      target: { value: '1200000' },
+    });
+
+    await waitFor(() => expect(router.state.location.search).toBe('?salary_min=1200000'), { timeout: 2000 });
+    await waitFor(() => {
+      const last = requestsTo(api, 'GET', 'jobs').at(-1);
+      expect(last.searchParams.get('salary_min')).toBe('1200000');
+      expect(last.searchParams.get('currency')).toBe('INR');
+    });
+  });
+
+  it('offers sorting and runs the keyword search', async () => {
+    mockApi({ ...base, 'GET jobs': [200, searchPage(JOBS)] });
+    const user = userEvent.setup();
+    const router = renderApp('/jobs?work_mode=remote');
+
+    await user.type(await screen.findByLabelText('Job title, skill or company'), 'analyst');
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+    await waitFor(() => expect(router.state.location.search).toBe('?work_mode=remote&q=analyst'));
+
+    const sort = screen.getByLabelText('Sort by');
+    expect(sort).toHaveDisplayValue('Best match');
+    await user.selectOptions(sort, 'salary');
+    await waitFor(() => expect(router.state.location.search).toContain('sort=salary'));
+  });
+
+  it('shows an empty state that clears filters but keeps the keywords', async () => {
+    mockApi({ ...base, 'GET jobs': [200, searchPage([])] });
+    const user = userEvent.setup();
+    const router = renderApp('/jobs?q=react&work_mode=remote&salary_min=500000');
+
+    expect(await screen.findByText('No jobs match this search.')).toBeInTheDocument();
+    const clearButtons = screen.getAllByRole('button', { name: 'Clear filters' });
+    await user.click(clearButtons.at(-1));
+
+    await waitFor(() => expect(router.state.location.search).toBe('?q=react'));
+  });
+
+  it('paginates', async () => {
+    const api = mockApi({ ...base, 'GET jobs': [200, searchPage(JOBS, { total: 45, last_page: 3 })] });
+    const user = userEvent.setup();
+    const router = renderApp('/jobs');
+
+    await user.click(await screen.findByRole('button', { name: 'Next' }));
+
+    await waitFor(() => expect(router.state.location.search).toBe('?page=2'));
+    await waitFor(() => expect(requestsTo(api, 'GET', 'jobs').at(-1).searchParams.get('page')).toBe('2'));
+  });
+
+  it('opens the filters in a panel on small screens', async () => {
+    mockApi({ ...base, 'GET jobs': [200, searchPage(JOBS)] });
+    const user = userEvent.setup();
+    renderApp('/jobs?work_mode=remote');
+
+    await user.click(await screen.findByRole('button', { name: 'Filters (1)' }));
+
+    const sheet = screen.getByRole('dialog', { name: 'Filters' });
+    expect(within(sheet).getByRole('checkbox', { name: 'Remote' })).toBeChecked();
+    await user.click(within(sheet).getByRole('button', { name: /Show 3 jobs/ }));
+    expect(screen.queryByRole('dialog', { name: 'Filters' })).not.toBeInTheDocument();
+  });
+});
+
+describe('job page', () => {
+  const detail = (job, related = []) => [200, { data: job, more_from_company: related }];
+
+  it('shows the job with a cleaned description and a fact sheet', async () => {
+    const job = makePublicJob({
+      description: '<h3>About the role</h3><p onclick="steal()">Build things</p><script>alert(1)</script>',
+      skills: ['React', 'TypeScript'],
+    });
+    mockApi({ ...base, [`GET jobs/${job.slug}`]: detail(job, [makePublicJob({ id: 7, slug: 'other', title: 'Other Role' })]) });
+
+    renderApp(`/jobs/${job.slug}`);
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Senior React Developer' })).toBeInTheDocument();
+    expect(screen.getByText('Build things')).not.toHaveAttribute('onclick');
+    expect(document.querySelector('main script')).toBeNull();
+
+    const facts = screen.getByRole('complementary', { name: 'Job summary' });
+    expect(within(facts).getByText('₹18–28 LPA')).toBeInTheDocument();
+    expect(within(facts).getByText('Hybrid')).toBeInTheDocument();
+    expect(within(facts).getByRole('button', { name: 'Apply' })).toBeDisabled();
+
+    expect(screen.getByRole('link', { name: 'Kaveri Labs' })).toHaveAttribute('href', '/companies/kaveri-labs');
+    expect(screen.getByRole('heading', { name: 'More from Kaveri Labs' })).toBeInTheDocument();
+    expect(screen.getByText('TypeScript')).toBeInTheDocument();
+    expect(document.title).toBe('Senior React Developer at Kaveri Labs · Hireline');
+  });
+
+  it('says when a salary is hidden and when a job has closed', async () => {
+    const job = makePublicJob({ salary: null, is_open: false, description: '<p>Done</p>' });
+    mockApi({ ...base, [`GET jobs/${job.slug}`]: detail(job) });
+
+    renderApp(`/jobs/${job.slug}`);
+
+    expect(await screen.findByText('Not disclosed')).toBeInTheDocument();
+    expect(screen.getByText('This job is no longer accepting applications.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Apply' })).not.toBeInTheDocument();
+    expect(screen.getByText(/Posted 3 days ago · Closed/)).toBeInTheDocument();
+  });
+
+  it('handles jobs that do not exist', async () => {
+    mockApi({ ...base, 'GET jobs/missing': [404, { message: 'This job could not be found.' }] });
+
+    renderApp('/jobs/missing');
+
+    expect(await screen.findByRole('heading', { name: 'Job not found' })).toBeInTheDocument();
+    expect(document.title).toBe('Job not found · Hireline');
+  });
+});
+
+describe('company page', () => {
+  it('shows the company and its open roles', async () => {
+    mockApi({
+      ...base,
+      'GET companies/kaveri-labs': [
+        200,
+        {
+          data: {
+            name: 'Kaveri Labs',
+            slug: 'kaveri-labs',
+            industry: { name: 'Information Technology & Software', slug: 'it' },
+            size_label: '51-200 employees',
+            website: 'https://kaveri-labs.example',
+            logo_url: null,
+            description: 'Payments software.',
+            headquarters_city: 'Bengaluru',
+            headquarters_state: 'Karnataka',
+            headquarters_country: 'IN',
+          },
+          jobs: [makePublicJob()],
+        },
+      ],
+    });
+
+    renderApp('/companies/kaveri-labs');
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Kaveri Labs' })).toBeInTheDocument();
+    expect(screen.getByText(/51-200 employees · Bengaluru, Karnataka, India/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'kaveri-labs.example' })).toHaveAttribute('rel', 'noopener noreferrer nofollow');
+    expect(screen.getByRole('link', { name: 'Senior React Developer' })).toBeInTheDocument();
+  });
+});
+
+describe('home page', () => {
+  it('previews the newest real jobs', async () => {
+    mockApi({ ...base, 'GET jobs': [200, searchPage(JOBS)] });
+
+    renderApp('/');
+
+    const preview = await screen.findByRole('region', { name: 'Latest jobs' });
+    expect(await within(preview).findByRole('link', { name: /Senior React Developer/ })).toHaveAttribute(
+      'href',
+      '/jobs/senior-react-developer-bengaluru-abc123',
+    );
+    expect(within(preview).getByText('₹18–28 LPA')).toBeInTheDocument();
+  });
+});

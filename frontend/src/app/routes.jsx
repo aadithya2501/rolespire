@@ -5,7 +5,9 @@ import { GuestOnly, RequireAuth } from '@/features/auth/guards';
 import { ROLES } from '@/features/auth/roles';
 import { SeekerDashboard } from '@/features/dashboard/SeekerDashboard';
 import { HomePage } from '@/features/home/HomePage';
-import { JobsPage } from '@/features/jobs/JobsPage';
+import { CompanyPublicPage } from '@/features/jobs/pages/CompanyPublicPage';
+import { JobDetailPage } from '@/features/jobs/pages/JobDetailPage';
+import { JobSearchPage } from '@/features/jobs/pages/JobSearchPage';
 import { ComingSoon } from '@/features/misc/ComingSoon';
 import { NotFoundPage } from '@/features/misc/NotFoundPage';
 
@@ -33,7 +35,10 @@ export const routes = [
         element: <AppLayout />,
         children: [
           { index: true, element: <HomePage /> },
-          { path: 'jobs', element: <JobsPage /> },
+          // Public pages stay in the main bundle: they are where visitors land.
+          { path: 'jobs', element: <JobSearchPage /> },
+          { path: 'jobs/:slug', element: <JobDetailPage /> },
+          { path: 'companies/:slug', element: <CompanyPublicPage /> },
           { path: 'employers', element: <ComingSoon title="For employers" phase={3} /> },
           {
             element: <RequireAuth roles={[ROLES.SEEKER]} />,

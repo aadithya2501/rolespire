@@ -42,9 +42,9 @@
   --color-text-muted: #a9a59d;
   --color-text-subtle: #8d897f;
 
-  --color-accent: #8c9bff;
-  --color-accent-hover: #a6b2ff;
-  --color-accent-soft: rgb(140 155 255 / 14%);
+  --color-accent: #8fb0ff; // ink blue, readable on the dark ramp
+  --color-accent-hover: #a9c3ff;
+  --color-accent-soft: rgb(143 176 255 / 14%);
   --color-on-accent: #101225;
 
   --color-success: #5cc48f;
@@ -54,7 +54,7 @@
   --color-danger: #f08a80;
   --color-danger-soft: rgb(240 138 128 / 14%);
 
-  --color-focus: #a6b2ff;
+  --color-focus: #a9c3ff;
   --shadow-color: 0 0 0;
 }
 
@@ -66,6 +66,8 @@
   // Typography
   --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: 'Fraunces Variable', ui-serif, Georgia, 'Times New Roman', serif;
+  // System monospace for the job dateline and small meta (no extra download).
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, 'Liberation Mono', monospace;
 
   // Modular type scale (ratio 1.25)
   --text-xs: 0.75rem;
@@ -93,7 +95,7 @@
   --space-9: 6rem;
 
   // Shape
-  --radius-sm: 6px;
+  --radius-sm: 8px; // controls: buttons, inputs, rows
   --radius-md: 12px;
   --radius-pill: 999px;
   --border-hairline: 1px solid var(--color-border);

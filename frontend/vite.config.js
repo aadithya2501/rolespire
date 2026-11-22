@@ -4,8 +4,15 @@ import { defineConfig } from 'vitest/config';
 
 const src = fileURLToPath(new URL('./src', import.meta.url));
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [react()],
+  // Production build is served by Laravel: files go to backend/public/spa and
+  // are referenced under /spa/. The dev server keeps serving from "/".
+  base: command === 'build' ? '/spa/' : '/',
+  build: {
+    outDir: fileURLToPath(new URL('../backend/public/spa', import.meta.url)),
+    emptyOutDir: true,
+  },
   resolve: {
     alias: { '@': src },
   },
@@ -29,4 +36,4 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.js'],
     css: { modules: { classNameStrategy: 'non-scoped' } },
   },
-});
+}));

@@ -1,0 +1,232 @@
+@use 'abstracts' as *;
+
+.page {
+  display: grid;
+  gap: var(--space-5);
+  padding-block: var(--space-5) var(--space-8);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  justify-self: start;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--color-text);
+  }
+
+  svg {
+    transform: rotate(180deg);
+  }
+}
+
+.layout {
+  display: grid;
+  gap: var(--space-6);
+  align-items: start;
+
+  @include from(lg) {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: var(--space-7);
+  }
+}
+
+.main {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.header {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-4);
+  align-items: start;
+
+  h1 {
+    font-size: var(--text-3xl);
+  }
+}
+
+.company {
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+
+  a {
+    font-weight: 600;
+  }
+}
+
+.dateline {
+  margin-top: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+}
+
+// Typography for the employer's rich-text description.
+.prose {
+  max-width: 42rem;
+  line-height: var(--leading-normal);
+
+  > * + * {
+    margin-top: var(--space-3);
+  }
+
+  h3 {
+    margin-top: var(--space-6);
+    font-size: var(--text-lg);
+  }
+
+  ul,
+  ol {
+    padding-left: var(--space-5);
+  }
+
+  li + li {
+    margin-top: var(--space-1);
+  }
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.skills {
+  display: grid;
+  gap: var(--space-3);
+
+  h2 {
+    font-family: var(--font-sans);
+    font-size: var(--text-md);
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  li {
+    padding: var(--space-1) var(--space-3);
+    border: var(--border-hairline);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-sm);
+  }
+}
+
+.facts {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-5);
+  border: var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+
+  @include from(lg) {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-4));
+  }
+}
+
+.salaryBlock {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.factLabel {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.salary {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-variant-numeric: tabular-nums lining-nums;
+  line-height: 1.15;
+}
+
+.salaryNote {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.noSalary {
+  font-size: var(--text-lg);
+  color: var(--color-text-muted);
+}
+
+.factList {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: var(--border-hairline);
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    font-size: var(--text-sm);
+  }
+
+  dt {
+    color: var(--color-text-muted);
+  }
+
+  dd {
+    font-weight: 600;
+    text-align: right;
+  }
+}
+
+.apply {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.applyNote {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.related {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+
+  h2 {
+    font-size: var(--text-xl);
+  }
+
+  ul {
+    display: grid;
+    gap: var(--space-3);
+
+    @include from(md) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}
+
+.message {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  padding-block: var(--space-9);
+
+  h1 {
+    font-size: var(--text-3xl);
+  }
+
+  p {
+    color: var(--color-text-muted);
+  }
+}

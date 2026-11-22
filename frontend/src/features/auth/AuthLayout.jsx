@@ -29,19 +29,16 @@ export function AuthLayout() {
       </div>
 
       <aside className={styles.panel} aria-hidden="true">
-        <div className={styles.orbit} />
         <div className={styles.panelContent}>
-          <p className={styles.quote}>
-            “The right job isn’t just a salary. It’s the people, the work and the life around it.”
-          </p>
+          <p className={styles.statement}>Jobs across India, by city, pay and how you work</p>
           <ul className={styles.stats} role="list">
             <li>
               <strong>Any currency</strong>
-              <span>INR first, worldwide welcome</span>
+              <span>Salaries in rupees or what the job pays in</span>
             </li>
             <li>
               <strong>One profile</strong>
-              <span>Apply in a couple of clicks</span>
+              <span>Upload your resume once</span>
             </li>
             <li>
               <strong>Clear status</strong>

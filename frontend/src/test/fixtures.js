@@ -86,6 +86,36 @@ export function makeJob(overrides = {}) {
   };
 }
 
+/** A job as GET /jobs returns it (public shape). */
+export function makePublicJob(overrides = {}) {
+  return {
+    id: 101,
+    slug: 'senior-react-developer-bengaluru-abc123',
+    title: 'Senior React Developer',
+    company: { name: 'Kaveri Labs', slug: 'kaveri-labs', logo_url: null },
+    industry: { name: 'Information Technology & Software', slug: 'it' },
+    employment_type: 'full_time',
+    employment_type_label: 'Full-time',
+    work_mode: 'hybrid',
+    work_mode_label: 'Hybrid',
+    experience_level: 'senior',
+    experience_level_label: 'Senior (5–10 yrs)',
+    location_city: 'Bengaluru',
+    location_state: 'Karnataka',
+    location_country: 'IN',
+    salary: { min: 1800000, max: 2800000, currency: 'INR', period: 'year' },
+    excerpt: 'Join the team building the merchant dashboard.',
+    is_open: true,
+    published_at: new Date(Date.now() - 3 * 86400000).toISOString(),
+    expires_at: new Date(Date.now() + 27 * 86400000).toISOString(),
+    ...overrides,
+  };
+}
+
+export function searchPage(jobs, meta = {}) {
+  return { data: jobs, meta: { current_page: 1, last_page: 1, per_page: 20, total: jobs.length, ...meta } };
+}
+
 export function jobsPage(jobs, counts = {}) {
   return {
     data: jobs,

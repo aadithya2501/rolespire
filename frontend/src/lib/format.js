@@ -66,6 +66,24 @@ export function formatSalaryRange({ min = null, max = null, currency = DEFAULT_C
   return min !== null ? `From ${fmt(min)} ${suffix}` : `Up to ${fmt(max)} ${suffix}`;
 }
 
+/** Compact salary for slider labels: "₹12 LPA", "$85K". */
+export function formatSalaryShort(amount, currency = DEFAULT_CURRENCY) {
+  if (currency === 'INR') return `₹${toLakhs(amount)} LPA`;
+  return formatMoney(amount, currency, { compact: true });
+}
+
+/**
+ * The job dateline: "Posted 3 days ago · Closes in 4 weeks".
+ * @param {{ published_at?: string|null, expires_at?: string|null, is_open?: boolean }} job
+ */
+export function formatDateline(job, now = new Date()) {
+  const parts = [];
+  if (job.published_at) parts.push(`Posted ${formatRelativeTime(job.published_at, now)}`);
+  if (job.is_open === false) parts.push('Closed');
+  else if (job.expires_at) parts.push(`Closes ${formatRelativeTime(job.expires_at, now)}`);
+  return parts.join(' · ');
+}
+
 const RELATIVE_UNITS = [
   ['year', 60 * 60 * 24 * 365],
   ['month', 60 * 60 * 24 * 30],

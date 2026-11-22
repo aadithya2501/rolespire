@@ -1,0 +1,68 @@
+.sheet {
+  width: 100%;
+  max-width: 32rem;
+  max-height: 88vh;
+  margin: auto auto 0;
+  padding: 0;
+  border: var(--border-hairline);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+
+  &::backdrop {
+    background: rgb(15 14 12 / 45%);
+  }
+
+  &[open] {
+    animation: sheet-in var(--duration-base) var(--ease-standard);
+  }
+}
+
+.inner {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  max-height: 88vh;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-4) var(--space-3);
+  border-bottom: var(--border-hairline);
+
+  h2 {
+    font-size: var(--text-lg);
+  }
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+
+  &:hover {
+    background: var(--color-surface-muted);
+    color: var(--color-text);
+  }
+}
+
+.body {
+  overflow-y: auto;
+  padding: var(--space-4);
+}
+
+.footer {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border-top: var(--border-hairline);
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}

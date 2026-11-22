@@ -37,6 +37,16 @@ export function currencyOptions(codes = []) {
   });
 }
 
+/**
+ * Where a public job is, as one short line: "Remote", "Bengaluru",
+ * "Dubai, United Arab Emirates" (the country is only named outside India).
+ */
+export function jobPlace(job) {
+  const country = job.location_country && job.location_country !== 'IN' ? countryName(job.location_country) : null;
+  if (job.work_mode === 'remote') return ['Remote', country].filter(Boolean).join(' · ');
+  return [job.location_city ?? job.location_state, country].filter(Boolean).join(', ') || countryName(job.location_country);
+}
+
 /** "Bengaluru, Karnataka, India" — skips empty parts. */
 export function formatLocation({ city, state, country } = {}) {
   return [city, state, countryName(country)].filter(Boolean).join(', ');

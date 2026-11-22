@@ -61,7 +61,8 @@ export function readCookie(name) {
  * (the format Laravel parses); empty values are skipped.
  */
 export function buildUrl(path, query = {}) {
-  const url = new URL(`${API_BASE}/${path.replace(/^\/+/, '')}`);
+  // The base origin only matters when API_BASE is relative (same-origin production build).
+  const url = new URL(`${API_BASE}/${path.replace(/^\/+/, '')}`, window.location.origin);
 
   for (const [key, value] of Object.entries(query)) {
     const values = Array.isArray(value) ? value : [value];

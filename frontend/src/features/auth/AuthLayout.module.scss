@@ -77,22 +77,6 @@
   }
 }
 
-// Concentric rings drawn with gradients only.
-.orbit {
-  position: absolute;
-  top: -20%;
-  right: -25%;
-  width: 46rem;
-  height: 46rem;
-  border-radius: 50%;
-  background:
-    repeating-radial-gradient(
-      circle,
-      transparent 0 3.5rem,
-      color-mix(in srgb, var(--color-on-accent) 12%, transparent) 3.5rem calc(3.5rem + 1px)
-    );
-}
-
 .panelContent {
   position: relative;
   display: grid;
@@ -100,12 +84,11 @@
   padding: var(--space-8);
 }
 
-.quote {
-  max-width: 26ch;
+.statement {
+  max-width: 18ch;
   font-family: var(--font-display);
-  font-size: var(--text-2xl);
+  font-size: var(--text-3xl);
   line-height: var(--leading-tight);
-  font-style: italic;
 }
 
 .stats {

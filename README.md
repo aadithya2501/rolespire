@@ -28,8 +28,14 @@ php artisan schedule:work
 # Frontend (second terminal)
 cd frontend
 npm install
-npm run dev     # http://localhost:5173
+npm run dev     # http://localhost:5173 (hot reload, talks to the API on :8010)
 ```
+
+**Two ways to run the site:**
+- **Development:** `npm run dev` and open http://localhost:5173.
+- **As in production:** `npm run build` in `frontend` writes the app to `backend/public/spa`;
+  Laravel then serves the whole site at http://localhost:8010, adding per-page titles, link
+  previews and Google for Jobs data. Rebuild after frontend changes.
 
 Create the databases first: `job_portal` (app) and `job_portal_test` (MySQL-specific tests).
 
@@ -44,3 +50,6 @@ both with the password `Password1`. The employer owns "Kaveri Labs" with six dem
 cd backend;  php artisan test;  vendor\bin\pint --test
 cd frontend; npm test;          npm run lint
 ```
+
+The backend suite runs on SQLite, except `tests/Feature/MySql`, which needs the
+`job_portal_test` MySQL database (it is skipped when MySQL is unreachable).

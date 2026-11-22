@@ -3,7 +3,10 @@
  */
 export const APP_NAME = 'Hireline';
 
-/** Laravel API origin, without trailing slash. */
+/**
+ * Laravel API origin, without trailing slash. Empty in production builds,
+ * where Laravel serves the app and the API from the same origin.
+ */
 export const API_ORIGIN = (import.meta.env.VITE_API_URL ?? 'http://localhost:8010').replace(/\/+$/, '');
 
 /** Versioned API base used for every data request. */
