@@ -141,7 +141,7 @@ with `Intl.DisplayNames`, so only codes are sent.
   "listing_expiry": { "default": 30, "min": 7, "max": 90 },
   "max_skills_per_job": 15,
   "employment_types": [{ "value": "full_time", "label": "Full-time" }],
-  "work_modes": [], "experience_levels": [], "salary_periods": [], "company_sizes": [], "job_statuses": []
+  "work_modes": [], "experience_levels": [], "salary_periods": [], "company_sizes": []
 } }
 ```
 (This replaces the separate `/industries` and `/currencies` endpoints planned earlier.)

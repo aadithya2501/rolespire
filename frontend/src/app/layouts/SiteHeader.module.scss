@@ -11,9 +11,15 @@
 
 .inner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-5);
-  height: var(--header-height);
+  column-gap: var(--space-5);
+  min-height: var(--header-height);
+
+  @include from(md) {
+    flex-wrap: nowrap;
+    height: var(--header-height);
+  }
 }
 
 .brand {
@@ -44,12 +50,21 @@
   font-weight: 800;
 }
 
+// On phones the links drop to a second row under the logo, so they stay
+// reachable (most visitors are on mobile). From `md` they sit inline.
 .nav {
-  display: none;
+  display: flex;
   gap: var(--space-1);
+  order: 3;
+  width: calc(100% + 2 * var(--space-3));
+  margin: 0 calc(-1 * var(--space-3)) var(--space-2);
+  overflow-x: auto;
 
   @include from(md) {
-    display: flex;
+    order: 0;
+    width: auto;
+    margin: 0;
+    overflow: visible;
   }
 }
 

@@ -78,7 +78,9 @@ describe('login', () => {
     expect(sentBody(api, 'POST', 'auth/login')).toEqual({
       email: 'rohan@example.com',
       password: 'Secret123',
-      remember: true,
+      // Off by default: on a shared or cyber-café computer the next person
+      // must not inherit the session.
+      remember: false,
     });
   });
 

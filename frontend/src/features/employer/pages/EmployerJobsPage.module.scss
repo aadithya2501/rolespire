@@ -5,15 +5,8 @@
   gap: var(--space-5);
 }
 
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-
-  h1 {
-    font-size: var(--text-3xl);
-  }
+.title {
+  font-size: var(--text-3xl);
 }
 
 .toolbar {

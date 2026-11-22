@@ -7,7 +7,6 @@ namespace App\Http\Controllers\Api\V1;
 use App\Enums\CompanySize;
 use App\Enums\EmploymentType;
 use App\Enums\ExperienceLevel;
-use App\Enums\JobStatus;
 use App\Enums\SalaryPeriod;
 use App\Enums\WorkMode;
 use App\Http\Controllers\Controller;
@@ -41,7 +40,6 @@ final class ReferenceDataController extends Controller
                 'experience_levels' => ExperienceLevel::options(),
                 'salary_periods' => SalaryPeriod::options(),
                 'company_sizes' => CompanySize::options(),
-                'job_statuses' => JobStatus::options(),
             ],
         ]);
         // No HTTP caching: SPA requests start a session, so this response

@@ -396,7 +396,8 @@ function JobEditor({ job, reference, defaultIndustryId }) {
       <aside className={`${styles.card} ${styles.sticky}`} aria-label="Publishing">
         <div className={styles.headerRow}>
           <h2 className={styles.cardTitle}>Status</h2>
-          <JobStatusBadge status={status} />
+          {/* A job not yet saved has no API label; it will be created as a draft. */}
+          <JobStatusBadge status={status} label={job?.status_label ?? 'Draft'} />
         </div>
         {job?.expires_at && status === 'published' && (
           <p className={styles.muted}>Closes {formatRelativeTime(job.expires_at)}.</p>

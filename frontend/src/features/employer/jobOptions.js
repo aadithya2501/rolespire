@@ -5,18 +5,6 @@ export const EXPIRY_OPTIONS = [7, 14, 30, 60, 90].map((days) => ({
   label: `${days} days${days === 30 ? ' (recommended)' : ''}`,
 }));
 
-const EMPLOYMENT_TYPE_LABELS = {
-  full_time: 'Full-time',
-  part_time: 'Part-time',
-  contract: 'Contract',
-  internship: 'Internship',
-  temporary: 'Temporary',
-};
-
-export function labelForEmploymentType(value) {
-  return EMPLOYMENT_TYPE_LABELS[value] ?? null;
-}
-
 export const MIN_DESCRIPTION_LENGTH = 100;
 
 /** Field → human label for "what's missing before publishing" lists. */

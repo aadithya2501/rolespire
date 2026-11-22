@@ -23,7 +23,8 @@ export function LoginPage() {
   const notice = location.state?.notice;
 
   const { values, errors, formError, isSubmitting, handleChange, handleSubmit } = useForm(
-    { email: '', password: '', remember: true },
+    // "Keep me signed in" is opt-in: shared and cyber-café computers are common.
+    { email: '', password: '', remember: false },
     {
       validate,
       onSubmit: async (data) => {

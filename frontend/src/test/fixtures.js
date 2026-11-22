@@ -12,7 +12,8 @@ export const REFERENCE_DATA = {
   listing_expiry: { default: 30, min: 7, max: 90 },
   max_skills_per_job: 15,
   employment_types: [
-    { value: 'full_time', label: 'Full-time' },
+    // Distinct wording, so tests can tell API labels from hard-coded ones.
+    { value: 'full_time', label: 'Full-time role' },
     { value: 'internship', label: 'Internship' },
   ],
   work_modes: [
@@ -32,7 +33,6 @@ export const REFERENCE_DATA = {
     { value: '1-10', label: '1-10 employees' },
     { value: '51-200', label: '51-200 employees' },
   ],
-  job_statuses: [],
 };
 
 export const COMPANY = {

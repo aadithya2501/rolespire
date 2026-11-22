@@ -85,7 +85,7 @@ function Stats() {
                 <Link to={`/employer/jobs/${job.id}/edit`} className={styles.recentItem}>
                   <span className={styles.recentTitle}>{job.title}</span>
                   <span className={styles.recentMeta}>Updated {formatRelativeTime(job.updated_at)}</span>
-                  <JobStatusBadge status={job.status} />
+                  <JobStatusBadge status={job.status} label={job.status_label} />
                 </Link>
               </li>
             ))}

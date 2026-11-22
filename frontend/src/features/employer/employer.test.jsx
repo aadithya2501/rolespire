@@ -109,6 +109,21 @@ describe('job list', () => {
     );
   });
 
+  it('shows labels from the API and one "Post a job" button', async () => {
+    mockApi({
+      ...signedIn,
+      'GET employer/company': [200, { data: COMPANY }],
+      'GET employer/jobs': [200, jobsPage([makeJob({ status: 'closed', status_label: 'Closed early' })])],
+    });
+
+    renderApp('/employer/jobs');
+
+    expect(await screen.findByText('Closed early')).toBeInTheDocument();
+    // Job type label comes from /reference-data, not a copy in the frontend.
+    expect(await screen.findByText(/Full-time role/)).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Post a job' })).toHaveLength(1);
+  });
+
   it('offers only the actions each job allows', async () => {
     mockApi({
       ...signedIn,

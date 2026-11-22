@@ -18,7 +18,8 @@ import { useFetch } from '@/hooks/useFetch';
 import { formatRelativeTime, formatSalaryRange } from '@/lib/format';
 import { formatLocation } from '@/lib/locations';
 import { JobStatusBadge } from '../components/JobStatusBadge';
-import { EXPIRY_OPTIONS, labelForEmploymentType } from '../jobOptions';
+import { useReferenceData } from '@/hooks/useReferenceData';
+import { EXPIRY_OPTIONS } from '../jobOptions';
 import { useEmployer } from '../EmployerContext';
 import styles from './EmployerJobsPage.module.scss';
 import { usePageTitle } from '@/hooks/usePageTitle';
@@ -62,7 +63,7 @@ function expiryText(job) {
   return `Closes ${formatRelativeTime(job.expires_at)}`;
 }
 
-function JobRow({ job, onAction }) {
+function JobRow({ job, onAction, employmentLabels }) {
   const salary = formatSalaryRange({
     min: job.salary_min,
     max: job.salary_max,
@@ -70,7 +71,7 @@ function JobRow({ job, onAction }) {
     period: job.salary_period,
   });
   const location = job.work_mode === 'remote' ? 'Remote' : formatLocation({ city: job.location_city, country: job.location_country });
-  const meta = [labelForEmploymentType(job.employment_type), location, salary].filter(Boolean);
+  const meta = [employmentLabels[job.employment_type], location, salary].filter(Boolean);
 
   return (
     <li className={styles.row}>
@@ -82,7 +83,7 @@ function JobRow({ job, onAction }) {
       </div>
 
       <div className={styles.status}>
-        <JobStatusBadge status={job.status} />
+        <JobStatusBadge status={job.status} label={job.status_label} />
         <span className={styles.when}>{expiryText(job) ?? `Updated ${formatRelativeTime(job.updated_at)}`}</span>
       </div>
 
@@ -130,6 +131,10 @@ export function EmployerJobsPage() {
   usePageTitle('Jobs');
   const { company, isLoading: companyLoading } = useEmployer();
   const toast = useToast();
+  const { data: reference } = useReferenceData();
+  const employmentLabels = Object.fromEntries(
+    (reference?.employment_types ?? []).map((option) => [option.value, option.label]),
+  );
   const [params, setParams] = useSearchParams();
   const status = TABS.some((tab) => tab.value === params.get('status')) ? params.get('status') : 'all';
   const page = Number(params.get('page')) || 1;
@@ -229,12 +234,8 @@ export function EmployerJobsPage() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <h1>Jobs</h1>
-        <Button to="/employer/jobs/new" iconStart="plus">
-          Post a job
-        </Button>
-      </header>
+      {/* "Post a job" lives in the employer bar above, on every employer page. */}
+      <h1 className={styles.title}>Jobs</h1>
 
       <div className={styles.toolbar}>
         <Tabs
@@ -276,7 +277,12 @@ export function EmployerJobsPage() {
       ) : (
         <ul className={styles.list} role="list" aria-busy={isLoading || undefined}>
           {jobs.map((job) => (
-            <JobRow key={job.id} job={job} onAction={(type, target) => setDialog({ type, job: target })} />
+            <JobRow
+              key={job.id}
+              job={job}
+              employmentLabels={employmentLabels}
+              onAction={(type, target) => setDialog({ type, job: target })}
+            />
           ))}
         </ul>
       )}
