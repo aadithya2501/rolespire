@@ -13,16 +13,13 @@ body {
   background: var(--color-bg);
 }
 
-// Bricolage's optical-size axis is applied automatically from the font size,
-// so large headlines get tighter, finer letterforms than small ones.
 h1,
 h2,
 h3 {
   font-family: var(--font-display);
   font-weight: var(--weight-display);
-  font-optical-sizing: auto;
   line-height: var(--leading-tight);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
 }
 
 h4,
