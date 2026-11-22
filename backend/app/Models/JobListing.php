@@ -121,13 +121,11 @@ class JobListing extends Model
         return $this->belongsToMany(Skill::class)->orderBy('name');
     }
 
-    /** @param Builder<JobListing> $query */
-    public function scopeWithStatus(Builder $query, JobStatus $status): void
-    {
-        $query->where('status', $status->value);
-    }
-
-    /** Published listings whose expiry time has passed. */
+    /**
+     * Published listings whose expiry time has passed.
+     *
+     * @param  Builder<JobListing>  $query
+     */
     public function scopeExpired(Builder $query): void
     {
         $query->where('status', JobStatus::Published->value)

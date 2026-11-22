@@ -63,12 +63,6 @@ export function bodyTextLength(html) {
   return (doc.body.textContent ?? '').replace(/\s+/g, ' ').trim().length;
 }
 
-/** Visible text of an HTML fragment, whitespace collapsed. */
-export function htmlToText(html) {
-  const doc = new DOMParser().parseFromString(`<body>${html ?? ''}</body>`, 'text/html');
-  return (doc.body.textContent ?? '').replace(/\s+/g, ' ').trim();
-}
-
 function cleanChildren(parent, doc) {
   for (const node of [...parent.childNodes]) {
     cleanNode(node, doc);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bodyTextLength, htmlToText, isSafeUrl, normaliseUrl, sanitizeHtml, textToHtml } from './sanitizeHtml';
+import { bodyTextLength, isSafeUrl, normaliseUrl, sanitizeHtml, textToHtml } from './sanitizeHtml';
 
 describe('sanitizeHtml (paste cleaner)', () => {
   it('keeps the allowed formatting', () => {
@@ -46,7 +46,4 @@ describe('helpers', () => {
     );
   });
 
-  it('extracts visible text', () => {
-    expect(htmlToText('<h3>Role</h3><p>Build  &amp; ship</p>')).toBe('RoleBuild & ship');
-  });
 });

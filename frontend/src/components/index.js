@@ -9,7 +9,7 @@ export { SelectField } from './Field/SelectField';
 export { TextareaField } from './Field/TextareaField';
 export { TextField } from './Field/TextField';
 export { FileDropzone } from './FileDropzone/FileDropzone';
-export { Icon, ICON_NAMES } from './Icon/Icon';
+export { Icon } from './Icon/Icon';
 export { RichTextEditor } from './RichTextEditor/RichTextEditor';
 export { Skeleton } from './Skeleton/Skeleton';
 export { Tabs } from './Tabs/Tabs';

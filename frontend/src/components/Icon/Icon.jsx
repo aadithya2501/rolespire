@@ -45,8 +45,6 @@ const PATHS = {
   mail: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>,
 };
 
-export const ICON_NAMES = Object.keys(PATHS);
-
 export function Icon({ name, size = 20, strokeWidth = 1.75, label, className }) {
   const shape = PATHS[name];
   if (!shape) {
