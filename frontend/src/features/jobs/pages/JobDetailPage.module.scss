@@ -149,7 +149,9 @@
 .salary {
   font-family: var(--font-display);
   font-size: var(--text-2xl);
-  font-variant-numeric: tabular-nums lining-nums;
+  font-weight: var(--weight-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
   line-height: 1.15;
 }
 

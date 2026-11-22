@@ -33,3 +33,4 @@
 | 29 | 2026-11-23 | Public search and job pages stay in the main bundle | They are where visitors land; lazy-loading them would add a request to the first view. |
 | 30 | 2026-11-23 | Design direction "newspaper jobs column": salary set as the main figure, mono dateline as signature, ink-blue accent | From the unslop pass; replaced the sparkle pill, colour glow, italic accent word, greeting titles, uppercase labels and invented quote. |
 | 31 | 2026-11-23 | `APP_NAME=Hireline` (was "Job Portal") | Server-rendered titles must match the brand the app shows. |
+| 32 | 2026-11-23 | Fonts: Bricolage Grotesque (headings, salary; optical-size axis) + Geist (interface) + Geist Mono (dateline), self-hosted; replaces Fraunces + Manrope | Chosen by the user from four modern pairings. Costs ~129 kB of Latin font files on first visit (was ~62 kB), cached afterwards. |
