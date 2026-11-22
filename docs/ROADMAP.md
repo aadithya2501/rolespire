@@ -11,7 +11,7 @@ Each phase follows: **Plan → Feedback → Execute → Unit/feature tests → R
 | 4 | Applications & resumes | Resume upload/manage (PDF/DOCX), apply flow, resume snapshot, status state machine + timeline, domain events | Pending |
 | 5 | Dashboards | Seeker: profile, resumes, applications. Employer: stats, applicant pipeline, resume download | Pending |
 | 6 | Polish | Saved jobs, empty/error states, a11y audit, dark mode, performance | Pending |
-| 7 | Hardening | Rate limits review, security review, seeders, README, deployment guide | Pending |
+| 7 | Hardening | Rate limits review, **trusted proxies config** (behind a load balancer/CDN every user would otherwise share one per-IP limit), security review, seeders, README, deployment guide | Pending |
 | 8 | **Email & notifications** | SMTP, queue worker, email verification enforcement, new-applicant + status-change emails, "listing expired" email (event exists since Phase 2), HTML templates, notification preferences | **Planned — required** |
 
 ## Deferred (post-MVP)
