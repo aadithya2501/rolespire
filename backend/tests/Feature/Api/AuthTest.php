@@ -144,6 +144,17 @@ final class AuthTest extends TestCase
         }
     }
 
+    public function test_a_malformed_email_is_a_validation_error_not_a_crash(): void
+    {
+        // The rate limiter reads `email` before validation runs.
+        $this->postJson('/api/v1/auth/login', ['email' => ['a@b.c'], 'password' => 'x'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('email');
+
+        $this->postJson('/api/v1/auth/forgot-password', ['email' => ['a@b.c']])
+            ->assertUnprocessable();
+    }
+
     public function test_soft_deleted_users_cannot_log_in(): void
     {
         $user = User::factory()->create();

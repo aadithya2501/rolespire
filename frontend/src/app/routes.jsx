@@ -1,4 +1,5 @@
 import { AppLayout } from './layouts/AppLayout';
+import { lazyRoute } from './lazyRoute';
 import { RouteError } from './RouteError';
 import { GuestOnly, RequireAuth } from '@/features/auth/guards';
 import { ROLES } from '@/features/auth/roles';
@@ -16,8 +17,7 @@ import { NotFoundPage } from '@/features/misc/NotFoundPage';
 const employer = () => import('@/features/employer');
 const authScreens = () => import('@/features/auth/screens');
 
-/** Route `lazy` helper: loads `chunk` and renders its export `name`. */
-const load = (chunk, name) => async () => ({ Component: (await chunk())[name] });
+const load = (chunk, name) => lazyRoute(chunk, name);
 
 /**
  * Route table, exported separately so tests can mount it in a memory router.

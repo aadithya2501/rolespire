@@ -15,10 +15,13 @@
   align-items: center;
   column-gap: var(--space-5);
   min-height: var(--header-height);
+  // Two rows on phones: keep the top row off the screen edge.
+  padding-top: var(--space-2);
 
   @include from(md) {
     flex-wrap: nowrap;
     height: var(--header-height);
+    padding-top: 0;
   }
 }
 

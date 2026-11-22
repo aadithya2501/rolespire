@@ -38,10 +38,16 @@ class AppServiceProvider extends ServiceProvider
         // - per IP + email: stops hammering one account or inbox;
         // - per IP, generous: a college lab or office shares one IP address,
         //   so many different people must be able to sign in in the same minute.
-        RateLimiter::for('auth', fn (Request $request) => [
-            Limit::perMinute(10)->by('auth-email:'.mb_strtolower((string) $request->input('email')).'|'.$request->ip()),
-            Limit::perMinute(60)->by('auth-ip:'.$request->ip()),
-        ]);
+        RateLimiter::for('auth', function (Request $request): array {
+            // Runs before validation, so `email` may be missing or not a string.
+            $email = $request->input('email');
+            $email = is_string($email) ? mb_strtolower(trim($email)) : '';
+
+            return [
+                Limit::perMinute(10)->by("auth-email:{$email}|{$request->ip()}"),
+                Limit::perMinute(60)->by("auth-ip:{$request->ip()}"),
+            ];
+        });
     }
 
     /** Reset links open the SPA, which posts the token back to the API. */
