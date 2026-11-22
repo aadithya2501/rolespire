@@ -28,7 +28,9 @@ return [
 
     'exposed_headers' => [],
 
-    'max_age' => 0,
+    // Seconds a browser may reuse a preflight (OPTIONS) answer. Chrome caps
+    // this at 2 hours; 0 would add an extra round trip to every API call.
+    'max_age' => 7200,
 
     'supports_credentials' => true,
 

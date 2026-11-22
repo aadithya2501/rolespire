@@ -17,7 +17,7 @@ use Illuminate\Http\JsonResponse;
 
 /**
  * GET /reference-data — every dropdown option the forms need, in one
- * cacheable request. Country and currency *names* are rendered client-side
+ * request. Country and currency *names* are rendered client-side
  * with Intl.DisplayNames, so only codes are sent.
  */
 final class ReferenceDataController extends Controller
@@ -43,6 +43,9 @@ final class ReferenceDataController extends Controller
                 'company_sizes' => CompanySize::options(),
                 'job_statuses' => JobStatus::options(),
             ],
-        ])->setPublic()->setMaxAge(300);
+        ]);
+        // No HTTP caching: SPA requests start a session, so this response
+        // carries Set-Cookie and must never be stored by a shared cache.
+        // The SPA keeps the data in memory after the first load instead.
     }
 }

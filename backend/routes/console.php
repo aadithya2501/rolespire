@@ -8,4 +8,6 @@ use Illuminate\Support\Facades\Schedule;
 */
 
 // Close listings past their expiry date (fires JobListingExpired for each).
-Schedule::command('jobs:close-expired')->hourly()->withoutOverlapping();
+// The overlap lock expires after 10 minutes, so a crashed run can't block the
+// next runs for the default 24 hours.
+Schedule::command('jobs:close-expired')->hourly()->withoutOverlapping(10);

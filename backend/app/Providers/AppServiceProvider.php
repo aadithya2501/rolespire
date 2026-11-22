@@ -34,8 +34,14 @@ class AppServiceProvider extends ServiceProvider
 
     private function configureRateLimiting(): void
     {
-        // Applied to register, login, forgot/reset password.
-        RateLimiter::for('auth', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+        // Applied to register, login, forgot/reset password. Two limits:
+        // - per IP + email: stops hammering one account or inbox;
+        // - per IP, generous: a college lab or office shares one IP address,
+        //   so many different people must be able to sign in in the same minute.
+        RateLimiter::for('auth', fn (Request $request) => [
+            Limit::perMinute(10)->by('auth-email:'.mb_strtolower((string) $request->input('email')).'|'.$request->ip()),
+            Limit::perMinute(60)->by('auth-ip:'.$request->ip()),
+        ]);
     }
 
     /** Reset links open the SPA, which posts the token back to the API. */

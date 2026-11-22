@@ -31,6 +31,18 @@ final class ReferenceDataTest extends TestCase
         $this->assertContains('IN', $response->json('data.countries'));
     }
 
+    public function test_reference_data_is_never_publicly_cacheable(): void
+    {
+        // SPA requests start a session, so the response carries Set-Cookie.
+        // A "public" response could be stored by a shared cache and replayed
+        // — cookie included — to other visitors.
+        $response = $this->withHeaders(['Origin' => 'http://localhost:5173', 'Referer' => 'http://localhost:5173/'])
+            ->getJson('/api/v1/reference-data')
+            ->assertOk();
+
+        $this->assertStringNotContainsString('public', (string) $response->headers->get('Cache-Control'));
+    }
+
     public function test_skill_search_suggests_most_used_matches_first(): void
     {
         $this->seed(SkillSeeder::class);

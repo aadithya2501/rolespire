@@ -39,6 +39,17 @@ final class HealthTest extends TestCase
             ->assertHeader('Access-Control-Allow-Credentials', 'true');
     }
 
+    public function test_browsers_may_reuse_the_preflight_answer(): void
+    {
+        // Without this, the browser sends an extra OPTIONS request before
+        // every single API call.
+        $this->withHeaders([
+            'Origin' => 'http://localhost:5173',
+            'Access-Control-Request-Method' => 'GET',
+        ])->options('/api/v1/health')
+            ->assertHeader('Access-Control-Max-Age', '7200');
+    }
+
     public function test_cors_never_echoes_an_unknown_origin(): void
     {
         // With a single allowed origin the CORS layer always answers with that

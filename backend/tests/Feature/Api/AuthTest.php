@@ -132,6 +132,18 @@ final class AuthTest extends TestCase
             ->assertStatus(429);
     }
 
+    public function test_many_people_on_one_network_can_sign_in(): void
+    {
+        // A college lab or office shares one IP address. Different people
+        // signing in during the same minute must not lock each other out.
+        foreach (range(1, 12) as $i) {
+            $user = User::factory()->create(['email' => "student{$i}@example.com"]);
+
+            $this->postJson('/api/v1/auth/login', ['email' => $user->email, 'password' => 'Password1'])->assertOk();
+            $this->postJson('/api/v1/auth/logout')->assertNoContent();
+        }
+    }
+
     public function test_soft_deleted_users_cannot_log_in(): void
     {
         $user = User::factory()->create();
