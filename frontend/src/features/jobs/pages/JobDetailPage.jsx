@@ -65,8 +65,11 @@ function FactSheet({ job }) {
 export function JobDetailPage() {
   const { slug } = useParams();
   const { data, error } = useFetch((signal) => fetchJob(slug, { signal }), slug);
-  const job = data?.data;
-  const related = data?.more_from_company ?? [];
+  // useFetch keeps the previous result while the next slug loads; showing it
+  // under the new URL would display the wrong job, so treat it as loading.
+  const isCurrent = data?.data?.slug === slug;
+  const job = isCurrent ? data.data : null;
+  const related = isCurrent ? (data.more_from_company ?? []) : [];
 
   usePageTitle(job ? `${job.title} at ${job.company.name}` : error?.status === 404 ? 'Job not found' : 'Job');
 

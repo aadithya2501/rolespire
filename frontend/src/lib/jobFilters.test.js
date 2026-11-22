@@ -27,6 +27,9 @@ describe('job filters and the URL', () => {
     expect(toApiQuery({ currency: 'USD' })).toEqual({});
     expect(toApiQuery({ salary_min: 1 })).toEqual({ salary_min: 1, currency: 'INR' });
     expect(toApiQuery({ salary_min: 1, currency: 'AED' })).toEqual({ salary_min: 1, currency: 'AED' });
+    // Salary sort ranks one currency first, so it needs the currency too.
+    expect(toApiQuery({ sort: 'salary' })).toEqual({ sort: 'salary', currency: 'INR' });
+    expect(toApiQuery({ sort: 'salary', currency: 'USD' })).toEqual({ sort: 'salary', currency: 'USD' });
   });
 
   it('counts refinements and clears them while keeping the search', () => {

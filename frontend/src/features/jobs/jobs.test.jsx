@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { makePublicJob, REFERENCE_DATA, searchPage } from '@/test/fixtures';
 import { mockApi, requestsTo, UNAUTHENTICATED } from '@/test/http';
 import { renderApp } from '@/test/renderApp';
@@ -76,6 +76,44 @@ describe('job search page', () => {
       expect(last.searchParams.get('salary_min')).toBe('1200000');
       expect(last.searchParams.get('currency')).toBe('INR');
     });
+  });
+
+  it('keeps the salary slider (and its keyboard focus) after a change is applied', async () => {
+    mockApi({ ...base, 'GET jobs': [200, searchPage(JOBS)] });
+    const router = renderApp('/jobs');
+
+    const sidebar = await screen.findByRole('complementary', { name: 'Filters' });
+    const slider = await within(sidebar).findByRole('slider', { name: 'Minimum salary per year' });
+    slider.focus();
+    fireEvent.change(slider, { target: { value: '1200000' } });
+
+    await waitFor(() => expect(router.state.location.search).toBe('?salary_min=1200000'), { timeout: 2000 });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(slider.isConnected).toBe(true); // not replaced by a remount
+    expect(slider).toHaveFocus();
+    expect(slider).toHaveValue('1200000');
+  });
+
+  it('keeps a shared salary limit that is above the slider range', async () => {
+    mockApi({ ...base, 'GET jobs': [200, searchPage(JOBS)] });
+    const router = renderApp('/jobs?salary_max=8000000');
+
+    await screen.findByText('3 jobs');
+    await new Promise((resolve) => setTimeout(resolve, 600)); // past the slider's debounce
+
+    expect(router.state.location.search).toBe('?salary_max=8000000');
+  });
+
+  it('follows the URL when filters change elsewhere (back button, clear filters)', async () => {
+    mockApi({ ...base, 'GET jobs': [200, searchPage(JOBS)] });
+    const router = renderApp('/jobs?salary_min=1200000');
+
+    const sidebar = await screen.findByRole('complementary', { name: 'Filters' });
+    const slider = await within(sidebar).findByRole('slider', { name: 'Minimum salary per year' });
+    expect(slider).toHaveValue('1200000');
+
+    await router.navigate('/jobs');
+    await waitFor(() => expect(slider).toHaveValue('0'));
   });
 
   it('offers sorting and runs the keyword search', async () => {
@@ -167,6 +205,36 @@ describe('job page', () => {
     expect(screen.getByText('This job is no longer accepting applications.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Apply' })).not.toBeInTheDocument();
     expect(screen.getByText(/Posted 3 days ago · Closed/)).toBeInTheDocument();
+  });
+
+  it('does not show the previous job while the next one loads', async () => {
+    const first = makePublicJob({ description: '<p>First job</p>' });
+    const second = makePublicJob({ id: 7, slug: 'other-role', title: 'Other Role', description: '<p>Second job</p>' });
+    mockApi({
+      ...base,
+      [`GET jobs/${first.slug}`]: detail(first, [second]),
+      'GET jobs/other-role': detail(second),
+    });
+    // Hold the second job's request until we've looked at the loading state.
+    let release;
+    const gate = new Promise((resolve) => {
+      release = resolve;
+    });
+    const mockedFetch = globalThis.fetch;
+    vi.stubGlobal('fetch', async (url, init) => {
+      if (String(url).endsWith('/jobs/other-role')) await gate;
+      return mockedFetch(url, init);
+    });
+    const user = userEvent.setup();
+    renderApp(`/jobs/${first.slug}`);
+
+    await user.click(await screen.findByRole('link', { name: 'Other Role' }));
+
+    await waitFor(() => expect(screen.queryByText('First job')).not.toBeInTheDocument());
+    expect(screen.queryByRole('heading', { level: 1, name: 'Senior React Developer' })).not.toBeInTheDocument();
+
+    release();
+    expect(await screen.findByText('Second job')).toBeInTheDocument();
   });
 
   it('handles jobs that do not exist', async () => {

@@ -87,6 +87,42 @@ final class SpaTest extends TestCase
         $this->assertSame('JobPosting', $this->jsonLd($html)['@type']);
     }
 
+    public function test_dollar_signs_and_backslashes_in_job_text_survive_intact(): void
+    {
+        // preg_replace() treats "$1" and "\" in a replacement as backreferences.
+        $job = JobListing::factory()->published()->create([
+            'title' => 'Earn $100k $1 \\0 role',
+            'description_text' => 'Pay is $50/hour.',
+            'description_html' => '<p>Path C:\\jobs \\", \\"injected\\": \\"x</p>',
+        ]);
+
+        $html = $this->get("/jobs/{$job->slug}")->assertOk()->getContent();
+
+        $this->assertStringContainsString('<title>Earn $100k $1 \\0 role at ', $html);
+        $this->assertStringContainsString('content="Pay is $50/hour."', $html);
+        $schema = $this->jsonLd($html);
+        $this->assertSame('<p>Path C:\\jobs \\", \\"injected\\": \\"x</p>', $schema['description']);
+        $this->assertArrayNotHasKey('injected', $schema);
+    }
+
+    public function test_deeper_paths_under_jobs_and_companies_are_404(): void
+    {
+        $this->get('/jobs/a/b')->assertNotFound();
+        $this->get('/jobs/Foo_Bar')->assertNotFound();
+        $this->get('/companies/x/y')->assertNotFound();
+    }
+
+    public function test_page_views_do_not_create_sessions(): void
+    {
+        // Crawlers and link-preview bots send no cookies; each hit must not
+        // insert a session row.
+        $job = JobListing::factory()->published()->create();
+
+        foreach (['/', "/jobs/{$job->slug}", '/jobs?q=react', '/robots.txt', '/sitemap.xml'] as $path) {
+            $this->get($path)->assertCookieMissing(config('session.cookie'));
+        }
+    }
+
     public function test_closed_jobs_are_viewable_but_not_indexed(): void
     {
         $job = JobListing::factory()->closed()->create();

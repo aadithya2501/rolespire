@@ -68,6 +68,21 @@ final class FullTextSearchTest extends TestCase
         $this->assertSame('mysql', DB::getDriverName());
     }
 
+    public function test_symbols_short_words_and_stopwords_still_find_titles(): void
+    {
+        JobListing::factory()->published()->create(['title' => 'C++ Developer']);
+        JobListing::factory()->published()->create(['title' => 'UI/UX Designer']);
+        JobListing::factory()->published()->create(['title' => 'The Analyst']);
+
+        // InnoDB drops tokens under 3 characters, splits on "+", "/" and ".",
+        // and ignores stopwords like "the".
+        $titles = fn (string $q) => collect($this->getJson('/api/v1/jobs?q='.urlencode($q))->json('data'))->pluck('title')->all();
+
+        $this->assertSame(['C++ Developer'], $titles('C++'));
+        $this->assertSame(['UI/UX Designer'], $titles('UI UX'));
+        $this->assertSame(['The Analyst'], $titles('The Analyst'));
+    }
+
     public function test_short_keywords_fall_back_to_partial_matching(): void
     {
         JobListing::factory()->published()->create(['title' => 'Go Engineer']);

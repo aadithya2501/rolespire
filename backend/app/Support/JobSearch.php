@@ -16,9 +16,10 @@ use Illuminate\Support\Facades\DB;
  * Rules worth knowing:
  * - Only open jobs: published and not past their expiry (even if the hourly
  *   close-expired task hasn't run yet).
- * - Keywords use MySQL FULLTEXT (title + description). Other databases (the
- *   SQLite test suite) fall back to LIKE, which matches the same jobs for
- *   simple words.
+ * - Keywords use MySQL FULLTEXT (title + description) plus phrase matching;
+ *   see applyKeywords(). Other databases (the SQLite test suite) use the
+ *   phrase matching only.
+ * - Salary sort ranks the chosen currency first (amounts aren't converted).
  * - Salary filters compare yearly amounts within ONE currency, and match any
  *   overlap with the job's range. Jobs with a hidden salary never match a
  *   salary filter, so searching by pay can't reveal a hidden salary.
@@ -48,28 +49,52 @@ final class JobSearch
         $this->applyLocation($query, $filters);
         $this->applyEnumFilters($query, $filters);
         $this->applySalary($query, $filters);
-        $this->applySort($query, $filters['sort'] ?? null, $usesFullText ? $keywords : null);
+        $this->applySort(
+            $query,
+            $filters['sort'] ?? null,
+            $usesFullText ? $keywords : null,
+            $filters['currency'] ?? config('jobportal.default_currency'),
+        );
 
         return $query;
     }
 
-    /** @return bool true when MySQL FULLTEXT relevance is available for sorting */
+    /**
+     * Keyword matching. FULLTEXT is used only when at least one word is long
+     * enough for InnoDB's index (it drops words under 3 characters, splits on
+     * "+", "/" and ".", and ignores stopwords like "the"). Every query also
+     * matches the exact phrase in titles, descriptions and company names, and
+     * multi-word queries match titles containing every word, so "C++",
+     * "UI UX" and "The Analyst" still find what people expect.
+     *
+     * @return bool true when MySQL FULLTEXT relevance is available for sorting
+     */
     private function applyKeywords(Builder $query, string $keywords): bool
     {
-        $useFullText = in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)
-            && mb_strlen($keywords) >= self::MIN_FULLTEXT_LENGTH;
+        $words = preg_split('/[^\p{L}\p{N}]+/u', $keywords, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $hasIndexableWord = collect($words)->contains(fn (string $word) => mb_strlen($word) >= self::MIN_FULLTEXT_LENGTH);
 
-        $like = '%'.addcslashes($keywords, '%_\\').'%';
+        $useFullText = $hasIndexableWord && in_array(DB::getDriverName(), ['mysql', 'mariadb'], true);
+        $like = static fn (string $text) => '%'.addcslashes($text, '%_\\').'%';
+        $phrase = $like($keywords);
 
-        $query->where(function (Builder $q) use ($useFullText, $keywords, $like): void {
+        $query->where(function (Builder $q) use ($useFullText, $keywords, $phrase, $words, $like): void {
             if ($useFullText) {
                 $q->whereFullText(['title', 'description_text'], $keywords);
-            } else {
-                $q->where('title', 'like', $like)->orWhere('description_text', 'like', $like);
             }
 
-            // Company names aren't in the index; match them too ("kaveri").
-            $q->orWhereHas('company', fn (Builder $c) => $c->where('name', 'like', $like));
+            $q->orWhere('title', 'like', $phrase)
+                ->orWhere('description_text', 'like', $phrase)
+                // Company names aren't in the index; match them too ("kaveri").
+                ->orWhereHas('company', fn (Builder $c) => $c->where('name', 'like', $phrase));
+
+            if (count($words) > 1) {
+                $q->orWhere(function (Builder $all) use ($words, $like): void {
+                    foreach ($words as $word) {
+                        $all->where('title', 'like', $like($word));
+                    }
+                });
+            }
         });
 
         return $useFullText;
@@ -134,11 +159,14 @@ final class JobSearch
         }
     }
 
-    private function applySort(Builder $query, ?string $sort, ?string $fullTextKeywords): void
+    private function applySort(Builder $query, ?string $sort, ?string $fullTextKeywords, string $currency): void
     {
         if ($sort === 'salary') {
-            // Hidden salaries sort last, so their position reveals nothing.
-            $query->orderByRaw('CASE WHEN salary_visible THEN COALESCE(salary_max_annual, salary_min_annual) END IS NULL')
+            // Amounts are only comparable within one currency (no FX conversion),
+            // so the chosen currency ranks first, highest pay first. Hidden
+            // salaries sort last, so their position reveals nothing.
+            $query->orderByRaw('CASE WHEN salary_currency = ? THEN 0 ELSE 1 END', [$currency])
+                ->orderByRaw('CASE WHEN salary_visible THEN COALESCE(salary_max_annual, salary_min_annual) END IS NULL')
                 ->orderByRaw('CASE WHEN salary_visible THEN COALESCE(salary_max_annual, salary_min_annual) END DESC');
         } elseif (($sort === null || $sort === 'relevance') && $fullTextKeywords !== null) {
             $query->orderByRaw('MATCH(title, description_text) AGAINST (?) DESC', [$fullTextKeywords]);

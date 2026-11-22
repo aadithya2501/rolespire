@@ -27,9 +27,13 @@ final class SpaController extends Controller
     public function page(Request $request): Response
     {
         $path = trim($request->path(), '/');
-        $first = $path === '' ? '' : explode('/', $path)[0];
+        $segments = $path === '' ? [''] : explode('/', $path);
+        $first = $segments[0];
 
-        $known = in_array($first, config('spa.known_paths'), true);
+        // /jobs/{slug} and /companies/{slug} have their own handlers, so a
+        // deeper or malformed path under them (/jobs/a/b, /jobs/Foo_Bar) is a 404.
+        $known = in_array($first, config('spa.known_paths'), true)
+            && ! (in_array($first, ['jobs', 'companies'], true) && count($segments) > 1);
         $noindex = in_array($first, config('spa.noindex_paths'), true);
 
         if (! $known) {
@@ -122,7 +126,12 @@ final class SpaController extends Controller
             $html,
         ) ?? $html;
 
-        $html = preg_replace('#</head>#i', '    '.$meta->toHtml()."\n  </head>", $html, 1) ?? $html;
+        // Plain string insertion: preg_replace() would treat "$1" or "\" in job
+        // text as backreferences and corrupt titles and the JSON-LD.
+        $headEnd = stripos($html, '</head>');
+        if ($headEnd !== false) {
+            $html = substr_replace($html, '    '.$meta->toHtml()."\n  ", $headEnd, 0);
+        }
 
         return response($html, $status, ['Content-Type' => 'text/html; charset=UTF-8']);
     }

@@ -136,6 +136,28 @@ final class PublicJobsTest extends TestCase
         $this->assertSame(['Old, well paid', 'New, modest', 'Hidden, huge'], $this->search(['sort' => 'salary']));
     }
 
+    public function test_salary_sort_puts_the_chosen_currency_first(): void
+    {
+        $this->job(['title' => 'USD 150k', 'salary_currency' => 'USD', 'salary_max_annual' => 150_000]);
+        $this->job(['title' => 'INR 5 LPA', 'salary_currency' => 'INR', 'salary_max_annual' => 500_000]);
+        $this->job(['title' => 'INR 30 LPA', 'salary_currency' => 'INR', 'salary_max_annual' => 3_000_000]);
+
+        // Raw numbers across currencies are meaningless (500,000 INR < 150,000 USD).
+        $this->assertSame(['INR 30 LPA', 'INR 5 LPA', 'USD 150k'], $this->search(['sort' => 'salary']));
+        $this->assertSame(['USD 150k', 'INR 30 LPA', 'INR 5 LPA'], $this->search(['sort' => 'salary', 'currency' => 'USD']));
+    }
+
+    public function test_symbol_and_short_word_searches_match_titles(): void
+    {
+        $this->job(['title' => 'C++ Developer']);
+        $this->job(['title' => 'UI/UX Designer']);
+        $this->job(['title' => 'Accountant']);
+
+        $this->assertSame(['C++ Developer'], $this->search(['q' => 'C++']));
+        $this->assertSame(['UI/UX Designer'], $this->search(['q' => 'UI UX']));
+        $this->assertSame(['UI/UX Designer'], $this->search(['q' => 'UI/UX']));
+    }
+
     public function test_search_validation(): void
     {
         $this->getJson('/api/v1/jobs?'.http_build_query([

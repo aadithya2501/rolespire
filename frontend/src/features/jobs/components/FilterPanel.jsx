@@ -6,21 +6,52 @@ import { activeFilterCount, salaryRangeFor } from '@/lib/jobFilters';
 import { currencyOptions } from '@/lib/locations';
 import styles from './FilterPanel.module.scss';
 
+/** URL limits → slider position (limits beyond the slider's range are clamped). */
+function toSlider(min, max, range) {
+  return [Math.min(min ?? 0, range.max - range.step), Math.min(max ?? range.max, range.max)];
+}
+
+/**
+ * Slider position → URL limits. An end at the slider's edge means "no limit",
+ * unless the URL already held a limit beyond that edge (e.g. a shared link
+ * with ₹80 LPA), which is kept rather than silently widened.
+ */
+function toLimits([low, high], range, min, max) {
+  const lowEdge = range.max - range.step;
+  return {
+    salary_min: low <= 0 ? undefined : low === lowEdge && min > lowEdge ? min : low,
+    salary_max: high < range.max ? high : max > range.max ? max : undefined,
+  };
+}
+
 /**
  * Salary filter: currency plus a yearly range. The slider is local state and
  * only reaches the URL after the user pauses, so dragging doesn't fire a
- * search per pixel. The parent remounts it (via `key`) when the URL changes.
+ * search per pixel. It is never remounted while in use (that would drop
+ * keyboard focus or an active drag); it follows the URL when it changes
+ * elsewhere, such as "Clear filters" or the back button.
  */
 function SalaryFilter({ currency, currencies, min, max, onChange }) {
   const range = salaryRangeFor(currency);
-  const [value, setValue] = useState([min ?? 0, Math.min(max ?? range.max, range.max)]);
-  const [low, high] = useDebouncedValue(value, 400);
+  const [value, setValue] = useState(() => toSlider(min, max, range));
+  const committed = useDebouncedValue(value, 400);
 
+  // Adjust state while rendering when the URL changed from outside (React's
+  // recommended alternative to an effect). Our own commits match `committed`.
+  const [seen, setSeen] = useState({ min, max });
+  if (seen.min !== min || seen.max !== max) {
+    setSeen({ min, max });
+    const ours = toLimits(committed, range, min, max);
+    if (ours.salary_min !== min || ours.salary_max !== max) setValue(toSlider(min, max, range));
+  }
+
+  // Runs only when the debounced slider value changes, never because the URL
+  // changed (that would push the old position back over a cleared filter).
   useEffect(() => {
-    const nextMin = low > 0 ? low : undefined;
-    const nextMax = high < range.max ? high : undefined;
-    if (nextMin !== min || nextMax !== max) onChange({ salary_min: nextMin, salary_max: nextMax });
-  }, [low, high, min, max, range.max, onChange]);
+    const next = toLimits(committed, range, min, max);
+    if (next.salary_min !== min || next.salary_max !== max) onChange(next);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- see comment above
+  }, [committed]);
 
   const format = (amount) => (amount >= range.max ? `${formatSalaryShort(amount, currency)}+` : formatSalaryShort(amount, currency));
 
@@ -89,7 +120,7 @@ export function FilterPanel({ filters, reference, onChange, onClear }) {
         onChange={(value) => onChange({ experience_level: value })}
       />
       <SalaryFilter
-        key={`${currency}|${filters.salary_min ?? ''}|${filters.salary_max ?? ''}`}
+        key={currency}
         currency={currency}
         currencies={reference.currencies}
         min={filters.salary_min}

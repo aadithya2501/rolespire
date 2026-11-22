@@ -55,10 +55,13 @@ export function paramsFromFilters(filters) {
   return params;
 }
 
-/** Query for GET /jobs. The currency only matters with a salary filter. */
+/**
+ * Query for GET /jobs. The currency only matters with a salary filter or the
+ * salary sort (which ranks that currency first).
+ */
 export function toApiQuery(filters) {
   const query = { ...filters };
-  if (query.salary_min || query.salary_max) query.currency ??= DEFAULT_CURRENCY;
+  if (query.salary_min || query.salary_max || query.sort === 'salary') query.currency ??= DEFAULT_CURRENCY;
   else delete query.currency;
   return query;
 }
