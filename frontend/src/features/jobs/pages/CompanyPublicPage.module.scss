@@ -50,9 +50,9 @@
 }
 
 .count {
-  font-family: var(--font-mono);
   font-size: var(--text-sm);
-  color: var(--color-text-subtle);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
 }
 
 .muted {

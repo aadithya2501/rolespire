@@ -13,7 +13,7 @@
 
   --color-text: #1a1917;
   --color-text-muted: #5f5b53;
-  --color-text-subtle: #7d786f;
+  --color-text-subtle: #6b665d; // ≥ 4.5:1 on the page and card backgrounds (was 4:1)
 
   --color-accent: #2e3a8c;
   --color-accent-hover: #232d70;
@@ -64,17 +64,18 @@
   color-scheme: light;
 
   // Typography
-  // One family for headings and interface; headings differ by size, weight
-  // and tighter tracking rather than by typeface.
-  --font-sans: 'Host Grotesk Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: var(--font-sans);
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
+  // Figtree for all reading (large x-height, open shapes, distinct l/I/1);
+  // Bricolage Grotesque only for headings and salary figures.
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+  // System monospace (no download); not used for reading text.
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
 
   // Display weight for headings and the salary figure.
   --weight-display: 600;
 
   // Modular type scale (ratio 1.25)
-  --text-xs: 0.75rem;
+  --text-xs: 0.8125rem; // 13px: the smallest text anywhere, for readability
   --text-sm: 0.875rem;
   --text-md: 1rem;
   --text-lg: 1.25rem;

@@ -90,7 +90,7 @@
 
 .dateline {
   margin-top: var(--space-2);
-  font-family: var(--font-mono);
   font-size: var(--text-xs);
-  color: var(--color-text-subtle);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
 }
