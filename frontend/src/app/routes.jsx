@@ -1,22 +1,23 @@
 import { AppLayout } from './layouts/AppLayout';
 import { RouteError } from './RouteError';
-import { AuthLayout } from '@/features/auth/AuthLayout';
 import { GuestOnly, RequireAuth } from '@/features/auth/guards';
-import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage';
-import { LoginPage } from '@/features/auth/pages/LoginPage';
-import { RegisterPage } from '@/features/auth/pages/RegisterPage';
-import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
 import { ROLES } from '@/features/auth/roles';
 import { SeekerDashboard } from '@/features/dashboard/SeekerDashboard';
-import { EmployerLayout } from '@/features/employer/EmployerLayout';
-import { CompanyPage } from '@/features/employer/pages/CompanyPage';
-import { EmployerJobsPage } from '@/features/employer/pages/EmployerJobsPage';
-import { EmployerOverviewPage } from '@/features/employer/pages/EmployerOverviewPage';
-import { JobEditorPage } from '@/features/employer/pages/JobEditorPage';
 import { HomePage } from '@/features/home/HomePage';
 import { JobsPage } from '@/features/jobs/JobsPage';
 import { ComingSoon } from '@/features/misc/ComingSoon';
 import { NotFoundPage } from '@/features/misc/NotFoundPage';
+
+/*
+ * Code splitting: the employer area and the sign-in screens are loaded on
+ * demand, so a job seeker opening the home page doesn't download the job
+ * editor. Each group is one chunk (all its routes import the same module).
+ */
+const employer = () => import('@/features/employer');
+const authScreens = () => import('@/features/auth/screens');
+
+/** Route `lazy` helper: loads `chunk` and renders its export `name`. */
+const load = (chunk, name) => async () => ({ Component: (await chunk())[name] });
 
 /**
  * Route table, exported separately so tests can mount it in a memory router.
@@ -25,6 +26,8 @@ import { NotFoundPage } from '@/features/misc/NotFoundPage';
 export const routes = [
   {
     errorElement: <RouteError />,
+    // Shown while a lazy chunk loads on the very first page view.
+    hydrateFallbackElement: null,
     children: [
       {
         element: <AppLayout />,
@@ -41,13 +44,13 @@ export const routes = [
             children: [
               {
                 path: 'employer',
-                element: <EmployerLayout />,
+                lazy: load(employer, 'EmployerLayout'),
                 children: [
-                  { index: true, element: <EmployerOverviewPage /> },
-                  { path: 'company', element: <CompanyPage /> },
-                  { path: 'jobs', element: <EmployerJobsPage /> },
-                  { path: 'jobs/new', element: <JobEditorPage /> },
-                  { path: 'jobs/:jobId/edit', element: <JobEditorPage /> },
+                  { index: true, lazy: load(employer, 'EmployerOverviewPage') },
+                  { path: 'company', lazy: load(employer, 'CompanyPage') },
+                  { path: 'jobs', lazy: load(employer, 'EmployerJobsPage') },
+                  { path: 'jobs/new', lazy: load(employer, 'JobEditorPage') },
+                  { path: 'jobs/:jobId/edit', lazy: load(employer, 'JobEditorPage') },
                 ],
               },
             ],
@@ -56,18 +59,18 @@ export const routes = [
         ],
       },
       {
-        element: <AuthLayout />,
+        lazy: load(authScreens, 'AuthLayout'),
         children: [
           {
             element: <GuestOnly />,
             children: [
-              { path: 'login', element: <LoginPage /> },
-              { path: 'register', element: <RegisterPage /> },
-              { path: 'forgot-password', element: <ForgotPasswordPage /> },
+              { path: 'login', lazy: load(authScreens, 'LoginPage') },
+              { path: 'register', lazy: load(authScreens, 'RegisterPage') },
+              { path: 'forgot-password', lazy: load(authScreens, 'ForgotPasswordPage') },
             ],
           },
           // Reachable while signed in too: the emailed link must always work.
-          { path: 'reset-password', element: <ResetPasswordPage /> },
+          { path: 'reset-password', lazy: load(authScreens, 'ResetPasswordPage') },
         ],
       },
     ],

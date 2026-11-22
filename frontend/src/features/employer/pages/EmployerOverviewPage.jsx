@@ -7,6 +7,7 @@ import { formatRelativeTime } from '@/lib/format';
 import { JobStatusBadge } from '../components/JobStatusBadge';
 import { useEmployer } from '../EmployerContext';
 import styles from './EmployerOverviewPage.module.scss';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 function Onboarding() {
   return (
@@ -96,6 +97,7 @@ function Stats() {
 }
 
 export function EmployerOverviewPage() {
+  usePageTitle('Hiring overview');
   const { user } = useAuth();
   const { company, isLoading } = useEmployer();
   const firstName = user.name.split(' ')[0];

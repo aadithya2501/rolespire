@@ -1,0 +1,9 @@
+# Public pages (home, job search, job details) may be indexed.
+# Account areas and sign-in flows are private and have no search value.
+User-agent: *
+Disallow: /employer
+Disallow: /seeker
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password

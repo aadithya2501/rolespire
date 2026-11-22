@@ -21,6 +21,7 @@ import { JobStatusBadge } from '../components/JobStatusBadge';
 import { EXPIRY_OPTIONS, labelForEmploymentType } from '../jobOptions';
 import { useEmployer } from '../EmployerContext';
 import styles from './EmployerJobsPage.module.scss';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 const TABS = [
   { value: 'all', label: 'All' },
@@ -126,6 +127,7 @@ const DIALOGS = {
 };
 
 export function EmployerJobsPage() {
+  usePageTitle('Jobs');
   const { company, isLoading: companyLoading } = useEmployer();
   const toast = useToast();
   const [params, setParams] = useSearchParams();

@@ -17,6 +17,7 @@ import { countryOptions } from '@/lib/locations';
 import { LocationFields } from '../components/LocationFields';
 import { useEmployer } from '../EmployerContext';
 import styles from './FormPage.module.scss';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 const LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 const LOGO_MAX_BYTES = 2 * 1024 * 1024;
@@ -177,6 +178,7 @@ function LogoCard({ company, onChange }) {
 }
 
 export function CompanyPage() {
+  usePageTitle('Company profile');
   const { company, setCompany, isLoading } = useEmployer();
   const { data: reference, error } = useReferenceData();
 

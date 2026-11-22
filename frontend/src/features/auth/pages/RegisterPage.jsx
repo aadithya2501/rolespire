@@ -6,6 +6,7 @@ import { RoleSelector } from '../components/RoleSelector';
 import { useAuth } from '../AuthProvider';
 import { dashboardPath, ROLES } from '../roles';
 import styles from './AuthPage.module.scss';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 function validate(values) {
   const errors = {};
@@ -18,6 +19,7 @@ function validate(values) {
 }
 
 export function RegisterPage() {
+  usePageTitle('Create an account');
   const { register } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();

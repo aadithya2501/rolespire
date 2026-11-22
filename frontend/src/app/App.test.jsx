@@ -1,7 +1,7 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { mockApi, UNAUTHENTICATED } from '@/test/http';
+import { mockApi, requestsTo, UNAUTHENTICATED } from '@/test/http';
 import { renderApp } from '@/test/renderApp';
 
 describe('App shell', () => {
@@ -36,11 +36,39 @@ describe('App shell', () => {
     expect(await screen.findByText('Coming in Phase 3')).toBeInTheDocument();
   });
 
-  it('renders the 404 page for unknown routes', () => {
+  it('renders the 404 page for unknown routes', async () => {
     mockApi({ 'GET auth/me': UNAUTHENTICATED });
 
     renderApp('/definitely-not-a-page');
 
-    expect(screen.getByText('404')).toBeInTheDocument();
+    expect(await screen.findByText('404')).toBeInTheDocument();
+  });
+});
+
+describe('page titles', () => {
+  it.each([
+    ['/', 'Hireline · Jobs that fit your life'],
+    ['/login', 'Sign in · Hireline'],
+    ['/register', 'Create an account · Hireline'],
+    ['/definitely-not-a-page', 'Page not found · Hireline'],
+  ])('%s has its own title', async (path, title) => {
+    mockApi({ 'GET auth/me': UNAUTHENTICATED });
+
+    renderApp(path);
+
+    await waitFor(() => expect(document.title).toBe(title));
+  });
+});
+
+describe('API status indicator', () => {
+  it('is not shown, and /health not called, outside development', async () => {
+    vi.stubEnv('DEV', false);
+    const api = mockApi({ 'GET auth/me': UNAUTHENTICATED });
+
+    renderApp('/');
+
+    expect(await screen.findByRole('link', { name: 'Sign in' })).toBeInTheDocument();
+    expect(screen.queryByText(/API (online|offline)/)).not.toBeInTheDocument();
+    expect(requestsTo(api, 'GET', 'health')).toHaveLength(0);
   });
 });

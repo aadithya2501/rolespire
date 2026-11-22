@@ -1,9 +1,11 @@
 import { useSearchParams } from 'react-router';
 import { Badge } from '@/components';
 import { ComingSoon } from '@/features/misc/ComingSoon';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 /** Placeholder for the job search experience (Phase 3). */
 export function JobsPage() {
+  usePageTitle('Find jobs');
   const [params] = useSearchParams();
   const filters = [...params.entries()];
 

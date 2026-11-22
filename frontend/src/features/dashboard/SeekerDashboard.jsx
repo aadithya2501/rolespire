@@ -1,4 +1,5 @@
 import { DashboardStub } from './DashboardStub';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 const ITEMS = [
   { icon: 'search', title: 'Search jobs', text: 'Filter by location, salary, job type and industry.', phase: 3 },
@@ -7,6 +8,7 @@ const ITEMS = [
 ];
 
 export function SeekerDashboard() {
+  usePageTitle('Dashboard');
   return (
     <DashboardStub
       intro="Your job-search home. These sections switch on as each phase of the build lands."

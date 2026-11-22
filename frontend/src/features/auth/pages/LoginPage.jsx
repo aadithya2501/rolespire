@@ -5,6 +5,7 @@ import { isEmail, safeRedirect } from '@/lib/validation';
 import { useAuth } from '../AuthProvider';
 import { dashboardPath } from '../roles';
 import styles from './AuthPage.module.scss';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 function validate({ email, password }) {
   const errors = {};
@@ -14,6 +15,7 @@ function validate({ email, password }) {
 }
 
 export function LoginPage() {
+  usePageTitle('Sign in');
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();

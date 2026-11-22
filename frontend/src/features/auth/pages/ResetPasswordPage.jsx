@@ -4,6 +4,7 @@ import { Alert, Button, PasswordField } from '@/components';
 import { useForm } from '@/hooks/useForm';
 import { isStrongPassword } from '@/lib/validation';
 import styles from './AuthPage.module.scss';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 function validate(values) {
   const errors = {};
@@ -14,6 +15,7 @@ function validate(values) {
 
 /** Landing page for the emailed reset link: /reset-password?token=…&email=… */
 export function ResetPasswordPage() {
+  usePageTitle('Choose a new password');
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const token = params.get('token');

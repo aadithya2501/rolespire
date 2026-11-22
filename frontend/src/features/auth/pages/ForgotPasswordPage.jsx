@@ -5,8 +5,10 @@ import { Alert, Button, TextField } from '@/components';
 import { useForm } from '@/hooks/useForm';
 import { isEmail } from '@/lib/validation';
 import styles from './AuthPage.module.scss';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 export function ForgotPasswordPage() {
+  usePageTitle('Reset your password');
   const [sentMessage, setSentMessage] = useState(null);
 
   const { values, errors, formError, isSubmitting, handleChange, handleSubmit } = useForm(

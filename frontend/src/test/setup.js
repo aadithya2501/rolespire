@@ -6,6 +6,7 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   // Clear cookies written by tests.
   document.cookie.split('; ').forEach((row) => {
     const name = row.split('=')[0];

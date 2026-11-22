@@ -16,6 +16,7 @@ import {
   TextField,
   useToast,
 } from '@/components';
+import { usePageTitle } from '@/hooks/usePageTitle';
 import { useReferenceData } from '@/hooks/useReferenceData';
 import { formatRelativeTime, formatSalaryRange } from '@/lib/format';
 import { countryOptions, currencyOptions } from '@/lib/locations';
@@ -468,6 +469,7 @@ export function JobEditorPage() {
   const [job, setJob] = useState(null);
   const [loadError, setLoadError] = useState(null);
   const isNew = !jobId;
+  usePageTitle(isNew ? 'Post a job' : 'Edit job');
 
   useEffect(() => {
     if (isNew) return undefined;

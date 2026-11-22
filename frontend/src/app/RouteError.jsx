@@ -1,9 +1,11 @@
 import { isRouteErrorResponse, useRouteError } from 'react-router';
 import { Button } from '@/components';
 import styles from './RouteError.module.scss';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 /** Fallback UI for errors thrown while rendering a route. */
 export function RouteError() {
+  usePageTitle('Something went wrong');
   const error = useRouteError();
   const message = isRouteErrorResponse(error)
     ? `${error.status} — ${error.statusText}`

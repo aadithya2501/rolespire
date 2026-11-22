@@ -1,7 +1,9 @@
 import { Button } from '@/components';
 import styles from './Placeholder.module.scss';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 export function NotFoundPage() {
+  usePageTitle('Page not found');
   return (
     <section className={`container ${styles.wrap}`}>
       <p className={styles.kicker}>404</p>

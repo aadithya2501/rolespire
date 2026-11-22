@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Button, Icon, TextField } from '@/components';
 import styles from './HomePage.module.scss';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 const QUICK_SEARCHES = [
   { label: 'Remote', query: { work_mode: 'remote' } },
@@ -14,6 +15,7 @@ const QUICK_SEARCHES = [
 const toSearch = (query) => `/jobs?${new URLSearchParams(query).toString()}`;
 
 export function HomePage() {
+  usePageTitle();
   const navigate = useNavigate();
   const [keyword, setKeyword] = useState('');
   const [location, setLocation] = useState('');
