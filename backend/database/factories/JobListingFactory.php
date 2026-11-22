@@ -29,8 +29,9 @@ class JobListingFactory extends Factory
 
         return [
             'company_id' => Company::factory(),
-            'posted_by' => fn (array $attributes) => Company::find($attributes['company_id'])->user_id,
-            'industry_id' => fn (array $attributes) => Company::find($attributes['company_id'])->industry_id,
+            // withTrashed: tests also create jobs for soft-deleted companies.
+            'posted_by' => fn (array $attributes) => Company::withTrashed()->find($attributes['company_id'])->user_id,
+            'industry_id' => fn (array $attributes) => Company::withTrashed()->find($attributes['company_id'])->industry_id,
             'title' => $title,
             'slug' => Str::slug($title).'-'.Str::lower(Str::random(6)),
             'description_html' => '<p>'.e($text).'</p>',

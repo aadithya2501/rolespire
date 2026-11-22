@@ -1,0 +1,78 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Support;
+
+/**
+ * Head tags for one server-rendered page shell: title, description, canonical
+ * URL, Open Graph, robots and optional JSON-LD structured data.
+ */
+final class PageMeta
+{
+    /**
+     * @param  array<string, mixed>|null  $structuredData  JSON-LD object
+     */
+    public function __construct(
+        public readonly string $title,
+        public readonly string $description,
+        public readonly string $url,
+        public readonly string $type = 'website',
+        public readonly bool $noindex = false,
+        public readonly ?string $image = null,
+        public readonly ?array $structuredData = null,
+    ) {}
+
+    public static function defaults(string $path, bool $noindex = false): self
+    {
+        $name = (string) config('app.name');
+
+        return new self(
+            title: "{$name} · Jobs that fit your life",
+            description: 'Search jobs across India and worldwide by city, salary and work mode, or post a job for free.',
+            url: self::absoluteUrl($path),
+            noindex: $noindex,
+        );
+    }
+
+    public static function absoluteUrl(string $path): string
+    {
+        return rtrim((string) config('app.url'), '/').'/'.ltrim($path, '/');
+    }
+
+    /** The tags, escaped and ready to place inside <head>. */
+    public function toHtml(): string
+    {
+        $e = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $siteName = (string) config('app.name');
+
+        $tags = [
+            "<title>{$e($this->title)}</title>",
+            "<meta name=\"description\" content=\"{$e($this->description)}\" />",
+            "<link rel=\"canonical\" href=\"{$e($this->url)}\" />",
+            "<meta property=\"og:site_name\" content=\"{$e($siteName)}\" />",
+            "<meta property=\"og:type\" content=\"{$e($this->type)}\" />",
+            "<meta property=\"og:title\" content=\"{$e($this->title)}\" />",
+            "<meta property=\"og:description\" content=\"{$e($this->description)}\" />",
+            "<meta property=\"og:url\" content=\"{$e($this->url)}\" />",
+            '<meta property="og:locale" content="en_IN" />',
+            '<meta name="twitter:card" content="summary" />',
+        ];
+
+        if ($this->image) {
+            $tags[] = "<meta property=\"og:image\" content=\"{$e($this->image)}\" />";
+        }
+
+        if ($this->noindex) {
+            $tags[] = '<meta name="robots" content="noindex" />';
+        }
+
+        if ($this->structuredData !== null) {
+            // JSON_HEX_TAG escapes "<" and ">", so text can't close the script tag.
+            $json = json_encode($this->structuredData, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+            $tags[] = "<script type=\"application/ld+json\">{$json}</script>";
+        }
+
+        return implode("\n    ", $tags);
+    }
+}

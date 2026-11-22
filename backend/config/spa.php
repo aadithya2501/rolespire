@@ -1,0 +1,29 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| Single-page app served by Laravel
+|--------------------------------------------------------------------------
+| `npm run build` in /frontend writes the site into public/spa. Laravel
+| serves its index.html for every page URL, adding page-specific <title>,
+| description, Open Graph tags and JobPosting data for job pages, so link
+| previews and search engines see real content without running JavaScript.
+*/
+
+return [
+
+    'index_path' => env('SPA_INDEX_PATH', public_path('spa/index.html')),
+
+    // Top-level paths the React app knows. Anything else gets a real 404
+    // status (the app still renders its own "Page not found" screen).
+    'known_paths' => [
+        '', 'jobs', 'companies', 'employers', 'employer', 'seeker',
+        'login', 'register', 'forgot-password', 'reset-password',
+    ],
+
+    // Areas that must never appear in search results.
+    'noindex_paths' => [
+        'employer', 'seeker', 'login', 'register', 'forgot-password', 'reset-password',
+    ],
+
+];

@@ -1,0 +1,129 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers;
+
+use App\Enums\JobStatus;
+use App\Http\Controllers\Api\V1\PublicJobController;
+use App\Models\Company;
+use App\Support\JobPostingSchema;
+use App\Support\PageMeta;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Str;
+
+/**
+ * Serves the React app's index.html for page URLs, with head tags for the
+ * specific page. The React app still renders everything in the browser;
+ * this only makes titles, link previews and Google for Jobs data visible to
+ * clients that don't run JavaScript (WhatsApp, LinkedIn, crawlers).
+ */
+final class SpaController extends Controller
+{
+    private const DESCRIPTION_LENGTH = 155;
+
+    /** Any page without its own handler. Unknown paths get a real 404 status. */
+    public function page(Request $request): Response
+    {
+        $path = trim($request->path(), '/');
+        $first = $path === '' ? '' : explode('/', $path)[0];
+
+        $known = in_array($first, config('spa.known_paths'), true);
+        $noindex = in_array($first, config('spa.noindex_paths'), true);
+
+        if (! $known) {
+            return $this->render(new PageMeta(
+                title: 'Page not found · '.config('app.name'),
+                description: 'The page you are looking for does not exist or has moved.',
+                url: PageMeta::absoluteUrl($path),
+                noindex: true,
+            ), 404);
+        }
+
+        return $this->render(PageMeta::defaults($path, $noindex));
+    }
+
+    /** /jobs/{slug}: job title, summary and JobPosting data. */
+    public function job(string $slug): Response
+    {
+        $job = PublicJobController::findPublic($slug);
+
+        if ($job === null) {
+            return $this->render(new PageMeta(
+                title: 'Job not found · '.config('app.name'),
+                description: 'This job does not exist or is no longer listed.',
+                url: PageMeta::absoluteUrl("jobs/{$slug}"),
+                noindex: true,
+            ), 404);
+        }
+
+        $isOpen = $job->status === JobStatus::Published && ($job->expires_at === null || $job->expires_at->isFuture());
+        $place = $job->location_city ?? ($job->work_mode?->label() ?? '');
+
+        return $this->render(new PageMeta(
+            title: trim("{$job->title} at {$job->company->name}".($place !== '' ? ", {$place}" : '')).' · '.config('app.name'),
+            description: Str::limit(preg_replace('/\s+/u', ' ', (string) $job->description_text) ?? '', self::DESCRIPTION_LENGTH),
+            url: PageMeta::absoluteUrl("jobs/{$job->slug}"),
+            type: 'article',
+            // Closed jobs stay viewable for people who saved the link, but
+            // must leave search results and Google for Jobs.
+            noindex: ! $isOpen,
+            image: $job->company->logoUrl(),
+            structuredData: $isOpen ? JobPostingSchema::for($job) : null,
+        ));
+    }
+
+    /** /companies/{slug}: company name and description. */
+    public function company(string $slug): Response
+    {
+        $company = Company::query()->where('slug', $slug)->first();
+
+        if ($company === null) {
+            return $this->render(new PageMeta(
+                title: 'Company not found · '.config('app.name'),
+                description: 'This company does not exist or is no longer listed.',
+                url: PageMeta::absoluteUrl("companies/{$slug}"),
+                noindex: true,
+            ), 404);
+        }
+
+        return $this->render(new PageMeta(
+            title: "Jobs at {$company->name} · ".config('app.name'),
+            description: Str::limit($company->description ?: "Open roles at {$company->name}.", self::DESCRIPTION_LENGTH),
+            url: PageMeta::absoluteUrl("companies/{$company->slug}"),
+            image: $company->logoUrl(),
+        ));
+    }
+
+    private function render(PageMeta $meta, int $status = 200): Response
+    {
+        $path = config('spa.index_path');
+
+        if (! is_file($path)) {
+            return response(
+                'The frontend is not built. Run "npm run build" in /frontend, or use the Vite dev server.',
+                503,
+                ['Content-Type' => 'text/plain; charset=UTF-8'],
+            );
+        }
+
+        $html = (string) file_get_contents($path);
+
+        // Drop the build's generic head tags; the page-specific set replaces them.
+        $html = preg_replace(
+            [
+                '#\s*<title>.*?</title>#is',
+                '#\s*<meta\s+name="description"[^>]*>#i',
+                '#\s*<meta\s+property="og:[^"]*"[^>]*>#i',
+                '#\s*<meta\s+name="twitter:[^"]*"[^>]*>#i',
+            ],
+            '',
+            $html,
+        ) ?? $html;
+
+        $html = preg_replace('#</head>#i', '    '.$meta->toHtml()."\n  </head>", $html, 1) ?? $html;
+
+        return response($html, $status, ['Content-Type' => 'text/html; charset=UTF-8']);
+    }
+}
