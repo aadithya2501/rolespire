@@ -1,8 +1,11 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+/*
+| Scheduled tasks. In production run `php artisan schedule:run` every minute
+| (cron / Task Scheduler); locally use `php artisan schedule:work`.
+*/
+
+// Close listings past their expiry date (fires JobListingExpired for each).
+Schedule::command('jobs:close-expired')->hourly()->withoutOverlapping();

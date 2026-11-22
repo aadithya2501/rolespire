@@ -19,3 +19,11 @@
 | 15 | 2026-11-22 | `role` is not mass assignable; only `RegisterUser` sets it | A crafted request can never self-assign `admin`. |
 | 16 | 2026-11-22 | Password reset signs the account out of all sessions | A reset usually means the old password may be known to someone else. |
 | 17 | 2026-11-22 | Required-field asterisk drawn with CSS, not in label text | Keeps accessible names clean ("Email", not "Email *"); `required` is announced natively. |
+| 18 | 2026-11-23 | Rich-text job descriptions with a **hand-built** editor (contenteditable + `execCommand`) and a server-side DOM allowlist sanitizer | User chose rich text; built without libraries to stay vanilla-first. `execCommand` is deprecated but universally supported; it is isolated in one component. |
+| 19 | 2026-11-23 | One `description_html` field (+ plain `description_text` for search) instead of separate requirements/benefits columns | The editor's starter template provides the sections; simpler schema and form. |
+| 20 | 2026-11-23 | Drafts may be incomplete; completeness is enforced when publishing | Employers can save early; the editor shows a live "Ready to publish" checklist. |
+| 21 | 2026-11-23 | Description minimum (100 chars) counts body text only, not headings | Otherwise the template headings alone nearly satisfy it. |
+| 22 | 2026-11-23 | Free-form skills with normalised slugs (`reactjs` = `React.js` = React; `C++` ≠ `C#` ≠ `C`) | Matches the "free tags + suggestions" choice without duplicate skills. |
+| 23 | 2026-11-23 | Listings expire after 7–90 days (default 30); hourly `jobs:close-expired` | Keeps search fresh; fires `JobListingExpired` for Phase 8 emails. |
+| 24 | 2026-11-23 | Single `GET /reference-data` endpoint instead of `/industries` + `/currencies` | One cacheable request for every form; names come from `Intl.DisplayNames`. |
+| 25 | 2026-11-23 | Company logos on the public disk (raster only, no SVG) | Logos are public by nature; SVG can carry scripts. Requires `php artisan storage:link`. |

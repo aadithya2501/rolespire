@@ -64,6 +64,7 @@ describe('login', () => {
     const api = mockApi({
       'GET auth/me': UNAUTHENTICATED,
       'POST auth/login': [200, { data: EMPLOYER }],
+      'GET employer/company': [200, { data: null }],
     });
     const user = userEvent.setup();
     const router = renderApp('/employer');

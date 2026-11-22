@@ -1,0 +1,147 @@
+@use 'abstracts' as *;
+
+.page {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+
+  h1 {
+    font-size: var(--text-3xl);
+  }
+}
+
+.toolbar {
+  display: grid;
+  gap: var(--space-3);
+  align-items: end;
+
+  @include from(lg) {
+    grid-template-columns: 1fr 18rem;
+  }
+}
+
+.search input {
+  min-height: 2.5rem;
+}
+
+.list {
+  border: var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+
+  &[aria-busy] {
+    opacity: 0.6;
+  }
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-4) var(--space-3) var(--space-4) var(--space-5);
+
+  & + & {
+    border-top: var(--border-hairline);
+  }
+
+  @include from(md) {
+    grid-template-columns: minmax(0, 1fr) 11rem 4rem auto;
+  }
+}
+
+.main {
+  min-width: 0;
+}
+
+.title {
+  font-weight: 700;
+  color: var(--color-text);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+}
+
+.meta {
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status {
+  grid-column: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+
+  @include from(md) {
+    grid-column: auto;
+    display: grid;
+    justify-items: start;
+    gap: var(--space-1);
+  }
+}
+
+.when {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.applicants {
+  display: none;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+
+  @include from(md) {
+    display: inline-flex;
+  }
+}
+
+.row > :last-child {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+
+  @include from(md) {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
+
+.loading {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-5);
+  border: 1.5px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}

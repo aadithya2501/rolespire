@@ -13,6 +13,16 @@ afterEach(() => {
   });
 });
 
+// jsdom does not implement <dialog> modality.
+if (typeof HTMLDialogElement !== 'undefined' && !HTMLDialogElement.prototype.showModal) {
+  HTMLDialogElement.prototype.showModal = function showModal() {
+    this.setAttribute('open', '');
+  };
+  HTMLDialogElement.prototype.close = function close() {
+    this.removeAttribute('open');
+  };
+}
+
 // jsdom does not implement matchMedia.
 if (!window.matchMedia) {
   window.matchMedia = (query) => ({

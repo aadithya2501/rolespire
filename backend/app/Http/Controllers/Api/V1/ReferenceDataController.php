@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Enums\CompanySize;
+use App\Enums\EmploymentType;
+use App\Enums\ExperienceLevel;
+use App\Enums\JobStatus;
+use App\Enums\SalaryPeriod;
+use App\Enums\WorkMode;
+use App\Http\Controllers\Controller;
+use App\Http\Resources\IndustryResource;
+use App\Models\Industry;
+use Illuminate\Http\JsonResponse;
+
+/**
+ * GET /reference-data — every dropdown option the forms need, in one
+ * cacheable request. Country and currency *names* are rendered client-side
+ * with Intl.DisplayNames, so only codes are sent.
+ */
+final class ReferenceDataController extends Controller
+{
+    public function __invoke(): JsonResponse
+    {
+        return response()->json([
+            'data' => [
+                'industries' => IndustryResource::collection(Industry::query()->orderBy('name')->get()),
+                'currencies' => config('jobportal.currencies'),
+                'countries' => config('jobportal.countries'),
+                'india_states' => config('jobportal.india_states'),
+                'defaults' => [
+                    'country' => config('jobportal.default_country'),
+                    'currency' => config('jobportal.default_currency'),
+                ],
+                'listing_expiry' => config('jobportal.listing_expiry'),
+                'max_skills_per_job' => config('jobportal.max_skills_per_job'),
+                'employment_types' => EmploymentType::options(),
+                'work_modes' => WorkMode::options(),
+                'experience_levels' => ExperienceLevel::options(),
+                'salary_periods' => SalaryPeriod::options(),
+                'company_sizes' => CompanySize::options(),
+                'job_statuses' => JobStatus::options(),
+            ],
+        ])->setPublic()->setMaxAge(300);
+    }
+}

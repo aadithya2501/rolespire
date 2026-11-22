@@ -5,14 +5,14 @@ Each phase follows: **Plan → Feedback → Execute → Unit/feature tests → R
 | # | Phase | Scope | Status |
 |---|---|---|---|
 | 0 | Foundation | Scaffold backend + frontend, Sanctum/CORS, design tokens, base primitives, fetch client, smoke tests | Done |
-| 1 | Auth & roles | Register (seeker/employer), login/logout, `/auth/me`, role guards (API + SPA), password reset (log mailer) | Done — in review |
-| 2 | Employer job management | Company profile + logo, create/edit/publish/close/archive listings, employer listings table | Pending |
+| 1 | Auth & roles | Register (seeker/employer), login/logout, `/auth/me`, role guards (API + SPA), password reset (log mailer) | Done |
+| 2 | Employer job management | Company profile + logo, rich-text job editor, publish/close/reopen/archive/restore, auto-expiry, employer listings table | Done — in review |
 | 3 | Job search | Public search: keyword (FULLTEXT), location, job type, work mode, salary range + currency, industry, experience; sorting; URL-synced filters; job detail | Pending |
 | 4 | Applications & resumes | Resume upload/manage (PDF/DOCX), apply flow, resume snapshot, status state machine + timeline, domain events | Pending |
 | 5 | Dashboards | Seeker: profile, resumes, applications. Employer: stats, applicant pipeline, resume download | Pending |
 | 6 | Polish | Saved jobs, empty/error states, a11y audit, dark mode, performance | Pending |
 | 7 | Hardening | Rate limits review, security review, seeders, README, deployment guide | Pending |
-| 8 | **Email & notifications** | SMTP, queue worker, email verification enforcement, new-applicant + status-change emails, HTML templates, notification preferences | **Planned — required** |
+| 8 | **Email & notifications** | SMTP, queue worker, email verification enforcement, new-applicant + status-change emails, "listing expired" email (event exists since Phase 2), HTML templates, notification preferences | **Planned — required** |
 
 ## Deferred (post-MVP)
 - Admin moderation panel (`admin` role already reserved)

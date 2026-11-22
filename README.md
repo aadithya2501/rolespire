@@ -19,8 +19,11 @@ cd backend
 composer install
 copy .env.example .env
 php artisan key:generate
-php artisan migrate
+php artisan migrate --seed
+php artisan storage:link
 php artisan serve --host=localhost --port=8010
+# optional, closes expired listings hourly:
+php artisan schedule:work
 
 # Frontend (second terminal)
 cd frontend
@@ -31,7 +34,8 @@ npm run dev     # http://localhost:5173
 Create the databases first: `job_portal` (app) and `job_portal_test` (MySQL-specific tests).
 
 Demo accounts (`php artisan db:seed`): `seeker@jobportal.test` and `employer@jobportal.test`,
-both with the password `Password1`. Password-reset emails are written to
+both with the password `Password1`. The employer owns "Kaveri Labs" with six demo jobs
+(published, closed and draft; INR and AED; yearly and monthly pay). Password-reset emails are written to
 `backend/storage/logs/laravel.log` in development (mail driver `log`).
 
 ## Tests & quality

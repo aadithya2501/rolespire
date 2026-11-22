@@ -152,7 +152,8 @@ headquarters_city, headquarters_state, headquarters_country char(2), timestamps,
 | industry_id | FK industries | indexed |
 | title | varchar(160) | |
 | slug | varchar(191) unique | |
-| description, requirements, benefits | text (requirements/benefits null) | |
+| description_html | text null | sanitised rich text (p, br, strong, em, h3, ul, ol, li, a) |
+| description_text | text null | plain-text copy for FULLTEXT search and snippets |
 | employment_type | enum(full_time, part_time, contract, internship, temporary) | indexed |
 | work_mode | enum(onsite, hybrid, remote) | indexed |
 | experience_level | enum(entry, mid, senior, lead) | indexed |

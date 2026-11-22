@@ -5,7 +5,13 @@ use App\Http\Controllers\Api\V1\Auth\NewPasswordController;
 use App\Http\Controllers\Api\V1\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Api\V1\Auth\RegisterController;
 use App\Http\Controllers\Api\V1\Auth\SessionController;
+use App\Http\Controllers\Api\V1\Employer\CompanyController;
+use App\Http\Controllers\Api\V1\Employer\CompanyLogoController;
+use App\Http\Controllers\Api\V1\Employer\JobListingController;
+use App\Http\Controllers\Api\V1\Employer\JobListingStatusController;
 use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\ReferenceDataController;
+use App\Http\Controllers\Api\V1\SkillSearchController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -16,6 +22,10 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/health', HealthController::class)->name('health');
+
+// Public reference data
+Route::get('/reference-data', ReferenceDataController::class)->name('reference-data');
+Route::get('/skills', SkillSearchController::class)->middleware('throttle:60,1')->name('skills.search');
 
 Route::prefix('auth')->name('auth.')->group(function (): void {
     Route::middleware(['guest.api', 'throttle:auth'])->group(function (): void {
@@ -33,3 +43,21 @@ Route::prefix('auth')->name('auth.')->group(function (): void {
         Route::get('me', CurrentUserController::class)->name('me');
     });
 });
+
+// Employer area
+Route::prefix('employer')
+    ->name('employer.')
+    ->middleware(['auth:sanctum', 'role:employer'])
+    ->group(function (): void {
+        Route::get('company', [CompanyController::class, 'show'])->name('company.show');
+        Route::put('company', [CompanyController::class, 'update'])->name('company.update');
+        Route::post('company/logo', [CompanyLogoController::class, 'store'])->name('company.logo.store');
+        Route::delete('company/logo', [CompanyLogoController::class, 'destroy'])->name('company.logo.destroy');
+
+        Route::apiResource('jobs', JobListingController::class)
+            ->parameters(['jobs' => 'job'])
+            ->whereNumber('job');
+        Route::patch('jobs/{job}/status', JobListingStatusController::class)
+            ->whereNumber('job')
+            ->name('jobs.status');
+    });

@@ -9,19 +9,28 @@ use Illuminate\Database\Seeder;
 
 /**
  * Local development data. Demo accounts all use the password "Password1".
+ * Reference data (industries, skills) is idempotent and also needed in production:
+ *   php artisan db:seed --class=IndustrySeeder
+ *   php artisan db:seed --class=SkillSeeder
  */
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        User::factory()->seeker()->create([
-            'name' => 'Asha Verma',
-            'email' => 'seeker@jobportal.test',
-        ]);
+        $this->call([IndustrySeeder::class, SkillSeeder::class]);
 
-        User::factory()->employer()->create([
-            'name' => 'Rohan Mehta',
-            'email' => 'employer@jobportal.test',
-        ]);
+        // The email goes in both arrays: the factory's random email in `raw()`
+        // would otherwise override the lookup value when the user is created.
+        foreach ([
+            ['seeker@jobportal.test', 'Asha Verma', 'seeker'],
+            ['employer@jobportal.test', 'Rohan Mehta', 'employer'],
+        ] as [$email, $name, $role]) {
+            User::firstOrCreate(['email' => $email], User::factory()->{$role}()->raw([
+                'name' => $name,
+                'email' => $email,
+            ]));
+        }
+
+        $this->call(DemoJobsSeeder::class);
     }
 }

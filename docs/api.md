@@ -124,6 +124,120 @@ The emailed link opens `FRONTEND_URL/reset-password?token=…&email=…`. Tokens
 `200` → `{ "message": "Your password has been reset." }` and every existing session for the
 account is ended. Invalid/expired token → `422` with `errors.email`.
 
+---
+
+## Reference data (Phase 2)
+
+### `GET /reference-data` — public, cacheable (5 min)
+Every dropdown option in one request. Country/currency **names** are rendered client-side
+with `Intl.DisplayNames`, so only codes are sent.
+```json
+{ "data": {
+  "industries": [{ "id": 1, "name": "Information Technology & Software", "slug": "information-technology-software" }],
+  "currencies": ["INR", "USD", "EUR", "…"],
+  "countries": ["AD", "AE", "…", "IN", "…"],
+  "india_states": ["Andhra Pradesh", "…", "Puducherry"],
+  "defaults": { "country": "IN", "currency": "INR" },
+  "listing_expiry": { "default": 30, "min": 7, "max": 90 },
+  "max_skills_per_job": 15,
+  "employment_types": [{ "value": "full_time", "label": "Full-time" }],
+  "work_modes": [], "experience_levels": [], "salary_periods": [], "company_sizes": [], "job_statuses": []
+} }
+```
+(This replaces the separate `/industries` and `/currencies` endpoints planned earlier.)
+
+### `GET /skills?q=react` — public · throttle 60/min
+`{ "data": ["React", "React Native"] }` — up to 10 names, most-used first. Aliases match
+(`reactjs` → React).
+
+## Employer: company (Phase 2) — `auth:sanctum` + `role:employer`
+
+### `GET /employer/company`
+`{ "data": Company }`, or `{ "data": null }` until the company is set up.
+
+### `PUT /employer/company`
+Creates on first save (`201`), updates afterwards (`200`). The slug never changes.
+```json
+{ "name": "Kaveri Labs", "industry_id": 1, "size_range": "51-200", "website": "kaveri-labs.example",
+  "description": "…", "headquarters_city": "Bengaluru", "headquarters_state": "Karnataka",
+  "headquarters_country": "IN" }
+```
+`website` without a scheme gets `https://`. For `IN`, the state must be one of `india_states`.
+
+**Company object**
+```json
+{ "id": 1, "name": "Kaveri Labs", "slug": "kaveri-labs", "industry_id": 1, "industry": { … },
+  "size_range": "51-200", "website": "https://kaveri-labs.example", "logo_url": "http://localhost:8010/storage/logos/….png",
+  "description": "…", "headquarters_city": "Bengaluru", "headquarters_state": "Karnataka",
+  "headquarters_country": "IN", "updated_at": "…" }
+```
+
+### `POST /employer/company/logo` (multipart, field `logo`) · `DELETE /employer/company/logo`
+PNG/JPG/WebP only (no SVG), ≤ 2 MB, 64–4000 px per side. Replaces/deletes the old file.
+Returns `{ "data": Company }`. `409` if the company isn't set up yet.
+
+## Employer: job listings (Phase 2)
+
+### `GET /employer/jobs?status=&q=&page=`
+`status`: `all` (default — everything except archived) | `draft` | `published` | `closed` | `archived`.
+`q` searches titles. 20 per page. `meta.counts` gives the tab badges:
+```json
+{ "data": [Job], "meta": { "current_page": 1, "last_page": 1, "total": 5,
+  "counts": { "all": 5, "draft": 1, "published": 3, "closed": 1, "archived": 0 } } }
+```
+
+### `POST /employer/jobs` · `PUT /employer/jobs/{id}`
+Always saves as a **draft-capable** record: only `title` is required; completeness is checked
+when publishing. `409` if the company isn't set up. Owner only (`403` otherwise).
+```json
+{ "title": "Senior React Developer", "industry_id": 1,
+  "description": "<h3>About the role</h3><p>…</p>",
+  "employment_type": "full_time", "work_mode": "hybrid", "experience_level": "senior",
+  "location_country": "IN", "location_state": "Karnataka", "location_city": "Bengaluru",
+  "salary_currency": "INR", "salary_period": "year", "salary_min": 1800000, "salary_max": 2800000,
+  "salary_visible": true, "skills": ["React", "TypeScript"] }
+```
+- `description` is sanitised server-side to `p, br, strong, em, h3, ul, ol, li, a[href]`.
+- Salaries are whole currency units; yearly equivalents are stored for filtering.
+- `skills`: up to 15 names; unknown skills are created, variants merged.
+- The slug is regenerated from the title until the job is first published, then frozen.
+- Editing a **published** job may not remove required content (`422`).
+
+**Job object (employer view)**
+```json
+{ "id": 7, "title": "…", "slug": "…", "status": "draft", "status_label": "Draft",
+  "allowed_transitions": ["published", "archived"], "can_delete": true,
+  "industry_id": 1, "industry": { … }, "description": "<p>…</p>",
+  "employment_type": "full_time", "work_mode": "hybrid", "experience_level": "senior",
+  "location_city": "…", "location_state": "…", "location_country": "IN",
+  "salary_currency": "INR", "salary_period": "year", "salary_min": 1800000, "salary_max": 2800000,
+  "salary_visible": true, "skills": ["React"], "missing_for_publishing": ["work_mode"],
+  "applications_count": 0, "published_at": null, "expires_at": null, "archived_at": null,
+  "created_at": "…", "updated_at": "…" }
+```
+
+### `PATCH /employer/jobs/{id}/status`
+`{ "status": "published", "expires_in_days": 30 }` (`expires_in_days` 7–90, publishing only).
+
+| From | Allowed to |
+|---|---|
+| draft | published, archived |
+| published | closed, archived |
+| closed | published (reopen), archived |
+| archived | draft (restore) |
+
+Publishing requires: industry, job type, work mode, experience level, city (unless remote) and
+**100+ characters of description body text (headings not counted)**. Otherwise `422` with
+`errors.status` and `errors.missing` (list of field names). Publishing sets `published_at`
+(first time only) and a fresh `expires_at`.
+
+### `DELETE /employer/jobs/{id}`
+Only drafts that were never published (`204`); anything else is archived instead (`403`).
+
+### Expiry
+`php artisan jobs:close-expired` (scheduled hourly) closes published jobs past `expires_at` and
+fires `JobListingExpired` for each — the hook for Phase 8's "your listing expired" email.
+
 ### Role-gated routes
 Middleware `role:employer` / `role:seeker` (after `auth:sanctum`) returns `403`
 `{ "message": "Your account does not have access to this area." }` for other roles.

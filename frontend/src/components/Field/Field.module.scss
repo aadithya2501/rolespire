@@ -60,6 +60,37 @@
   }
 }
 
+.select {
+  appearance: none;
+  padding-right: 2.5rem;
+  cursor: pointer;
+}
+
+.selectIcon {
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  color: var(--color-text-subtle);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.textarea {
+  min-height: 7rem;
+  padding-block: var(--space-3);
+  line-height: var(--leading-normal);
+  resize: vertical;
+}
+
+.counter {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+  pointer-events: none;
+}
+
 .withIcon {
   padding-left: calc(var(--space-4) + 18px + var(--space-3));
 }

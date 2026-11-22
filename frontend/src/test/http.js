@@ -10,8 +10,9 @@ export function jsonResponse(body, status = 200) {
 
 /**
  * Stubs global fetch with a tiny router. Keys are "METHOD path" where path is
- * relative to /api/v1 (e.g. "GET auth/me"). Values are either
- * `[status, body]` or a function `(init) => [status, body]`.
+ * relative to /api/v1 (e.g. "GET auth/me"); the query string is ignored for
+ * matching. Values are either `[status, body]` or a function
+ * `(init, url) => [status, body]` (url is a URL object, for reading the query).
  * The Sanctum CSRF endpoint is handled automatically; unknown routes → 404.
  * A new Response is created per call, so handlers can be hit repeatedly.
  *
@@ -34,7 +35,7 @@ export function mockApi(handlers = {}) {
 
     if (!handler) return jsonResponse({ message: `No mock for ${key}` }, 404);
 
-    const [status, body] = typeof handler === 'function' ? handler(init) : handler;
+    const [status, body] = typeof handler === 'function' ? handler(init, url) : handler;
     return jsonResponse(body, status);
   });
 
@@ -42,12 +43,19 @@ export function mockApi(handlers = {}) {
   return fetchMock;
 }
 
-/** Finds the parsed JSON body sent with the first call matching "METHOD path". */
+/** Finds the parsed JSON body sent with the last call matching "METHOD path". */
 export function sentBody(fetchMock, method, path) {
-  const call = fetchMock.mock.calls.find(
-    ([url, init = {}]) => (init.method ?? 'GET') === method && String(url).endsWith(`/api/v1/${path}`),
+  const call = fetchMock.mock.calls.findLast(
+    ([url, init = {}]) => (init.method ?? 'GET') === method && new URL(String(url)).pathname === `/api/v1/${path}`,
   );
   return call ? JSON.parse(call[1].body) : undefined;
+}
+
+/** All requests made to "METHOD path" (as URL objects), in order. */
+export function requestsTo(fetchMock, method, path) {
+  return fetchMock.mock.calls
+    .filter(([url, init = {}]) => (init.method ?? 'GET') === method && new URL(String(url)).pathname === `/api/v1/${path}`)
+    .map(([url]) => new URL(String(url)));
 }
 
 export const SEEKER = {
