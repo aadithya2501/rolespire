@@ -7,7 +7,7 @@ Each phase follows: **Plan → Feedback → Execute → Unit/feature tests → R
 | 0 | Foundation | Scaffold backend + frontend, Sanctum/CORS, design tokens, base primitives, fetch client, smoke tests | Done |
 | 1 | Auth & roles | Register (seeker/employer), login/logout, `/auth/me`, role guards (API + SPA), password reset (log mailer) | Done |
 | 2 | Employer job management | Company profile + logo, rich-text job editor, publish/close/reopen/archive/restore, auto-expiry, employer listings table | Done |
-| 3 | Job search | Public search (FULLTEXT, location, type, mode, level, industry, salary + currency, sorting, URL filters), job and company pages, Laravel-served app with JobPosting data + sitemap, design pass | Done — in review |
+| 3 | Job search | Public search (FULLTEXT, location, type, mode, level, industry, salary + currency, sorting, URL filters), job and company pages, Laravel-served app with JobPosting data + sitemap, design pass | Done |
 | 4 | Applications & resumes | Resume upload/manage (PDF/DOCX), apply flow, resume snapshot, status state machine + timeline, domain events | Pending |
 | 5 | Dashboards | Seeker: profile, resumes, applications. Employer: stats, applicant pipeline, resume download | Pending |
 | 6 | Polish | Saved jobs, empty/error states, a11y audit, dark mode, performance | Pending |
