@@ -33,7 +33,7 @@ class SkillSeeder extends Seeder
     public function run(): void
     {
         foreach (self::SKILLS as $name) {
-            Skill::firstOrCreate(['slug' => SkillName::slug($name)], ['name' => $name]);
+            Skill::updateOrCreate(['slug' => SkillName::slug($name)], ['name' => $name, 'is_curated' => true]);
         }
     }
 }

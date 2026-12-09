@@ -372,3 +372,18 @@ The profile is never public. `GET /employer/applications/{id}` includes it as `p
 
 ### Search text
 Every "contains" search (job search keywords and location, employer job list, applicants) treats `%` and `_` literally.
+
+## Limits and protections (Phase 7)
+
+| What | Limit |
+|---|---|
+| Sign-in | 5 failures/min per email + IP, and 20 failures/hour per account from any address; register/forgot/reset 10/min per IP + email, 60/min per IP |
+| Every change by a signed-in user (`throttle:writes`) | 60/min per account; reading is not counted |
+| Resume uploads, applying | 10/min per account; plus at most 50 applications in any 24 hours (`422` on `job`) |
+| Password change | 5/min per account |
+| Public pages served by Laravel, robots.txt, sitemap | 120/min per IP |
+| `GET /reference-data` | 120/min per IP; `GET /skills` 60/min |
+
+- `GET /employer/jobs/{id}/applications` is paginated (20 per page, `?page=`), like the cross-job list.
+- `POST /auth/reset-password` answers an unknown email exactly like a bad token.
+- `GET /skills` suggests only curated (seeded) skills and skills used by a job; skills typed only into profiles are not suggested.

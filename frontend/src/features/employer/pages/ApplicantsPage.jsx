@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { applicantResumeUrl, changeApplicantStatus, fetchApplicants } from '@/api/employer';
-import { Alert, Button, Icon, SelectField, Skeleton, Tabs, useToast } from '@/components';
+import { Alert, Button, Icon, Pagination, SelectField, Skeleton, Tabs, useToast } from '@/components';
 import { ApplicationStatusBadge } from '@/components/Badge/ApplicationStatusBadge';
 import { useDownload } from '@/hooks/useDownload';
 import { useFetch } from '@/hooks/useFetch';
@@ -86,10 +86,11 @@ export function ApplicantsPage() {
   const { jobId } = useParams();
   const [params, setParams] = useSearchParams();
   const status = params.get('status') ?? 'all';
+  const page = Number(params.get('page')) || 1;
   const { data: reference } = useReferenceData();
   const { data, error, isLoading, reload } = useFetch(
-    (signal) => fetchApplicants(jobId, { status: status === 'all' ? undefined : status }, { signal }),
-    `${jobId}:${status}`,
+    (signal) => fetchApplicants(jobId, { status: status === 'all' ? undefined : status, page: page > 1 ? page : undefined }, { signal }),
+    `${jobId}:${status}:${page}`,
   );
   const job = data?.meta.job;
   usePageTitle(job ? `Applicants: ${job.title}` : 'Applicants');
@@ -153,6 +154,15 @@ export function ApplicantsPage() {
             <ApplicantRow key={`${application.id}:${application.status}`} application={application} statusOptions={statusOptions} onChanged={reload} />
           ))}
         </ul>
+      )}
+
+      {data.meta.last_page > 1 && (
+        <Pagination
+          page={page}
+          lastPage={data.meta.last_page}
+          label="Applicant pages"
+          onChange={(next) => setParams(status === 'all' ? { page: String(next) } : { status, page: String(next) })}
+        />
       )}
     </section>
   );

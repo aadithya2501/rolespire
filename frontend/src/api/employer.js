@@ -35,8 +35,8 @@ export const deleteJob = (id) => api.delete(`employer/jobs/${id}`);
 // Applicants -------------------------------------------------------------------
 
 /** @returns {Promise<{ data: object[], meta: { job: object, counts: Record<string, number> } }>} */
-export const fetchApplicants = (jobId, { status } = {}, options) =>
-  api.get(`employer/jobs/${jobId}/applications`, { ...options, query: { status } });
+export const fetchApplicants = (jobId, { status, page } = {}, options) =>
+  api.get(`employer/jobs/${jobId}/applications`, { ...options, query: { status, page } });
 
 export const fetchApplicant = (id, options) => api.get(`employer/applications/${id}`, options).then(unwrap);
 

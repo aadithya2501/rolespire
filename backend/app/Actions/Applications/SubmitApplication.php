@@ -46,6 +46,12 @@ final class SubmitApplication
             abort(409, 'You have already applied to this job.');
         }
 
+        // A generous cap for people, a wall for scripts (each application stores a resume copy).
+        $perDay = (int) config('jobportal.max_applications_per_day');
+        if ($seeker->applications()->where('created_at', '>=', now()->subDay())->count() >= $perDay) {
+            throw ValidationException::withMessages(['job' => "You can send up to {$perDay} applications a day. Please try again tomorrow."]);
+        }
+
         // A new upload is saved to the seeker's resumes first, like any other.
         $newUpload = $resume === null ? $this->storeResume->handle($seeker, $upload) : null;
         $resume ??= $newUpload;

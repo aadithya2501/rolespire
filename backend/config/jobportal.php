@@ -25,6 +25,9 @@ return [
     // Bookmarks a job seeker can keep.
     'max_saved_jobs' => 200,
 
+    // Applications a job seeker can send in any 24 hours (stops scripted spam).
+    'max_applications_per_day' => 50,
+
     // ISO 4217. INR first (India-first); the rest are common hiring currencies.
     'currencies' => [
         'INR', 'USD', 'EUR', 'GBP', 'AED', 'SAR', 'QAR', 'SGD', 'AUD', 'CAD', 'NZD', 'CHF', 'JPY',

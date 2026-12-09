@@ -58,6 +58,12 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(10)->by('uploads:'.($request->user()?->id ?? $request->ip()));
         });
 
+        // Full page loads served by Laravel (the app navigates without them),
+        // robots.txt and the sitemap: per address.
+        RateLimiter::for('pages', function (Request $request): Limit {
+            return Limit::perMinute(120)->by('pages:'.$request->ip());
+        });
+
         // Every change a signed-in user makes (save, edit, move, delete), one
         // budget per account. Reading is not counted. Stricter limits above
         // (uploads, applying, password) still apply on top.

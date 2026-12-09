@@ -27,7 +27,7 @@ Route::withoutMiddleware([
     AddQueuedCookiesToResponse::class,
     ShareErrorsFromSession::class,
     VerifyCsrfToken::class,
-])->group(function (): void {
+])->middleware('throttle:pages')->group(function (): void {
     Route::get('/robots.txt', [SeoFilesController::class, 'robots']);
     Route::get('/sitemap.xml', [SeoFilesController::class, 'sitemap']);
 

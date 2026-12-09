@@ -244,7 +244,8 @@ describe('job page', () => {
     renderApp('/jobs/missing');
 
     expect(await screen.findByRole('heading', { name: 'Job not found' })).toBeInTheDocument();
-    expect(document.title).toBe('Job not found · Hireline');
+    // The title is set just after the page draws: wait for it rather than racing it.
+    await waitFor(() => expect(document.title).toBe('Job not found · Hireline'));
   });
 });
 

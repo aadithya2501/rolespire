@@ -21,6 +21,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 final class ApplicantController extends Controller
 {
     /** What the detail responses load (the profile includes skills). */
+    private const PER_PAGE = 20;
+
     private const DETAIL = ['applicant.seekerProfile.skills', 'jobListing', 'events'];
 
     /**
@@ -36,7 +38,8 @@ final class ApplicantController extends Controller
             ->with('applicant')
             ->when($status, fn ($query) => $query->where('status', $status))
             ->latest('id')
-            ->get();
+            ->paginate(self::PER_PAGE)
+            ->withQueryString();
 
         $counts = $job->applications()->selectRaw('status, count(*) as aggregate')->groupBy('status')->pluck('aggregate', 'status');
         $byStatus = collect(ApplicationStatus::values())->mapWithKeys(fn ($value) => [$value => (int) ($counts[$value] ?? 0)]);

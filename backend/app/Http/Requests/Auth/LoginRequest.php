@@ -16,6 +16,11 @@ final class LoginRequest extends FormRequest
     /** Failed attempts allowed per email + IP before a lockout. */
     private const MAX_ATTEMPTS = 5;
 
+    /** Failed attempts allowed per account (any IP) within ACCOUNT_DECAY_SECONDS. */
+    private const MAX_ACCOUNT_ATTEMPTS = 20;
+
+    private const ACCOUNT_DECAY_SECONDS = 3600;
+
     public function authorize(): bool
     {
         return true;
@@ -41,6 +46,10 @@ final class LoginRequest extends FormRequest
     /**
      * Attempts to sign the user in, throttling repeated failures.
      *
+     * Two locks: per email + IP (5 a minute, a typo-prone person on one
+     * device) and per account (20 an hour from anywhere, so guessing one
+     * account's password from many addresses gets nowhere).
+     *
      * @throws ValidationException
      */
     public function authenticate(): void
@@ -51,6 +60,7 @@ final class LoginRequest extends FormRequest
 
         if (! Auth::guard('web')->attempt($credentials, $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
+            RateLimiter::hit($this->accountKey(), self::ACCOUNT_DECAY_SECONDS);
 
             // Same message whether the email exists or not (no account enumeration).
             throw ValidationException::withMessages([
@@ -59,18 +69,25 @@ final class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
+        RateLimiter::clear($this->accountKey());
     }
 
     /** @throws ValidationException */
     private function ensureIsNotRateLimited(): void
     {
-        if (! RateLimiter::tooManyAttempts($this->throttleKey(), self::MAX_ATTEMPTS)) {
+        $locked = match (true) {
+            RateLimiter::tooManyAttempts($this->throttleKey(), self::MAX_ATTEMPTS) => $this->throttleKey(),
+            RateLimiter::tooManyAttempts($this->accountKey(), self::MAX_ACCOUNT_ATTEMPTS) => $this->accountKey(),
+            default => null,
+        };
+
+        if ($locked === null) {
             return;
         }
 
         event(new Lockout($this));
 
-        $seconds = RateLimiter::availableIn($this->throttleKey());
+        $seconds = RateLimiter::availableIn($locked);
 
         throw ValidationException::withMessages([
             'email' => __('auth.throttle', [
@@ -83,5 +100,10 @@ final class LoginRequest extends FormRequest
     private function throttleKey(): string
     {
         return Str::transliterate($this->string('email')->lower().'|'.$this->ip());
+    }
+
+    private function accountKey(): string
+    {
+        return 'login-account:'.Str::transliterate($this->string('email')->lower());
     }
 }

@@ -20,7 +20,13 @@ class Skill extends Model
     use HasFactory;
 
     /** @var list<string> */
-    protected $fillable = ['name', 'slug'];
+    protected $fillable = ['name', 'slug', 'is_curated'];
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return ['is_curated' => 'boolean'];
+    }
 
     /** @return BelongsToMany<JobListing, $this> */
     public function jobListings(): BelongsToMany

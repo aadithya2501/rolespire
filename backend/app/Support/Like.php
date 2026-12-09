@@ -15,24 +15,31 @@ use Illuminate\Database\Eloquent\Relations\Relation;
  */
 final class Like
 {
+    public static function escape(string $text): string
+    {
+        return str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $text);
+    }
+
     public static function contains(string $text): string
     {
-        return '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $text).'%';
+        return '%'.self::escape($text).'%';
     }
 
     /**
-     * Adds "(column LIKE %text%)" with the escape clause; $boolean is 'and' or 'or'.
+     * Adds "(column LIKE %text%)" — or "text%" with $prefix — with the escape
+     * clause; $boolean is 'and' or 'or'.
      *
      * @template TQuery of Builder|Relation
      *
      * @param  TQuery  $query
      * @return TQuery
      */
-    public static function where(Builder|Relation $query, string $column, string $text, string $boolean = 'and'): Builder|Relation
+    public static function where(Builder|Relation $query, string $column, string $text, string $boolean = 'and', bool $prefix = false): Builder|Relation
     {
         // Wrapped by the grammar, so quoting and any table prefix are applied.
         $column = $query->getQuery()->getGrammar()->wrap($query->getModel()->qualifyColumn($column));
-        $query->whereRaw("{$column} like ? escape '!'", [self::contains($text)], $boolean);
+        $pattern = $prefix ? self::escape($text).'%' : self::contains($text);
+        $query->whereRaw("{$column} like ? escape '!'", [$pattern], $boolean);
 
         return $query;
     }

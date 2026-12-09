@@ -33,7 +33,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Resumes live here: never expose them through /storage URLs.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

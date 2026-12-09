@@ -36,7 +36,10 @@ final class NewPasswordController extends Controller
         );
 
         if ($status !== Password::PASSWORD_RESET) {
-            throw ValidationException::withMessages(['email' => __($status)]);
+            // An unknown email gets the same answer as a bad token, so this
+            // endpoint can't be used to find out who has an account.
+            $message = $status === Password::INVALID_USER ? Password::INVALID_TOKEN : $status;
+            throw ValidationException::withMessages(['email' => __($message)]);
         }
 
         return response()->json(['message' => __($status)]);

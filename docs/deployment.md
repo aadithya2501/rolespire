@@ -49,7 +49,7 @@ What the important settings do:
 | `APP_DEBUG=false` | Debug pages show code and data. The app refuses to start in production with it on. |
 | `SESSION_SECURE_COOKIE=true`, `SESSION_ENCRYPT=true` | Session cookie only over HTTPS; session data encrypted at rest. |
 | `SANCTUM_STATEFUL_DOMAINS`, `FRONTEND_URL`, `SESSION_DOMAIN` | Your domain, without `https://`, except `FRONTEND_URL`. Sign-in fails if these don't match the address people use. |
-| `TRUSTED_PROXIES` | Only behind a load balancer or CDN: its addresses (or `*` if the server can't be reached any other way). Otherwise every visitor shares the proxy's IP, and its rate limits. |
+| `TRUSTED_PROXIES` | Only behind a load balancer or CDN: its addresses. Use `*` only if a firewall makes the server unreachable except through the proxy; otherwise anyone can fake their address and dodge every rate limit. Unset behind a proxy: every visitor shares the proxy's IP, and its rate limits. |
 
 ## 4. Database tables and reference data
 
