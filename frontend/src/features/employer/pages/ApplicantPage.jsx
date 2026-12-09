@@ -181,7 +181,7 @@ export function ApplicantPage() {
             )}
           </section>
           <section className={styles.card}>
-            <NotesForm key={application.updated_at} application={application} onSaved={setOverride} />
+            <NotesForm key={application.id} application={application} onSaved={setOverride} />
           </section>
         </aside>
       </div>

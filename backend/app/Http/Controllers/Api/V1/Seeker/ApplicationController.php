@@ -19,15 +19,25 @@ use Illuminate\Support\Facades\Gate;
 
 final class ApplicationController extends Controller
 {
+    /**
+     * Relations every response needs. The company is loaded even if it was
+     * removed later, so past applications still say where they went.
+     *
+     * @return array<int|string, mixed>
+     */
+    private function relations(bool $withEvents = false): array
+    {
+        return [
+            'jobListing.company' => fn ($query) => $query->withTrashed(),
+            ...($withEvents ? ['events'] : []),
+        ];
+    }
+
     /** POST /jobs/{job}/apply (multipart or JSON: resume_id | file, cover_letter?) */
     public function store(ApplyRequest $request, JobListing $job, SubmitApplication $submit): JsonResponse
     {
-        $resume = null;
-        if ($request->filled('resume_id')) {
-            $resume = Resume::query()->whereKey($request->integer('resume_id'))->first();
-            abort_if($resume === null, 422, 'That resume no longer exists.');
-            Gate::authorize('manage', $resume);
-        }
+        // ApplyRequest has already checked that the resume exists and is theirs.
+        $resume = $request->filled('resume_id') ? Resume::findOrFail($request->integer('resume_id')) : null;
 
         $application = $submit->handle(
             $request->user(),
@@ -37,7 +47,7 @@ final class ApplicationController extends Controller
             $request->validated('cover_letter'),
         );
 
-        return SeekerApplicationResource::make($application->load(['jobListing.company', 'events']))
+        return SeekerApplicationResource::make($application->load($this->relations(withEvents: true)))
             ->response()->setStatusCode(201);
     }
 
@@ -45,7 +55,7 @@ final class ApplicationController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         return SeekerApplicationResource::collection(
-            $request->user()->applications()->with('jobListing.company')->latest('updated_at')->latest('id')->get(),
+            $request->user()->applications()->with($this->relations())->latest('updated_at')->latest('id')->get(),
         );
     }
 
@@ -54,7 +64,7 @@ final class ApplicationController extends Controller
     {
         Gate::authorize('viewAsApplicant', $application);
 
-        return SeekerApplicationResource::make($application->load(['jobListing.company', 'events']));
+        return SeekerApplicationResource::make($application->load($this->relations(withEvents: true)));
     }
 
     /** PATCH /seeker/applications/{application}/withdraw */
@@ -64,6 +74,6 @@ final class ApplicationController extends Controller
 
         $change->withdrawBySeeker($application, $request->user());
 
-        return SeekerApplicationResource::make($application->load(['jobListing.company', 'events']));
+        return SeekerApplicationResource::make($application->load($this->relations(withEvents: true)));
     }
 }

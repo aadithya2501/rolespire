@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { applicantResumeUrl, changeApplicantStatus, fetchApplicants } from '@/api/employer';
-import { Alert, Icon, SelectField, Skeleton, Tabs, useToast } from '@/components';
+import { Alert, Button, Icon, SelectField, Skeleton, Tabs, useToast } from '@/components';
 import { ApplicationStatusBadge } from '@/components/Badge/ApplicationStatusBadge';
 import { useFetch } from '@/hooks/useFetch';
 import { usePageTitle } from '@/hooks/usePageTitle';
@@ -12,6 +12,10 @@ import styles from '@/features/seeker/Seeker.module.scss';
 function ApplicantRow({ application, statusOptions, onChanged }) {
   const toast = useToast();
   const [isBusy, setIsBusy] = useState(false);
+  // Choosing a stage only drafts it. Committing on every change would record a
+  // timeline entry (and later an email) for each stage a keyboard user arrows past.
+  const [draft, setDraft] = useState(application.status);
+  const draftLabel = statusOptions.find((option) => option.value === draft)?.label ?? draft;
 
   async function change(status) {
     setIsBusy(true);
@@ -44,14 +48,21 @@ function ApplicantRow({ application, statusOptions, onChanged }) {
 
       <div className={styles.status}>
         {application.can_change_status ? (
-          <SelectField
-            label={`Stage for ${application.applicant.name}`}
-            hideLabel
-            options={statusOptions}
-            value={application.status}
-            disabled={isBusy}
-            onChange={(event) => change(event.target.value)}
-          />
+          <div className={styles.stageRow}>
+            <SelectField
+              label={`Stage for ${application.applicant.name}`}
+              hideLabel
+              options={statusOptions}
+              value={draft}
+              disabled={isBusy}
+              onChange={(event) => setDraft(event.target.value)}
+            />
+            {draft !== application.status && (
+              <Button size="sm" isLoading={isBusy} onClick={() => change(draft)} aria-label={`Move ${application.applicant.name} to ${draftLabel}`}>
+                Move
+              </Button>
+            )}
+          </div>
         ) : (
           <ApplicationStatusBadge status={application.status} label={application.status_label} />
         )}
@@ -128,7 +139,7 @@ export function ApplicantsPage() {
       ) : (
         <ul className={styles.list} role="list" aria-busy={isLoading || undefined}>
           {data.data.map((application) => (
-            <ApplicantRow key={application.id} application={application} statusOptions={statusOptions} onChanged={reload} />
+            <ApplicantRow key={`${application.id}:${application.status}`} application={application} statusOptions={statusOptions} onChanged={reload} />
           ))}
         </ul>
       )}

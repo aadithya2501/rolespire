@@ -69,7 +69,7 @@ final class ApplicantController extends Controller
     public function updateNotes(Request $request, Application $application): EmployerApplicationResource
     {
         Gate::authorize('manageAsEmployer', $application);
-        $data = $request->validate(['employer_notes' => ['nullable', 'string', 'max:5000']]);
+        $data = $request->validate(['employer_notes' => ['present', 'nullable', 'string', 'max:5000']]);
 
         $application->employer_notes = filled($data['employer_notes'] ?? null) ? trim($data['employer_notes']) : null;
         $application->save();

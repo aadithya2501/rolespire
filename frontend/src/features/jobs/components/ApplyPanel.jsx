@@ -46,9 +46,18 @@ function ApplyForm({ job, onApplied, onCancel }) {
       onApplied(application);
     } catch (err) {
       const field = ['file', 'resume_id', 'cover_letter'].find((name) => err.fieldError?.(name));
-      setError({ message: field ? err.fieldError(field) : err.message, field });
+      setError({ message: field ? err.fieldError(field) : err.message, field, duplicate: err.status === 409 });
       setIsBusy(false);
     }
+  }
+
+  // Applied already (e.g. in another tab): nothing more to send here.
+  if (error?.duplicate) {
+    return (
+      <Alert tone="info" title="You’ve already applied to this job">
+        <Link to="/seeker">See your applications</Link>
+      </Alert>
+    );
   }
 
   if (loadError) return <Alert tone="danger">{loadError.message}</Alert>;

@@ -108,7 +108,7 @@ final class ApplicationsTest extends TestCase
         $theirs = Resume::factory()->withFile()->create();
 
         $this->apply([])->assertUnprocessable()->assertJsonValidationErrors(['resume_id', 'file']);
-        $this->apply(['resume_id' => $theirs->id])->assertForbidden();
+        $this->apply(['resume_id' => $theirs->id])->assertUnprocessable()->assertJsonValidationErrors('resume_id');
         $this->apply(['file' => ResumeUploads::renamedExecutable()])->assertUnprocessable()->assertJsonValidationErrors('file');
         $this->apply(['file' => ResumeUploads::pdf(), 'cover_letter' => str_repeat('a', 3001)])
             ->assertUnprocessable()->assertJsonValidationErrors('cover_letter');

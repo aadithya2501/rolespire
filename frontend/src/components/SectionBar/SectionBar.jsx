@@ -1,4 +1,4 @@
-import { NavLink, useLocation } from 'react-router';
+import { Link, NavLink, useLocation } from 'react-router';
 import styles from './SectionBar.module.scss';
 
 /**
@@ -23,19 +23,24 @@ export function SectionBar({ kicker, title, label, links, action }) {
         </div>
 
         <nav aria-label={label} className={styles.nav}>
-          {links.map((link) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              end={link.end}
-              className={({ isActive }) => {
-                const active = isActive || link.also?.some((prefix) => pathname.startsWith(prefix));
-                return [styles.link, active && styles.active].filter(Boolean).join(' ');
-              }}
-            >
-              {link.label}
-            </NavLink>
-          ))}
+          {links.map((link) =>
+            // NavLink only knows its own path, so a page inside the section is
+            // marked here (styled and announced as the current page).
+            link.also?.some((prefix) => pathname.startsWith(prefix)) ? (
+              <Link key={link.to} to={link.to} aria-current="page" className={`${styles.link} ${styles.active}`}>
+                {link.label}
+              </Link>
+            ) : (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                end={link.end}
+                className={({ isActive }) => [styles.link, isActive && styles.active].filter(Boolean).join(' ')}
+              >
+                {link.label}
+              </NavLink>
+            ),
+          )}
         </nav>
 
         {action && <div className={styles.action}>{action}</div>}

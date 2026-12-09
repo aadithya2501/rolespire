@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Applications;
 
+use App\Actions\Resumes\DeleteResume;
 use App\Actions\Resumes\StoreResume;
 use App\Enums\ApplicationStatus;
 use App\Events\ApplicationSubmitted;
@@ -17,6 +18,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 /**
  * A job seeker applies to an open job with a saved resume or a new upload.
@@ -28,11 +30,15 @@ use Illuminate\Validation\ValidationException;
  */
 final class SubmitApplication
 {
-    public function __construct(private readonly StoreResume $storeResume) {}
+    public function __construct(
+        private readonly StoreResume $storeResume,
+        private readonly DeleteResume $deleteResume,
+    ) {}
 
     public function handle(User $seeker, JobListing $job, ?Resume $resume, ?UploadedFile $upload, ?string $coverLetter): Application
     {
-        if (! $job->isOpen()) {
+        // A job whose company was removed is not open, even if still marked published.
+        if (! $job->isOpen() || ! $job->company()->exists()) {
             throw ValidationException::withMessages(['job' => 'This job is no longer accepting applications.']);
         }
 
@@ -41,11 +47,14 @@ final class SubmitApplication
         }
 
         // A new upload is saved to the seeker's resumes first, like any other.
-        $resume ??= $this->storeResume->handle($seeker, $upload);
+        $newUpload = $resume === null ? $this->storeResume->handle($seeker, $upload) : null;
+        $resume ??= $newUpload;
 
-        $snapshot = ResumeStorage::copy($resume->stored_path, "applications/{$job->id}");
+        $snapshot = null;
 
         try {
+            $snapshot = ResumeStorage::copy($resume->stored_path, "applications/{$job->id}");
+
             $application = DB::transaction(function () use ($seeker, $job, $resume, $snapshot, $coverLetter): Application {
                 $application = new Application;
                 $application->job_listing_id = $job->id;
@@ -70,9 +79,18 @@ final class SubmitApplication
 
                 return $application;
             });
-        } catch (UniqueConstraintViolationException) {
+        } catch (Throwable $exception) {
             ResumeStorage::delete($snapshot);
-            abort(409, 'You have already applied to this job.');
+
+            if ($exception instanceof UniqueConstraintViolationException) {
+                // A parallel request already applied; the file uploaded for this one isn't wanted.
+                if ($newUpload !== null) {
+                    $this->deleteResume->handle($newUpload);
+                }
+                abort(409, 'You have already applied to this job.');
+            }
+
+            throw $exception;
         }
 
         ApplicationSubmitted::dispatch($application);

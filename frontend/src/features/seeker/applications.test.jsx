@@ -96,6 +96,24 @@ describe('applying from the job page', () => {
     expect(screen.queryByRole('button', { name: 'Apply now' })).not.toBeInTheDocument();
   });
 
+  it('points to the existing application when the seeker already applied elsewhere', async () => {
+    mockApi({
+      ...asSeeker,
+      [`GET jobs/${job.slug}`]: detail(),
+      'GET seeker/resumes': [200, { data: RESUMES, meta: { max: 5 } }],
+      [`POST jobs/${job.id}/apply`]: [409, { message: 'You have already applied to this job.' }],
+    });
+    const user = userEvent.setup();
+    renderApp(`/jobs/${job.slug}`);
+
+    await user.click(await screen.findByRole('button', { name: 'Apply now' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(await within(dialog).findByRole('button', { name: 'Send application' }));
+
+    expect(await within(dialog).findByRole('link', { name: 'See your applications' })).toHaveAttribute('href', '/seeker');
+    expect(within(dialog).queryByRole('button', { name: 'Send application' })).not.toBeInTheDocument();
+  });
+
   it('does not offer applying to employers', async () => {
     mockApi({ ...asEmployer, [`GET jobs/${job.slug}`]: detail() });
     renderApp(`/jobs/${job.slug}`);
@@ -131,6 +149,9 @@ describe('job seeker area', () => {
     renderApp('/seeker/applications/501');
 
     const timeline = await screen.findByRole('list', { name: 'Application history' });
+    // The detail page belongs to the Applications section, for screen readers too.
+    const sections = screen.getByRole('navigation', { name: 'Job seeker sections' });
+    expect(within(sections).getByRole('link', { name: 'Applications' })).toHaveAttribute('aria-current', 'page');
     expect(within(timeline).getByText('Panel on 12 Dec')).toBeInTheDocument();
     expect(within(timeline).getAllByRole('listitem')[0]).toHaveAttribute('aria-current', 'step');
 
@@ -164,6 +185,23 @@ describe('job seeker area', () => {
     await user.click(screen.getByRole('menuitem', { name: 'Delete' }));
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete resume' }));
     await waitFor(() => expect(requestsTo(api, 'DELETE', 'seeker/resumes/12')).toHaveLength(1));
+  });
+
+  it('keeps the delete dialog open when deleting fails', async () => {
+    mockApi({
+      ...asSeeker,
+      'GET seeker/resumes': [200, { data: RESUMES, meta: { max: 5 } }],
+      'DELETE seeker/resumes/12': [500, { message: 'Server error' }],
+    });
+    const user = userEvent.setup();
+    renderApp('/seeker/resumes');
+
+    await user.click(await screen.findByRole('button', { name: 'Actions for Design CV' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Delete' }));
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete resume' }));
+
+    expect(await screen.findByText('Server error')).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: /Delete “Design CV”/ })).toBeInTheDocument();
   });
 });
 
@@ -208,7 +246,10 @@ describe('employer applicant screens', () => {
     // A withdrawn applicant can't be moved.
     expect(screen.queryByRole('combobox', { name: 'Stage for Vikram Rao' })).not.toBeInTheDocument();
 
+    // Picking a stage (or arrowing through the list) only drafts it; "Move" commits.
     await user.selectOptions(await screen.findByRole('combobox', { name: 'Stage for Asha Verma' }), 'reviewing');
+    expect(requestsTo(api, 'PATCH', 'employer/applications/501/status')).toHaveLength(0);
+    await user.click(screen.getByRole('button', { name: 'Move Asha Verma to Under review' }));
     await waitFor(() => expect(sentBody(api, 'PATCH', 'employer/applications/501/status')).toEqual({ status: 'reviewing', note: null }));
     expect(await screen.findByText('Asha Verma: Under review')).toBeInTheDocument();
   });
@@ -217,7 +258,7 @@ describe('employer applicant screens', () => {
     const api = mockApi({
       ...asEmployer,
       'GET employer/applications/501': [200, { data: applicant() }],
-      'PATCH employer/applications/501/status': [200, { data: applicant({ status: 'interview', status_label: 'Interview', events: [event(2, 'interview', 'Interview', 'Panel on 12 Dec'), event(1, 'submitted', 'Applied')] }) }],
+      'PATCH employer/applications/501/status': [200, { data: applicant({ status: 'interview', status_label: 'Interview', updated_at: '2026-12-06T10:00:00Z', events: [event(2, 'interview', 'Interview', 'Panel on 12 Dec'), event(1, 'submitted', 'Applied')] }) }],
       'PATCH employer/applications/501': [200, { data: applicant({ employer_notes: 'Strong React' }) }],
     });
     const user = userEvent.setup();
@@ -227,6 +268,9 @@ describe('employer applicant screens', () => {
     expect(screen.getByText('I build dashboards.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Download' })).toHaveAttribute('href', expect.stringMatching(/\/employer\/applications\/501\/resume$/));
 
+    // Notes typed but not yet saved survive a stage change.
+    await user.type(screen.getByLabelText(/Private notes/), 'Strong React');
+
     await screen.findByRole('option', { name: 'Interview' });
     await user.selectOptions(screen.getByRole('combobox', { name: 'Stage' }), 'interview');
     await user.type(screen.getByLabelText(/Message to the applicant/), 'Panel on 12 Dec');
@@ -234,7 +278,7 @@ describe('employer applicant screens', () => {
     await waitFor(() => expect(sentBody(api, 'PATCH', 'employer/applications/501/status')).toEqual({ status: 'interview', note: 'Panel on 12 Dec' }));
     expect(await within(screen.getByRole('list', { name: 'Application history' })).findByText('Panel on 12 Dec')).toBeInTheDocument();
 
-    await user.type(screen.getByLabelText(/Private notes/), 'Strong React');
+    expect(screen.getByLabelText(/Private notes/)).toHaveValue('Strong React');
     await user.click(screen.getByRole('button', { name: 'Save notes' }));
     await waitFor(() => expect(sentBody(api, 'PATCH', 'employer/applications/501')).toEqual({ employer_notes: 'Strong React' }));
   });

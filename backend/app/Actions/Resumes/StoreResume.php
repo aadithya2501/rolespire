@@ -10,6 +10,7 @@ use App\Support\ResumeStorage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 /**
  * Saves an uploaded resume for a job seeker (max 5). The first resume, or one
@@ -19,34 +20,42 @@ final class StoreResume
 {
     public function handle(User $seeker, UploadedFile $file, ?string $label = null, bool $makeDefault = false): Resume
     {
-        return DB::transaction(function () use ($seeker, $file, $label, $makeDefault): Resume {
-            // Lock the seeker's row so two parallel uploads can't both pass the limit.
-            User::query()->whereKey($seeker->id)->lockForUpdate()->first();
-            $count = $seeker->resumes()->count();
+        $path = null;
 
-            if ($count >= Resume::MAX_PER_USER) {
-                throw ValidationException::withMessages([
-                    'file' => 'You can keep up to '.Resume::MAX_PER_USER.' resumes. Delete one to add another.',
-                ]);
-            }
+        try {
+            return DB::transaction(function () use ($seeker, $file, $label, $makeDefault, &$path): Resume {
+                // Lock the seeker's row so two parallel uploads can't both pass the limit.
+                User::query()->whereKey($seeker->id)->lockForUpdate()->first();
+                $count = $seeker->resumes()->count();
 
-            [$path, $mime] = ResumeStorage::storeUpload($file, "resumes/{$seeker->id}");
+                if ($count >= Resume::MAX_PER_USER) {
+                    throw ValidationException::withMessages([
+                        'file' => 'You can keep up to '.Resume::MAX_PER_USER.' resumes. Delete one to add another.',
+                    ]);
+                }
 
-            $resume = new Resume(['label' => $this->labelFor($label, $file)]);
-            $resume->user_id = $seeker->id;
-            $resume->original_name = mb_substr($file->getClientOriginalName(), 0, 191);
-            $resume->stored_path = $path;
-            $resume->mime_type = $mime;
-            $resume->size_bytes = (int) $file->getSize();
-            $resume->is_default = false;
-            $resume->save();
+                [$path, $mime] = ResumeStorage::storeUpload($file, "resumes/{$seeker->id}");
 
-            if ($makeDefault || $count === 0) {
-                (new SetDefaultResume)->handle($resume);
-            }
+                $resume = new Resume(['label' => $this->labelFor($label, $file)]);
+                $resume->user_id = $seeker->id;
+                $resume->original_name = mb_substr($file->getClientOriginalName(), 0, 191);
+                $resume->stored_path = $path;
+                $resume->mime_type = $mime;
+                $resume->size_bytes = (int) $file->getSize();
+                $resume->is_default = false;
+                $resume->save();
 
-            return $resume->refresh();
-        });
+                if ($makeDefault || $count === 0) {
+                    (new SetDefaultResume)->handle($resume);
+                }
+
+                return $resume->refresh();
+            });
+        } catch (Throwable $exception) {
+            // The row was rolled back; don't leave its file on disk.
+            ResumeStorage::delete($path);
+            throw $exception;
+        }
     }
 
     private function labelFor(?string $label, UploadedFile $file): string

@@ -230,3 +230,9 @@ a.title:hover {
     color: var(--color-accent);
   }
 }
+
+.stageRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}

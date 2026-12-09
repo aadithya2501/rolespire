@@ -29,7 +29,7 @@ final class SeekerApplicationResource extends JsonResource
                 'id' => $job->id,
                 'slug' => $job->slug,
                 'title' => $job->title,
-                'company_name' => $job->company->name,
+                'company_name' => $job->company?->name,
                 'is_open' => $job->isOpen(),
             ],
             'resume_original_name' => $this->resume_original_name,

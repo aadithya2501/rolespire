@@ -63,14 +63,17 @@ export function ResumesPage() {
     }
   }
 
+  /** Runs an action with a toast; resolves to whether it succeeded. */
   async function run(action, message) {
     setIsBusy(true);
     try {
       await action();
       if (message) toast.success(message);
       reload();
+      return true;
     } catch (err) {
       toast.error(err.message);
+      return false;
     } finally {
       setIsBusy(false);
     }
@@ -172,7 +175,7 @@ export function ResumesPage() {
         confirmLabel="Delete resume"
         tone="danger"
         isBusy={isBusy}
-        onConfirm={() => run(() => deleteResume(deleting.id), 'Resume deleted.').then(() => setDeleting(null))}
+        onConfirm={() => run(() => deleteResume(deleting.id), 'Resume deleted.').then((ok) => ok && setDeleting(null))}
         onCancel={() => setDeleting(null)}
       >
         Applications you already sent keep their own copy.
