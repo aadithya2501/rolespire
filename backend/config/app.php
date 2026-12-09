@@ -102,6 +102,12 @@ return [
     |
     */
 
+    /*
+     | Proxies whose X-Forwarded-* headers are trusted (comma-separated addresses
+     | or CIDR ranges, or "*"). Empty: none. See App\Support\Deployment.
+     */
+    'trusted_proxies' => env('TRUSTED_PROXIES', ''),
+
     'cipher' => 'AES-256-CBC',
 
     'key' => env('APP_KEY'),

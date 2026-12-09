@@ -19,6 +19,13 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([IndustrySeeder::class, SkillSeeder::class]);
 
+        // Demo accounts have a published password: never create them on a live site.
+        if (app()->isProduction()) {
+            $this->command?->warn('Production: seeded reference data only (no demo accounts, jobs or applications).');
+
+            return;
+        }
+
         // The email goes in both arrays: the factory's random email in `raw()`
         // would otherwise override the lookup value when the user is created.
         foreach ([
