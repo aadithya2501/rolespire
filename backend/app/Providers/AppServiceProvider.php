@@ -54,6 +54,13 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('uploads', function (Request $request): Limit {
             return Limit::perMinute(10)->by('uploads:'.($request->user()?->id ?? $request->ip()));
         });
+
+        // Changing password: per account, so a stolen session can't keep
+        // guessing the current password by switching networks, and people
+        // sharing an office IP don't block each other.
+        RateLimiter::for('password', function (Request $request): Limit {
+            return Limit::perMinute(5)->by('password:'.($request->user()?->id ?? $request->ip()));
+        });
     }
 
     /** Reset links open the SPA, which posts the token back to the API. */

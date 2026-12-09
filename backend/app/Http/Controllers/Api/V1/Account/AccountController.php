@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
@@ -43,6 +44,10 @@ final class AccountController extends Controller
 
         $user = $request->user();
         $user->forceFill(['password' => $data['password'], 'remember_token' => Str::random(60)])->save();
+
+        // Re-issues this device's "remember me" cookie for the new remember
+        // token; without it, this device would be signed out when its session ends.
+        Auth::guard('web')->logoutOtherDevices($data['password']);
 
         $current = $request->hasSession() ? $request->session()->getId() : null;
         DB::table('sessions')->where('user_id', $user->getKey())->where('id', '!=', $current)->delete();

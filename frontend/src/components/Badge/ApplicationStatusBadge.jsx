@@ -12,6 +12,9 @@ const TONES = {
   withdrawn: 'neutral',
 };
 
+/** Every application stage the API knows (for checking values read from a URL). */
+export const APPLICATION_STATUSES = Object.keys(TONES);
+
 export function ApplicationStatusBadge({ status, label }) {
   return <Badge tone={TONES[status] ?? 'neutral'}>{label}</Badge>;
 }

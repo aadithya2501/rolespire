@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { fetchProfile, saveProfile } from '@/api/seeker';
 import { searchSkills } from '@/api/reference';
 import { Alert, Button, Checkbox, SelectField, Skeleton, TagInput, TextareaField, TextField, useToast } from '@/components';
@@ -45,12 +46,12 @@ function validate(values) {
 
 const toNumberOrNull = (value) => (value === '' || value === null ? null : Number(value));
 
-function ProfileForm({ profile, maxSkills, reference }) {
+function ProfileForm({ profile, maxSkills, reference, onSaved }) {
   const toast = useToast();
   const { values, errors, formError, isSubmitting, handleChange, setValue, handleSubmit } = useForm(toFormValues(profile), {
     validate,
     onSubmit: async (data) => {
-      await saveProfile({
+      const saved = await saveProfile({
         ...data,
         location_state: data.location_state || null,
         years_experience: toNumberOrNull(data.years_experience),
@@ -58,6 +59,8 @@ function ProfileForm({ profile, maxSkills, reference }) {
         desired_employment_type: data.desired_employment_type || null,
       });
       toast.success('Profile saved.');
+      // Show what was stored (e.g. "reactjs" saved as the existing skill "React").
+      onSaved(saved.data);
     },
   });
 
@@ -182,6 +185,8 @@ function ProfileForm({ profile, maxSkills, reference }) {
 export function ProfilePage() {
   usePageTitle('Your profile');
   const { data, error } = useFetch((signal) => fetchProfile({ signal }), 'my-profile');
+  const [saved, setSaved] = useState(null);
+  const profile = saved ?? data?.data;
   const { data: reference } = useReferenceData();
 
   return (
@@ -200,7 +205,8 @@ export function ProfilePage() {
       ) : !data || !reference ? (
         <Skeleton height="30rem" radius="12px" />
       ) : (
-        <ProfileForm profile={data.data} maxSkills={data.meta.max_skills} reference={reference} />
+        // Remounts with the saved values after each save.
+        <ProfileForm key={saved ? JSON.stringify(saved) : 'loaded'} profile={profile} maxSkills={data.meta.max_skills} reference={reference} onSaved={setSaved} />
       )}
     </section>
   );

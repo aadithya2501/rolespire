@@ -121,5 +121,5 @@ Route::prefix('account')
     ->middleware('auth:sanctum')
     ->group(function (): void {
         Route::put('/', [AccountController::class, 'update'])->name('update');
-        Route::put('password', [AccountController::class, 'updatePassword'])->middleware('throttle:auth')->name('password');
+        Route::put('password', [AccountController::class, 'updatePassword'])->middleware('throttle:password')->name('password');
     });

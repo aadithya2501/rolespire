@@ -216,3 +216,57 @@ describe('employer applicants across jobs', () => {
     expect(within(within(profile).getByRole('list', { name: 'Skills' })).getAllByRole('listitem')).toHaveLength(2);
   });
 });
+
+describe('phase 5 review fixes', () => {
+  const page = (overrides = {}) => [200, {
+    data: [],
+    meta: { counts: { all: 0 }, statuses: REFERENCE_DATA.application_statuses, jobs: [], current_page: 1, last_page: 1, ...overrides },
+  }];
+
+  it('ignores an unknown stage in the URL instead of failing the whole page', async () => {
+    const api = mockApi({ ...asEmployer, 'GET employer/applications': page() });
+    renderApp('/employer/applicants?status=bogus');
+
+    expect(await screen.findByRole('tab', { name: /All/ })).toHaveAttribute('aria-selected', 'true');
+    expect(requestsTo(api, 'GET', 'employer/applications').every((url) => !url.searchParams.has('status'))).toBe(true);
+  });
+
+  it('keeps the filters on screen when the server rejects them', async () => {
+    mockApi({ ...asEmployer, 'GET employer/applications': [422, { message: 'The selected job is invalid.', errors: { job: ['The selected job is invalid.'] } }] });
+    renderApp('/employer/applicants?job=999');
+
+    expect(await screen.findByText(/The selected job is invalid./)).toBeInTheDocument();
+    expect(screen.getByRole('searchbox', { name: 'Search applicants' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Job' })).toBeInTheDocument();
+  });
+
+  it('clears the search box when the URL loses the search', async () => {
+    const api = mockApi({ ...asEmployer, 'GET employer/applications': page() });
+    const user = userEvent.setup();
+    renderApp('/employer/applicants?q=asha');
+
+    expect(await screen.findByRole('searchbox', { name: 'Search applicants' })).toHaveValue('asha');
+    await user.click(within(screen.getByRole('navigation', { name: 'Employer sections' })).getByRole('link', { name: 'Applicants' }));
+
+    await waitFor(() => expect(screen.getByRole('searchbox', { name: 'Search applicants' })).toHaveValue(''));
+    await waitFor(() => expect(requestsTo(api, 'GET', 'employer/applications').at(-1).searchParams.has('q')).toBe(false));
+  });
+
+  it('shows the profile as the server saved it', async () => {
+    mockApi({
+      ...asSeeker,
+      'GET seeker/profile': [200, { data: EMPTY_PROFILE, meta: { checklist: checklist([]), max_skills: 20 } }],
+      'GET skills': [200, { data: [] }],
+      'PUT seeker/profile': [200, { data: { ...EMPTY_PROFILE, skills: ['React'] }, meta: { checklist: checklist([]), max_skills: 20 } }],
+    });
+    const user = userEvent.setup();
+    renderApp('/seeker/profile');
+
+    await user.type(await screen.findByLabelText('Skills'), 'reactjs{Enter}');
+    await user.click(screen.getByRole('button', { name: 'Save profile' }));
+
+    expect(await screen.findByText('Profile saved.')).toBeInTheDocument();
+    expect(await screen.findByText('React')).toBeInTheDocument();
+    expect(screen.queryByText('reactjs')).not.toBeInTheDocument();
+  });
+});

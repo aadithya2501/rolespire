@@ -8,6 +8,7 @@ use App\Enums\ApplicationStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\EmployerApplicationResource;
 use App\Models\Application;
+use App\Support\Like;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -37,8 +38,11 @@ final class AllApplicantsController extends Controller
         $base = fn (): Builder => Application::query()
             ->whereIn('job_listing_id', isset($filters['job']) ? [$filters['job']] : $jobIds)
             ->when(filled($filters['q'] ?? null), function (Builder $query) use ($filters): void {
-                $term = '%'.addcslashes(trim($filters['q']), '%_\\').'%';
-                $query->whereHas('applicant', fn (Builder $q) => $q->where(fn (Builder $w) => $w->where('name', 'like', $term)->orWhere('email', 'like', $term)));
+                $term = trim($filters['q']);
+                // Grouped, so the OR can't widen the search beyond this company's jobs.
+                $query->whereHas('applicant', fn (Builder $q) => $q->where(
+                    fn (Builder $w) => Like::where(Like::where($w, 'name', $term), 'email', $term, 'or'),
+                ));
             });
 
         $counts = $base()->selectRaw('status, count(*) as aggregate')->groupBy('status')->pluck('aggregate', 'status');

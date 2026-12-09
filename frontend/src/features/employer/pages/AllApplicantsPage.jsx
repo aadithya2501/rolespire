@@ -7,20 +7,32 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useFetch } from '@/hooks/useFetch';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useReferenceData } from '@/hooks/useReferenceData';
+import { APPLICATION_STATUSES } from '@/components/Badge/ApplicationStatusBadge';
 import { ApplicantRow } from './ApplicantsPage';
 
 /** Applicants across all of the company's jobs. Filters live in the URL. */
 export function AllApplicantsPage() {
   usePageTitle('Applicants');
   const [params, setParams] = useSearchParams();
-  const status = params.get('status') ?? 'all';
+  // An unknown stage in a hand-edited or old link means "all", not an error page.
+  const status = APPLICATION_STATUSES.includes(params.get('status')) ? params.get('status') : 'all';
   const job = params.get('job') ?? '';
   const page = Number(params.get('page')) || 1;
-  const [search, setSearch] = useState(params.get('q') ?? '');
+  const urlQ = params.get('q') ?? '';
+  const [search, setSearch] = useState(urlQ);
   const q = useDebouncedValue(search.trim(), 300);
   const { data: reference } = useReferenceData();
 
-  const filters = { status: status === 'all' ? undefined : status, job: job || undefined, q: q || undefined, page: page > 1 ? page : undefined };
+  // The URL can change without the box (e.g. the "Applicants" link drops the
+  // search): follow it, adjusting state during render rather than in an effect.
+  const [lastUrlQ, setLastUrlQ] = useState(urlQ);
+  if (urlQ !== lastUrlQ) {
+    setLastUrlQ(urlQ);
+    if (urlQ !== q) setSearch(urlQ);
+  }
+
+  // The URL is what gets fetched; the debounced box only writes to it.
+  const filters = { status: status === 'all' ? undefined : status, job: job || undefined, q: urlQ || undefined, page: page > 1 ? page : undefined };
   const { data, error, isLoading, reload } = useFetch((signal) => fetchAllApplicants(filters, { signal }), JSON.stringify(filters));
 
   // Keep the search box and URL in sync (shareable, survives refresh).
@@ -50,14 +62,6 @@ export function AllApplicantsPage() {
     );
   }
 
-  if (error) {
-    return (
-      <Alert tone="danger" title="We couldn’t load applicants">
-        {error.message}
-      </Alert>
-    );
-  }
-
   const counts = data?.meta.counts;
   const tabs = data
     ? [
@@ -69,7 +73,7 @@ export function AllApplicantsPage() {
     : [];
   const statusOptions = reference?.application_statuses ?? data?.meta.statuses.filter((option) => option.value !== 'withdrawn') ?? [];
   const jobOptions = (data?.meta.jobs ?? []).map((item) => ({ value: String(item.id), label: item.title }));
-  const filtered = status !== 'all' || job || q;
+  const filtered = status !== 'all' || job || urlQ;
 
   return (
     <section className={styles.page}>
@@ -99,7 +103,16 @@ export function AllApplicantsPage() {
 
       {data && <Tabs items={tabs} value={status} label="Filter by stage" onChange={(value) => setFilter('status', value)} />}
 
-      {!data ? (
+      {error ? (
+        // Shown in place of the list, so the filters above stay usable.
+        <Alert tone="danger" title="We couldn’t load applicants">
+          {error.message} Change the filters above, or{' '}
+          <button type="button" className={styles.retry} onClick={reload}>
+            try again
+          </button>
+          .
+        </Alert>
+      ) : !data ? (
         <Skeleton height="14rem" radius="12px" />
       ) : data.data.length === 0 ? (
         <div className={styles.empty}>

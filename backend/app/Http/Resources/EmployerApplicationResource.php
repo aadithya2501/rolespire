@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use App\Enums\ApplicationStatus;
 use App\Models\Application;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -28,10 +29,14 @@ final class EmployerApplicationResource extends JsonResource
                 'name' => $this->applicant->name,
                 'email' => $this->applicant->email,
             ],
-            // The applicant's live profile: only for employers they applied to, detail page only.
+            // The applicant's live profile: only for employers they applied to,
+            // detail page only, and no longer once they withdraw (the resume
+            // copy and cover letter they sent stay).
             'profile' => $this->when(
                 $this->applicant->relationLoaded('seekerProfile'),
-                fn () => $this->applicant->seekerProfile ? SeekerProfileResource::make($this->applicant->seekerProfile) : null,
+                fn () => $this->status !== ApplicationStatus::Withdrawn && $this->applicant->seekerProfile
+                    ? SeekerProfileResource::make($this->applicant->seekerProfile)
+                    : null,
             ),
             'resume_original_name' => $this->resume_original_name,
             'has_cover_letter' => filled($this->cover_letter),
