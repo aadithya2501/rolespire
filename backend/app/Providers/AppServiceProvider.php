@@ -55,6 +55,15 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(10)->by('uploads:'.($request->user()?->id ?? $request->ip()));
         });
 
+        // Every change a signed-in user makes (save, edit, move, delete), one
+        // budget per account. Reading is not counted. Stricter limits above
+        // (uploads, applying, password) still apply on top.
+        RateLimiter::for('writes', function (Request $request): Limit {
+            return $request->isMethodSafe()
+                ? Limit::none()
+                : Limit::perMinute(60)->by('writes:'.($request->user()?->id ?? $request->ip()));
+        });
+
         // Changing password: per account, so a stolen session can't keep
         // guessing the current password by switching networks, and people
         // sharing an office IP don't block each other.

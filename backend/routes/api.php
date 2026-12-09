@@ -65,7 +65,7 @@ Route::prefix('auth')->name('auth.')->group(function (): void {
 // Employer area
 Route::prefix('employer')
     ->name('employer.')
-    ->middleware(['auth:sanctum', 'role:employer'])
+    ->middleware(['auth:sanctum', 'role:employer', 'throttle:writes'])
     ->group(function (): void {
         Route::get('company', [CompanyController::class, 'show'])->name('company.show');
         Route::put('company', [CompanyController::class, 'update'])->name('company.update');
@@ -93,7 +93,7 @@ Route::prefix('employer')
 // Job seeker area
 Route::prefix('seeker')
     ->name('seeker.')
-    ->middleware(['auth:sanctum', 'role:seeker'])
+    ->middleware(['auth:sanctum', 'role:seeker', 'throttle:writes'])
     ->group(function (): void {
         Route::get('overview', SeekerOverviewController::class)->name('overview');
         Route::get('profile', [ProfileController::class, 'show'])->name('profile.show');
@@ -117,13 +117,13 @@ Route::prefix('seeker')
 // Applying (job seekers only)
 Route::post('/jobs/{job}/apply', [SeekerApplicationController::class, 'store'])
     ->whereNumber('job')
-    ->middleware(['auth:sanctum', 'role:seeker', 'throttle:uploads'])
+    ->middleware(['auth:sanctum', 'role:seeker', 'throttle:writes', 'throttle:uploads'])
     ->name('jobs.apply');
 
 // Own account (both roles)
 Route::prefix('account')
     ->name('account.')
-    ->middleware('auth:sanctum')
+    ->middleware(['auth:sanctum', 'throttle:writes'])
     ->group(function (): void {
         Route::put('/', [AccountController::class, 'update'])->name('update');
         Route::put('password', [AccountController::class, 'updatePassword'])->middleware('throttle:password')->name('password');
