@@ -3,7 +3,6 @@ import { lazyRoute } from './lazyRoute';
 import { RouteError } from './RouteError';
 import { GuestOnly, RequireAuth } from '@/features/auth/guards';
 import { ROLES } from '@/features/auth/roles';
-import { SeekerDashboard } from '@/features/dashboard/SeekerDashboard';
 import { HomePage } from '@/features/home/HomePage';
 import { CompanyPublicPage } from '@/features/jobs/pages/CompanyPublicPage';
 import { JobDetailPage } from '@/features/jobs/pages/JobDetailPage';
@@ -12,11 +11,13 @@ import { ComingSoon } from '@/features/misc/ComingSoon';
 import { NotFoundPage } from '@/features/misc/NotFoundPage';
 
 /*
- * Code splitting: the employer area and the sign-in screens are loaded on
- * demand, so a job seeker opening the home page doesn't download the job
- * editor. Each group is one chunk (all its routes import the same module).
+ * Code splitting: the employer area, the job seeker area and the sign-in
+ * screens are loaded on demand, so a visitor opening the home page doesn't
+ * download the job editor. Each group is one chunk (all its routes import
+ * the same module).
  */
 const employer = () => import('@/features/employer');
+const seeker = () => import('@/features/seeker');
 const authScreens = () => import('@/features/auth/screens');
 
 const load = (chunk, name) => lazyRoute(chunk, name);
@@ -42,7 +43,17 @@ export const routes = [
           { path: 'employers', element: <ComingSoon title="For employers" phase={3} /> },
           {
             element: <RequireAuth roles={[ROLES.SEEKER]} />,
-            children: [{ path: 'seeker', element: <SeekerDashboard /> }],
+            children: [
+              {
+                path: 'seeker',
+                lazy: load(seeker, 'SeekerLayout'),
+                children: [
+                  { index: true, lazy: load(seeker, 'MyApplicationsPage') },
+                  { path: 'applications/:applicationId', lazy: load(seeker, 'MyApplicationPage') },
+                  { path: 'resumes', lazy: load(seeker, 'ResumesPage') },
+                ],
+              },
+            ],
           },
           {
             element: <RequireAuth roles={[ROLES.EMPLOYER]} />,
@@ -56,6 +67,8 @@ export const routes = [
                   { path: 'jobs', lazy: load(employer, 'EmployerJobsPage') },
                   { path: 'jobs/new', lazy: load(employer, 'JobEditorPage') },
                   { path: 'jobs/:jobId/edit', lazy: load(employer, 'JobEditorPage') },
+                  { path: 'jobs/:jobId/applicants', lazy: load(employer, 'ApplicantsPage') },
+                  { path: 'applicants/:applicationId', lazy: load(employer, 'ApplicantPage') },
                 ],
               },
             ],

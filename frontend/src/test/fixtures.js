@@ -29,6 +29,12 @@ export const REFERENCE_DATA = {
     { value: 'year', label: 'Per year' },
     { value: 'month', label: 'Per month' },
   ],
+  application_statuses: [
+    { value: 'submitted', label: 'Applied' },
+    { value: 'reviewing', label: 'Under review' },
+    { value: 'interview', label: 'Interview' },
+    { value: 'rejected', label: 'Not selected' },
+  ],
   company_sizes: [
     { value: '1-10', label: '1-10 employees' },
     { value: '51-200', label: '51-200 employees' },

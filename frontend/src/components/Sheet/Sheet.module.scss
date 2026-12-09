@@ -66,3 +66,11 @@
     opacity: 0;
   }
 }
+
+// On larger screens it is a centred dialog rather than a bottom sheet.
+@media (min-width: 48rem) {
+  .sheet {
+    margin: auto;
+    border-radius: var(--radius-md);
+  }
+}

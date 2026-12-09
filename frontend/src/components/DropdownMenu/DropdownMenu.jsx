@@ -12,7 +12,7 @@ import styles from './DropdownMenu.module.scss';
  * @param {{
  *   label: string,                  accessible name of the trigger
  *   trigger: React.ReactNode,       visible trigger content
- *   items: { label: string, icon?: string, to?: string, onSelect?: () => void, tone?: 'danger' }[],
+ *   items: { label: string, icon?: string, to?: string, href?: string, onSelect?: () => void, tone?: 'danger' }[],
  *   header?: React.ReactNode,       optional non-interactive content above the items
  *   triggerClassName?: string,
  * }} props
@@ -95,6 +95,15 @@ export function DropdownMenu({ label, trigger, items, header, triggerClassName =
                 {item.label}
               </>
             );
+
+            // href: a plain link outside the app, e.g. a file download.
+            if (item.href) {
+              return (
+                <a key={item.label} href={item.href} role="menuitem" className={className} onClick={() => select(item)}>
+                  {content}
+                </a>
+              );
+            }
 
             return item.to ? (
               <Link key={item.label} to={item.to} role="menuitem" className={className} onClick={() => select(item)}>

@@ -1,19 +1,20 @@
 import { useMemo } from 'react';
 import { Link, useParams } from 'react-router';
 import { fetchJob } from '@/api/jobs';
-import { Alert, Button, Icon, Skeleton } from '@/components';
+import { Button, Icon, Skeleton } from '@/components';
 import { useFetch } from '@/hooks/useFetch';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { formatDateline } from '@/lib/format';
 import { jobPlace } from '@/lib/locations';
 import { sanitizeHtml } from '@/lib/sanitizeHtml';
+import { ApplyPanel } from '../components/ApplyPanel';
 import { CompanyMark } from '../components/CompanyMark';
 import { JobCard, jobSalary } from '../components/JobCard';
 import styles from './JobDetailPage.module.scss';
 
 const SALARY_PERIODS = { year: 'per year', month: 'per month', hour: 'per hour' };
 
-function FactSheet({ job }) {
+function FactSheet({ job, viewerApplication }) {
   const salary = jobSalary(job);
   const facts = [
     ['Job type', job.employment_type_label],
@@ -47,17 +48,7 @@ function FactSheet({ job }) {
         ))}
       </dl>
 
-      {job.is_open ? (
-        <div className={styles.apply}>
-          {/* Applications (resume upload, tracking) arrive in the next phase. */}
-          <Button block disabled>
-            Apply
-          </Button>
-          <p className={styles.applyNote}>Online applications open soon</p>
-        </div>
-      ) : (
-        <Alert tone="warning">This job is no longer accepting applications.</Alert>
-      )}
+      <ApplyPanel key={job.id} job={job} viewerApplication={viewerApplication} />
     </aside>
   );
 }
@@ -139,7 +130,7 @@ export function JobDetailPage() {
           )}
         </article>
 
-        <FactSheet job={job} />
+        <FactSheet job={job} viewerApplication={isCurrent ? data.viewer_application : null} />
       </div>
 
       {related.length > 0 && (

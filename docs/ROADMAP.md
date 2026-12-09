@@ -8,8 +8,8 @@ Each phase follows: **Plan → Feedback → Execute → Unit/feature tests → R
 | 1 | Auth & roles | Register (seeker/employer), login/logout, `/auth/me`, role guards (API + SPA), password reset (log mailer) | Done |
 | 2 | Employer job management | Company profile + logo, rich-text job editor, publish/close/reopen/archive/restore, auto-expiry, employer listings table | Done |
 | 3 | Job search | Public search (FULLTEXT, location, type, mode, level, industry, salary + currency, sorting, URL filters), job and company pages, Laravel-served app with JobPosting data + sitemap, design pass | Done |
-| 4 | Applications & resumes | Resume upload/manage (PDF/DOCX), apply flow, resume snapshot, status state machine + timeline, domain events | Pending |
-| 5 | Dashboards | Seeker: profile, resumes, applications. Employer: stats, applicant pipeline, resume download | Pending |
+| 4 | Applications & resumes | Resume upload/manage (PDF/DOCX), apply flow, resume snapshot, status stages + timeline, domain events, employer applicant list + detail (pulled forward from 5) | Done |
+| 5 | Dashboards | Seeker: profile, overview. Employer: stats overview, pipeline across jobs | Pending |
 | 6 | Polish | Saved jobs, empty/error states, a11y audit, dark mode, performance | Pending |
 | 7 | Hardening | Rate limits review, **trusted proxies config** (behind a load balancer/CDN every user would otherwise share one per-IP limit), security review, seeders, README, deployment guide | Pending |
 | 8 | **Email & notifications** | SMTP, queue worker, email verification enforcement, new-applicant + status-change emails, "listing expired" email (event exists since Phase 2), HTML templates, notification preferences | **Planned — required** |

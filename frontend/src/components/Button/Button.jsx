@@ -9,6 +9,7 @@ import styles from './Button.module.scss';
  * @param {'primary'|'secondary'|'ghost'|'danger'} [props.variant]
  * @param {'sm'|'md'|'lg'} [props.size]
  * @param {string} [props.to] Renders a router <Link> instead of a <button>
+ * @param {string} [props.href] Renders a plain <a> (downloads, other sites)
  * @param {boolean} [props.isLoading] Shows a spinner and disables the button
  * @param {string} [props.iconStart] / [props.iconEnd] Icon names
  * @param {boolean} [props.block] Full-width
@@ -17,6 +18,7 @@ export function Button({
   variant = 'primary',
   size = 'md',
   to,
+  href,
   isLoading = false,
   iconStart,
   iconEnd,
@@ -47,6 +49,15 @@ export function Button({
       {iconEnd && <Icon name={iconEnd} size={iconSize} className={styles.iconEnd} />}
     </>
   );
+
+  // A plain link outside the app (e.g. a file download).
+  if (href) {
+    return (
+      <a href={href} className={classes} {...rest}>
+        {content}
+      </a>
+    );
+  }
 
   if (to) {
     return (

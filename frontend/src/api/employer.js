@@ -1,3 +1,4 @@
+import { API_BASE } from '@/config';
 import { api } from './client';
 
 const unwrap = (response) => response.data;
@@ -30,6 +31,23 @@ export const createJob = (data) => api.post('employer/jobs', data).then(unwrap);
 export const updateJob = (id, data) => api.put(`employer/jobs/${id}`, data).then(unwrap);
 
 export const deleteJob = (id) => api.delete(`employer/jobs/${id}`);
+
+// Applicants -------------------------------------------------------------------
+
+/** @returns {Promise<{ data: object[], meta: { job: object, counts: Record<string, number> } }>} */
+export const fetchApplicants = (jobId, { status } = {}, options) =>
+  api.get(`employer/jobs/${jobId}/applications`, { ...options, query: { status } });
+
+export const fetchApplicant = (id, options) => api.get(`employer/applications/${id}`, options).then(unwrap);
+
+export const changeApplicantStatus = (id, status, note) =>
+  api.patch(`employer/applications/${id}/status`, { status, note: note || null }).then(unwrap);
+
+export const saveApplicantNotes = (id, notes) =>
+  api.patch(`employer/applications/${id}`, { employer_notes: notes }).then(unwrap);
+
+/** Plain link target for the resume copy that was sent. */
+export const applicantResumeUrl = (id) => `${API_BASE}/employer/applications/${id}/resume`;
 
 /**
  * @param {'draft'|'published'|'closed'|'archived'} status

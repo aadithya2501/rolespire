@@ -22,6 +22,7 @@ export function FileDropzone({
   hint,
   error,
   disabled = false,
+  showPreview = true,
 }) {
   const id = useId();
   const inputRef = useRef(null);
@@ -33,7 +34,9 @@ export function FileDropzone({
     const file = files?.[0];
     if (!file) return;
 
-    if (!accept.includes(file.type)) {
+    // Match by MIME type, or by extension (".docx") when the browser reports none.
+    const extension = `.${file.name.split('.').pop()?.toLowerCase()}`;
+    if (!accept.includes(file.type) && !accept.includes(extension)) {
       setLocalError('That file type is not supported.');
       return;
     }
@@ -53,9 +56,11 @@ export function FileDropzone({
       </span>
 
       <div className={styles.row}>
-        <div className={styles.preview} aria-hidden={!previewUrl}>
-          {previewUrl ? <img src={previewUrl} alt="Current logo" /> : <Icon name="image" size={28} />}
-        </div>
+        {showPreview && (
+          <div className={styles.preview} aria-hidden={!previewUrl}>
+            {previewUrl ? <img src={previewUrl} alt="Current logo" /> : <Icon name="image" size={28} />}
+          </div>
+        )}
 
         <label
           htmlFor={id}

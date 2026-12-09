@@ -35,3 +35,8 @@
 | 31 | 2026-11-23 | `APP_NAME=Hireline` (was "Job Portal") | Server-rendered titles must match the brand the app shows. |
 | 32 | 2026-11-23 | Fonts: Figtree (all text) + Bricolage Grotesque (headings and salary figures), self-hosted; replaces Fraunces + Manrope | Chosen by the user for readability after trying Bricolage + Geist and Host Grotesk + JetBrains Mono. Datelines use Figtree with tabular figures instead of a monospace. |
 | 33 | 2026-11-23 | Readability floor: smallest text 13px, secondary text in a grey with ≥ 4.5:1 contrast, heading tracking -0.015em | The earlier 12px meta in a ~4:1 grey and tight tracking made any font hard to read. |
+| 34 | 2026-12-09 | Each application keeps its own copy of the resume file | Seekers can rename, replace or delete resumes without changing what an employer already received. |
+| 35 | 2026-12-09 | Employers may move an application to any stage, including back; withdrawn is final; every change is an append-only timeline entry | Hiring is not linear and misclicks happen; the timeline keeps an honest history either way. |
+| 36 | 2026-12-09 | Resume files are checked by content (PDF magic bytes; DOCX must be a Word package without macros), stored privately and served only as attachments with `nosniff` | A renamed executable or macro document must never reach an employer. |
+| 37 | 2026-12-09 | One application per job per seeker (unique index); no reapplying after withdrawing | Keeps the employer's list clean; the index also stops double-submits racing each other. |
+| 38 | 2026-12-09 | Employer applicant list and detail built in Phase 4 rather than Phase 5 | Applying is only useful once someone can read the applications. |

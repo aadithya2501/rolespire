@@ -88,7 +88,8 @@ with a hidden salary never match a salary filter and sort last by salary.
 `description` (sanitised HTML) and `skills` instead.
 
 ### `GET /jobs/{slug}`
-`{ "data": Job, "more_from_company": [Job] }` (up to 4). Published **and closed** jobs are
+`{ "data": Job, "more_from_company": [Job], "viewer_application": null | { id, status, status_label, applied_at } }`
+(up to 4 related; `viewer_application` is set for a signed-in job seeker who applied). Published **and closed** jobs are
 viewable (`is_open: false` for closed); drafts and archived jobs are `404`.
 
 ### `GET /companies/{slug}`
@@ -284,3 +285,54 @@ fires `JobListingExpired` for each — the hook for Phase 8's "your listing expi
 ### Role-gated routes
 Middleware `role:employer` / `role:seeker` (after `auth:sanctum`) returns `403`
 `{ "message": "Your account does not have access to this area." }` for other roles.
+
+## Resumes (Phase 4) — `auth:sanctum` + `role:seeker`
+
+PDF or Word (.docx), up to 5 MB, at most 5 per seeker. Checked by content: renamed files,
+fake DOCX and DOCX with macros are rejected (`422` on `file`). Files are private.
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/seeker/resumes` | Default first. `meta.max` = 5 |
+| POST | `/seeker/resumes` | multipart `file`, `label?`, `is_default?` · throttle 10/min/user. First resume becomes the default |
+| PATCH | `/seeker/resumes/{id}` | `{ label?, is_default? }` |
+| DELETE | `/seeker/resumes/{id}` | `204`. Deleting the default promotes the newest remaining one. Past applications keep their copy |
+| GET | `/seeker/resumes/{id}/download` | Attachment, `nosniff`, `no-store` |
+
+Resume: `{ id, label, original_name, format: "PDF"|"DOCX", size_bytes, is_default, created_at }`.
+
+## Applications (Phase 4)
+
+### `POST /jobs/{id}/apply` — `role:seeker` · throttle 10/min/user
+Either `resume_id` (a saved resume, `403` if not yours) **or** multipart `file` (also saved to
+your resumes), plus `cover_letter?` (≤ 3000). The resume is copied, so later changes don't
+affect the application. `422` on `job` if the job is not open; `409` if you already applied.
+Fires `ApplicationSubmitted`.
+
+### Stages
+`submitted` (Applied) → `reviewing` (Under review) → `shortlisted` → `interview` → `offered` →
+`hired`, or `rejected` (Not selected). Employers may set any of these, in any order (moving back
+is allowed). `withdrawn` is set only by the seeker, while the stage is not hired/rejected, and is
+final. Every change adds a timeline entry and fires `ApplicationStatusChanged`.
+
+### Job seeker — `role:seeker`
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/seeker/applications` | Most recently updated first |
+| GET | `/seeker/applications/{id}` | With `events` (newest first) |
+| PATCH | `/seeker/applications/{id}/withdraw` | `422` once hired, not selected or withdrawn |
+
+`{ id, status, status_label, can_withdraw, job: { id, slug, title, company_name, is_open },
+resume_original_name, cover_letter, events: [{ id, status, status_label, note, created_at }],
+applied_at, updated_at }` — employer notes are never included.
+
+### Employer — `role:employer`, own company's jobs only (`403` otherwise)
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/employer/jobs/{id}/applications?status=` | `meta.counts` per stage (+ `all`), `meta.job`, `meta.statuses` |
+| GET | `/employer/applications/{id}` | With `events`, `cover_letter`, private `employer_notes` |
+| PATCH | `/employer/applications/{id}/status` | `{ status, note? }` — the note (≤ 500) is shown to the applicant |
+| PATCH | `/employer/applications/{id}` | `{ employer_notes }` (≤ 5000), private |
+| GET | `/employer/applications/{id}/resume` | The copy that was sent |
+
+`GET /reference-data` also returns `application_statuses` (the stages an employer can set).

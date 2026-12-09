@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\ApplicationStatus;
 use App\Enums\CompanySize;
 use App\Enums\EmploymentType;
 use App\Enums\ExperienceLevel;
@@ -40,6 +41,11 @@ final class ReferenceDataController extends Controller
                 'experience_levels' => ExperienceLevel::options(),
                 'salary_periods' => SalaryPeriod::options(),
                 'company_sizes' => CompanySize::options(),
+                // Stages an employer can set (Withdrawn is the applicant's own action).
+                'application_statuses' => array_map(
+                    fn (ApplicationStatus $status) => ['value' => $status->value, 'label' => $status->label()],
+                    ApplicationStatus::employerSettable(),
+                ),
             ],
         ]);
         // No HTTP caching: SPA requests start a session, so this response

@@ -87,11 +87,11 @@ function JobRow({ job, onAction, employmentLabels }) {
         <span className={styles.when}>{expiryText(job) ?? `Updated ${formatRelativeTime(job.updated_at)}`}</span>
       </div>
 
-      <div className={styles.applicants} title="Applications">
+      <Link to={`/employer/jobs/${job.id}/applicants`} className={styles.applicants} title="View applicants">
         <Icon name="user" size={16} />
         {job.applications_count}
-        <span className="visually-hidden"> applications</span>
-      </div>
+        <span className="visually-hidden"> applicants for {job.title}</span>
+      </Link>
 
       <DropdownMenu label={`Actions for ${job.title}`} trigger={<Icon name="more" size={20} />} items={actionsFor(job, onAction)} />
     </li>

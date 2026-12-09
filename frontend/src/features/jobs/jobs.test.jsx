@@ -187,7 +187,8 @@ describe('job page', () => {
     const facts = screen.getByRole('complementary', { name: 'Job summary' });
     expect(within(facts).getByText('₹18–28 LPA')).toBeInTheDocument();
     expect(within(facts).getByText('Hybrid')).toBeInTheDocument();
-    expect(within(facts).getByRole('button', { name: 'Apply' })).toBeDisabled();
+    // Visitors are asked to sign in, and come back to this job afterwards.
+    expect(within(facts).getByRole('link', { name: 'Sign in to apply' })).toHaveAttribute('href', `/login?next=%2Fjobs%2F${job.slug}`);
 
     expect(screen.getByRole('link', { name: 'Kaveri Labs' })).toHaveAttribute('href', '/companies/kaveri-labs');
     expect(screen.getByRole('heading', { name: 'More from Kaveri Labs' })).toBeInTheDocument();
@@ -203,7 +204,7 @@ describe('job page', () => {
 
     expect(await screen.findByText('Not disclosed')).toBeInTheDocument();
     expect(screen.getByText('This job is no longer accepting applications.')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Apply' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Sign in to apply' })).not.toBeInTheDocument();
     expect(screen.getByText(/Posted 3 days ago · Closed/)).toBeInTheDocument();
   });
 

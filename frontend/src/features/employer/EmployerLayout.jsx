@@ -1,14 +1,15 @@
 import { useMemo, useState } from 'react';
-import { NavLink, Outlet } from 'react-router';
+import { Outlet } from 'react-router';
 import { fetchCompany } from '@/api/employer';
 import { Alert, Button } from '@/components';
+import { SectionBar } from '@/components/SectionBar/SectionBar';
 import { useFetch } from '@/hooks/useFetch';
 import { EmployerContext } from './EmployerContext';
 import styles from './EmployerLayout.module.scss';
 
 const SECTIONS = [
   { to: '/employer', label: 'Overview', end: true },
-  { to: '/employer/jobs', label: 'Jobs' },
+  { to: '/employer/jobs', label: 'Jobs', also: ['/employer/applicants/'] },
   { to: '/employer/company', label: 'Company' },
 ];
 
@@ -27,33 +28,19 @@ export function EmployerLayout() {
 
   return (
     <EmployerContext.Provider value={value}>
-      <div className={styles.bar}>
-        <div className={`container ${styles.barInner}`}>
-          <div className={styles.identity}>
-            <p className={styles.kicker}>Hiring</p>
-            <p className={styles.company}>{company?.name ?? 'Your company'}</p>
-          </div>
-
-          <nav aria-label="Employer sections" className={styles.nav}>
-            {SECTIONS.map((section) => (
-              <NavLink
-                key={section.to}
-                to={section.to}
-                end={section.end}
-                className={({ isActive }) => [styles.navLink, isActive && styles.active].filter(Boolean).join(' ')}
-              >
-                {section.label}
-              </NavLink>
-            ))}
-          </nav>
-
-          {company && (
-            <Button to="/employer/jobs/new" size="sm" iconStart="plus" className={styles.cta}>
+      <SectionBar
+        kicker="Hiring"
+        title={company?.name ?? 'Your company'}
+        label="Employer sections"
+        links={SECTIONS}
+        action={
+          company && (
+            <Button to="/employer/jobs/new" size="sm" iconStart="plus">
               Post a job
             </Button>
-          )}
-        </div>
-      </div>
+          )
+        }
+      />
 
       <div className={`container ${styles.content}`}>
         {error ? (

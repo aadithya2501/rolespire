@@ -1,0 +1,137 @@
+import { useState } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router';
+import { applicantResumeUrl, changeApplicantStatus, fetchApplicants } from '@/api/employer';
+import { Alert, Icon, SelectField, Skeleton, Tabs, useToast } from '@/components';
+import { ApplicationStatusBadge } from '@/components/Badge/ApplicationStatusBadge';
+import { useFetch } from '@/hooks/useFetch';
+import { usePageTitle } from '@/hooks/usePageTitle';
+import { useReferenceData } from '@/hooks/useReferenceData';
+import { formatRelativeTime } from '@/lib/format';
+import styles from '@/features/seeker/Seeker.module.scss';
+
+function ApplicantRow({ application, statusOptions, onChanged }) {
+  const toast = useToast();
+  const [isBusy, setIsBusy] = useState(false);
+
+  async function change(status) {
+    setIsBusy(true);
+    try {
+      const updated = await changeApplicantStatus(application.id, status);
+      toast.success(`${application.applicant.name}: ${updated.status_label}`);
+      onChanged();
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setIsBusy(false);
+    }
+  }
+
+  return (
+    <li className={styles.row}>
+      <div className={styles.main}>
+        <Link to={`/employer/applicants/${application.id}`} className={styles.title}>
+          {application.applicant.name}
+        </Link>
+        <p className={styles.meta}>
+          {application.applicant.email} · Applied {formatRelativeTime(application.applied_at)}
+          {application.has_cover_letter && ' · Cover letter'}
+        </p>
+      </div>
+
+      <a className={styles.resumeLink} href={applicantResumeUrl(application.id)} title={application.resume_original_name}>
+        <Icon name="download" size={16} /> Resume
+      </a>
+
+      <div className={styles.status}>
+        {application.can_change_status ? (
+          <SelectField
+            label={`Stage for ${application.applicant.name}`}
+            hideLabel
+            options={statusOptions}
+            value={application.status}
+            disabled={isBusy}
+            onChange={(event) => change(event.target.value)}
+          />
+        ) : (
+          <ApplicationStatusBadge status={application.status} label={application.status_label} />
+        )}
+      </div>
+    </li>
+  );
+}
+
+export function ApplicantsPage() {
+  const { jobId } = useParams();
+  const [params, setParams] = useSearchParams();
+  const status = params.get('status') ?? 'all';
+  const { data: reference } = useReferenceData();
+  const { data, error, isLoading, reload } = useFetch(
+    (signal) => fetchApplicants(jobId, { status: status === 'all' ? undefined : status }, { signal }),
+    `${jobId}:${status}`,
+  );
+  const job = data?.meta.job;
+  usePageTitle(job ? `Applicants: ${job.title}` : 'Applicants');
+
+  if (error) {
+    return (
+      <Alert tone="danger" title={error.status === 404 || error.status === 403 ? 'Job not found' : 'We couldn’t load applicants'}>
+        {error.message}
+      </Alert>
+    );
+  }
+
+  if (!data) {
+    return (
+      <div className={styles.page} aria-busy="true">
+        <Skeleton height="2.5rem" width="50%" />
+        <Skeleton height="12rem" radius="12px" />
+      </div>
+    );
+  }
+
+  const counts = data.meta.counts;
+  // Tabs: everything, then each stage that has someone in it (or is selected).
+  const tabs = [
+    { value: 'all', label: 'All', count: counts.all },
+    ...data.meta.statuses
+      .filter((option) => counts[option.value] > 0 || option.value === status)
+      .map((option) => ({ value: option.value, label: option.label, count: counts[option.value] })),
+  ];
+  const statusOptions = reference?.application_statuses ?? data.meta.statuses.filter((option) => option.value !== 'withdrawn');
+
+  return (
+    <section className={styles.page}>
+      <Link to="/employer/jobs" className={styles.back}>
+        ← Jobs
+      </Link>
+
+      <header className={styles.pageHeader}>
+        <h1>{job.title}</h1>
+        <p className={styles.muted}>
+          {counts.all === 1 ? '1 applicant' : `${counts.all} applicants`} ·{' '}
+          <Link to={`/employer/jobs/${job.id}/edit`}>Edit job</Link>
+        </p>
+        {counts.all > 0 && (
+          <Tabs
+            items={tabs}
+            value={status}
+            label="Filter by stage"
+            onChange={(value) => setParams(value === 'all' ? {} : { status: value }, { replace: true })}
+          />
+        )}
+      </header>
+
+      {data.data.length === 0 ? (
+        <div className={styles.empty}>
+          <p>{counts.all === 0 ? 'No applications yet. They will appear here as soon as someone applies.' : 'No one at this stage.'}</p>
+        </div>
+      ) : (
+        <ul className={styles.list} role="list" aria-busy={isLoading || undefined}>
+          {data.data.map((application) => (
+            <ApplicantRow key={application.id} application={application} statusOptions={statusOptions} onChanged={reload} />
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}

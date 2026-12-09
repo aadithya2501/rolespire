@@ -1,0 +1,82 @@
+.panel {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.appliedRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.note {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  text-align: center;
+
+  a {
+    font-weight: 600;
+  }
+}
+
+.muted {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.sheetJob {
+  margin-bottom: var(--space-4);
+  font-weight: 600;
+}
+
+.form {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.choices {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+}
+
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: var(--border-hairline);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+
+  > span {
+    display: grid;
+    gap: 2px;
+  }
+
+  input {
+    margin-top: 0.2rem;
+    accent-color: var(--color-accent);
+  }
+
+  &:has(input:checked) {
+    border-color: var(--color-accent);
+    background: var(--color-accent-soft);
+  }
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}

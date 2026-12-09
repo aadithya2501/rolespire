@@ -1,0 +1,65 @@
+.timeline {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    gap: var(--space-3);
+    padding-bottom: var(--space-5);
+
+    // The connecting line between markers.
+    &:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      left: calc(0.625rem - 1px);
+      top: 1.25rem;
+      bottom: 0;
+      border-left: 2px solid var(--color-border);
+    }
+  }
+}
+
+.marker {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 1px;
+  border: 2px solid var(--color-border-strong);
+  border-radius: 50%;
+  background: var(--color-surface);
+}
+
+.current .marker {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  box-shadow: 0 0 0 4px var(--color-accent-soft);
+}
+
+.body {
+  display: grid;
+  gap: 2px;
+}
+
+.title {
+  font-weight: 600;
+}
+
+.current .title {
+  color: var(--color-accent);
+}
+
+.date {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.detail {
+  margin-top: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
+  font-size: var(--text-sm);
+}

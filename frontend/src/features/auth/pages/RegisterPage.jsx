@@ -1,7 +1,7 @@
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { Alert, Button, PasswordField, TextField } from '@/components';
 import { useForm } from '@/hooks/useForm';
-import { isEmail, isStrongPassword } from '@/lib/validation';
+import { isEmail, isStrongPassword, safeRedirect } from '@/lib/validation';
 import { RoleSelector } from '../components/RoleSelector';
 import { useAuth } from '../AuthProvider';
 import { dashboardPath, ROLES } from '../roles';
@@ -33,7 +33,9 @@ export function RegisterPage() {
       validate,
       onSubmit: async (data) => {
         const user = await register(data);
-        navigate(dashboardPath(user.role), { replace: true });
+        // A job seeker who signed up from a job page goes back to apply.
+        const home = dashboardPath(user.role);
+        navigate(user.role === ROLES.SEEKER ? safeRedirect(params.get('next'), home) : home, { replace: true });
       },
     },
   );

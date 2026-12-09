@@ -5,3 +5,5 @@ export { CompanyPage } from './pages/CompanyPage';
 export { EmployerJobsPage } from './pages/EmployerJobsPage';
 export { EmployerOverviewPage } from './pages/EmployerOverviewPage';
 export { JobEditorPage } from './pages/JobEditorPage';
+export { ApplicantPage } from './pages/ApplicantPage';
+export { ApplicantsPage } from './pages/ApplicantsPage';
