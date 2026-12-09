@@ -34,12 +34,12 @@ describe('route guards', () => {
   });
 
   it('sends users with the wrong role to their own dashboard', async () => {
-    mockApi({ 'GET auth/me': [200, { data: SEEKER }], 'GET seeker/applications': [200, { data: [] }] });
+    mockApi({ 'GET auth/me': [200, { data: SEEKER }], 'GET seeker/overview': [500, { message: 'down' }] });
 
     const router = renderApp('/employer');
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/seeker'));
-    expect(await screen.findByRole('heading', { name: 'Your applications' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Overview' })).toBeInTheDocument();
   });
 
   it('keeps signed-in users away from the login page', async () => {

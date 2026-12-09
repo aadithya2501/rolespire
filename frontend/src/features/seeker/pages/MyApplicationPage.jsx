@@ -40,7 +40,7 @@ export function MyApplicationPage() {
         <Alert tone="danger" title={error.status === 404 || error.status === 403 ? 'Application not found' : 'Something went wrong'}>
           {error.status === 404 || error.status === 403 ? 'This application doesn’t exist or isn’t yours.' : error.message}
         </Alert>
-        <Link to="/seeker" className={styles.back}>
+        <Link to="/seeker/applications" className={styles.back}>
           ← All applications
         </Link>
       </div>
@@ -66,7 +66,7 @@ export function MyApplicationPage() {
 
   return (
     <div className={styles.page}>
-      <Link to="/seeker" className={styles.back}>
+      <Link to="/seeker/applications" className={styles.back}>
         ← All applications
       </Link>
 

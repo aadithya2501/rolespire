@@ -74,31 +74,39 @@ final class OverviewController extends Controller
     }
 
     /**
-     * Open jobs the seeker hasn't applied to, best skill match first. Without
-     * skills, falls back to their preferred job type, then simply the newest.
+     * Open jobs the seeker hasn't applied to: best skill match first. When no
+     * job matches their skills, their preferred job type; failing that, the
+     * newest jobs (so the panel isn't empty while jobs are open).
      *
      * @return list<array<string, mixed>>
      */
     private function jobsForYou(User $seeker, ?SeekerProfile $profile): array
     {
         $skillIds = $profile?->skills->pluck('id')->all() ?? [];
+        $type = $profile?->desired_employment_type?->value;
 
-        $query = JobListing::query()
+        $base = fn (): Builder => JobListing::query()
             ->open()
             ->with(['company', 'industry', 'skills'])
             ->whereDoesntHave('applications', fn (Builder $q) => $q->where('user_id', $seeker->id))
             ->latest('published_at')
             ->limit(self::JOBS_FOR_YOU);
 
+        $jobs = collect();
         if ($skillIds !== []) {
-            $query->withCount(['skills as matched_skills' => fn (Builder $q) => $q->whereIn('skills.id', $skillIds)])
+            $jobs = $base()
+                ->withCount(['skills as matched_skills' => fn (Builder $q) => $q->whereIn('skills.id', $skillIds)])
                 ->whereHas('skills', fn (Builder $q) => $q->whereIn('skills.id', $skillIds))
-                ->reorder()->orderByDesc('matched_skills')->latest('published_at');
-        } elseif ($profile?->desired_employment_type) {
-            $query->where('employment_type', $profile->desired_employment_type->value);
+                ->reorder()->orderByDesc('matched_skills')->latest('published_at')
+                ->get();
+        }
+        if ($jobs->isEmpty() && $type !== null) {
+            $jobs = $base()->where('employment_type', $type)->get();
+        }
+        if ($jobs->isEmpty()) {
+            $jobs = $base()->get();
         }
 
-        $jobs = $query->get();
         $mine = $profile?->skills->pluck('name', 'id') ?? collect();
 
         return $jobs->map(fn (JobListing $job) => [

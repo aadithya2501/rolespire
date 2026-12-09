@@ -9,7 +9,8 @@ import styles from './EmployerLayout.module.scss';
 
 const SECTIONS = [
   { to: '/employer', label: 'Overview', end: true },
-  { to: '/employer/jobs', label: 'Jobs', also: ['/employer/applicants/'] },
+  { to: '/employer/jobs', label: 'Jobs' },
+  { to: '/employer/applicants', label: 'Applicants' },
   { to: '/employer/company', label: 'Company' },
 ];
 

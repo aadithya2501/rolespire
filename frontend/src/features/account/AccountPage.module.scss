@@ -1,0 +1,10 @@
+.page {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 40rem;
+  padding-block: var(--space-6) var(--space-8);
+}
+
+.header h1 {
+  font-size: var(--text-3xl);
+}

@@ -55,3 +55,11 @@ export const applicantResumeUrl = (id) => `${API_BASE}/employer/applications/${i
  */
 export const changeJobStatus = (id, status, expiresInDays) =>
   api.patch(`employer/jobs/${id}/status`, { status, expires_in_days: expiresInDays }).then(unwrap);
+
+// Overview and applicants across jobs ------------------------------------------------
+
+export const fetchEmployerOverview = (options) => api.get('employer/overview', options).then(unwrap);
+
+/** @returns {Promise<{ data: object[], meta: { counts: object, statuses: object[], jobs: object[], current_page: number, last_page: number } }>} */
+export const fetchAllApplicants = ({ status, job, q, page } = {}, options) =>
+  api.get('employer/applications', { ...options, query: { status, job, q, page } });

@@ -5,8 +5,10 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import styles from './Seeker.module.scss';
 
 const SECTIONS = [
-  { to: '/seeker', label: 'Applications', end: true, also: ['/seeker/applications/'] },
+  { to: '/seeker', label: 'Overview', end: true },
+  { to: '/seeker/applications', label: 'Applications' },
   { to: '/seeker/resumes', label: 'Resumes' },
+  { to: '/seeker/profile', label: 'Profile' },
 ];
 
 /** Shell for the job seeker's pages. */

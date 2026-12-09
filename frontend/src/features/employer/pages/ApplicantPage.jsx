@@ -7,6 +7,7 @@ import { Timeline } from '@/components/Timeline/Timeline';
 import { useFetch } from '@/hooks/useFetch';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useReferenceData } from '@/hooks/useReferenceData';
+import { formatMoney } from '@/lib/format';
 import styles from '@/features/seeker/Seeker.module.scss';
 
 const dateFormat = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -92,6 +93,54 @@ function NotesForm({ application, onSaved }) {
   );
 }
 
+/** The applicant's own profile, as they keep it now (not a copy from when they applied). */
+function ApplicantProfile({ profile }) {
+  if (!profile) {
+    return (
+      <section className={styles.card} aria-labelledby="profile-title">
+        <h2 id="profile-title">Profile</h2>
+        <p className={styles.muted}>This applicant hasn’t filled in a profile. Their resume has the details.</p>
+      </section>
+    );
+  }
+
+  const place = [profile.location_city, profile.location_state, profile.location_country].filter(Boolean).join(', ');
+  const facts = [
+    ['Experience', profile.years_experience !== null ? `${profile.years_experience} ${profile.years_experience === 1 ? 'year' : 'years'}` : null],
+    ['Location', place],
+    ['Looking for', profile.desired_employment_type_label],
+    ['Expected salary', profile.desired_salary_min ? formatMoney(profile.desired_salary_min, profile.desired_salary_currency) : null],
+    ['Phone', profile.phone ? <a href={`tel:${profile.phone.replace(/[^\d+]/g, '')}`}>{profile.phone}</a> : null],
+    ['LinkedIn', profile.linkedin_url ? <a href={profile.linkedin_url} target="_blank" rel="noopener noreferrer nofollow">Open profile</a> : null],
+    ['Portfolio', profile.portfolio_url ? <a href={profile.portfolio_url} target="_blank" rel="noopener noreferrer nofollow">Open link</a> : null],
+  ].filter(([, value]) => value);
+
+  return (
+    <section className={styles.card} aria-labelledby="profile-title">
+      <h2 id="profile-title">Profile</h2>
+      {profile.headline && <p className={styles.fileLine}>{profile.headline}</p>}
+      {profile.bio && <div className={styles.letter}>{profile.bio}</div>}
+      {facts.length > 0 && (
+        <dl className={styles.facts}>
+          {facts.map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {profile.skills?.length > 0 && (
+        <ul className={styles.skills} role="list" aria-label="Skills">
+          {profile.skills.map((skill) => (
+            <li key={skill}>{skill}</li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 export function ApplicantPage() {
   const { applicationId } = useParams();
   const { data, error } = useFetch((signal) => fetchApplicant(applicationId, { signal }), applicationId);
@@ -144,6 +193,8 @@ export function ApplicantPage() {
 
       <div className={styles.detailGrid}>
         <div className={styles.stack}>
+          <ApplicantProfile profile={application.profile} />
+
           <section className={styles.card} aria-labelledby="resume-title">
             <h2 id="resume-title">Resume</h2>
             <p className={styles.fileLine}>

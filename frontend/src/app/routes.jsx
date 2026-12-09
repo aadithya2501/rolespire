@@ -18,6 +18,7 @@ import { NotFoundPage } from '@/features/misc/NotFoundPage';
  */
 const employer = () => import('@/features/employer');
 const seeker = () => import('@/features/seeker');
+const account = () => import('@/features/account/AccountPage');
 const authScreens = () => import('@/features/auth/screens');
 
 const load = (chunk, name) => lazyRoute(chunk, name);
@@ -42,15 +43,21 @@ export const routes = [
           { path: 'companies/:slug', element: <CompanyPublicPage /> },
           { path: 'employers', element: <ComingSoon title="For employers" phase={3} /> },
           {
+            element: <RequireAuth />,
+            children: [{ path: 'account', lazy: load(account, 'AccountPage') }],
+          },
+          {
             element: <RequireAuth roles={[ROLES.SEEKER]} />,
             children: [
               {
                 path: 'seeker',
                 lazy: load(seeker, 'SeekerLayout'),
                 children: [
-                  { index: true, lazy: load(seeker, 'MyApplicationsPage') },
+                  { index: true, lazy: load(seeker, 'SeekerOverviewPage') },
+                  { path: 'applications', lazy: load(seeker, 'MyApplicationsPage') },
                   { path: 'applications/:applicationId', lazy: load(seeker, 'MyApplicationPage') },
                   { path: 'resumes', lazy: load(seeker, 'ResumesPage') },
+                  { path: 'profile', lazy: load(seeker, 'ProfilePage') },
                 ],
               },
             ],
@@ -68,6 +75,7 @@ export const routes = [
                   { path: 'jobs/new', lazy: load(employer, 'JobEditorPage') },
                   { path: 'jobs/:jobId/edit', lazy: load(employer, 'JobEditorPage') },
                   { path: 'jobs/:jobId/applicants', lazy: load(employer, 'ApplicantsPage') },
+                  { path: 'applicants', lazy: load(employer, 'AllApplicantsPage') },
                   { path: 'applicants/:applicationId', lazy: load(employer, 'ApplicantPage') },
                 ],
               },

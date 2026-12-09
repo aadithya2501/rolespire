@@ -9,7 +9,8 @@ import { useReferenceData } from '@/hooks/useReferenceData';
 import { formatRelativeTime } from '@/lib/format';
 import styles from '@/features/seeker/Seeker.module.scss';
 
-function ApplicantRow({ application, statusOptions, onChanged }) {
+/** One applicant with an inline stage change. `showJob` adds the job title (lists across jobs). */
+export function ApplicantRow({ application, statusOptions, onChanged, showJob = false }) {
   const toast = useToast();
   const [isBusy, setIsBusy] = useState(false);
   // Choosing a stage only drafts it. Committing on every change would record a
@@ -37,6 +38,7 @@ function ApplicantRow({ application, statusOptions, onChanged }) {
           {application.applicant.name}
         </Link>
         <p className={styles.meta}>
+          {showJob && application.job ? `${application.job.title} · ` : ''}
           {application.applicant.email} · Applied {formatRelativeTime(application.applied_at)}
           {application.has_cover_letter && ' · Cover letter'}
         </p>

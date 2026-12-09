@@ -45,3 +45,12 @@ export const fetchMyApplications = (options) => api.get('seeker/applications', o
 export const fetchMyApplication = (id, options) => api.get(`seeker/applications/${id}`, options).then(unwrap);
 
 export const withdrawApplication = (id) => api.patch(`seeker/applications/${id}/withdraw`).then(unwrap);
+
+// Overview and profile --------------------------------------------------------------
+
+export const fetchSeekerOverview = (options) => api.get('seeker/overview', options).then(unwrap);
+
+/** @returns {Promise<{ data: object, meta: { checklist: object, max_skills: number } }>} */
+export const fetchProfile = (options) => api.get('seeker/profile', options);
+
+export const saveProfile = (profile) => api.put('seeker/profile', profile);

@@ -336,3 +336,26 @@ applied_at, updated_at }` — employer notes are never included.
 | GET | `/employer/applications/{id}/resume` | The copy that was sent |
 
 `GET /reference-data` also returns `application_statuses` (the stages an employer can set).
+
+## Dashboards and profile (Phase 5)
+
+### Job seeker — `role:seeker`
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/seeker/overview` | `counts { active, interview, offered, closed }`, `recent_updates` (latest 5 employer changes, with notes), `checklist { percent, items[] }`, `jobs_for_you` (up to 4 open jobs not applied to, each with `matched_skills`) |
+| GET | `/seeker/profile` | Empty defaults before the first save. `meta.checklist`, `meta.max_skills` (20) |
+| PUT | `/seeker/profile` | Whole profile: `headline, bio (≤2000), phone, location_country, location_state, location_city, years_experience (0–60), desired_employment_type, desired_salary_min, desired_salary_currency, is_open_to_work, linkedin_url, portfolio_url, skills[]` |
+
+The profile is never public. `GET /employer/applications/{id}` includes it as `profile` (or `null`).
+
+### Employer — `role:employer`
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/employer/overview` | `counts { new_this_week, waiting_for_review, in_interview, live_jobs }`, `pipeline [{ status, label, count }]`, `live_jobs` (busiest 5, with `new_count`), `latest_applicants` (5). `409` without a company |
+| GET | `/employer/applications?status=&job=&q=&page=` | All jobs, newest first, 20 per page. `meta.counts` per stage for the job/search filters, `meta.jobs` for the job filter. `q` matches name or email |
+
+### Account — any signed-in user
+| Method | Path | Notes |
+|---|---|---|
+| PUT | `/account` | `{ name }` → the updated user |
+| PUT | `/account/password` | `{ current_password, password, password_confirmation }` · throttled. Signs out other sessions |

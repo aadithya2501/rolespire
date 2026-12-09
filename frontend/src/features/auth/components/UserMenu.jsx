@@ -41,6 +41,7 @@ export function UserMenu() {
       }
       items={[
         { label: 'Dashboard', icon: 'grid', to: dashboardPath(user.role) },
+        { label: 'Account', icon: 'user', to: '/account' },
         { label: 'Sign out', icon: 'logOut', onSelect: handleSignOut },
       ]}
     />

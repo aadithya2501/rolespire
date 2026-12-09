@@ -110,7 +110,7 @@ describe('applying from the job page', () => {
     const dialog = await screen.findByRole('dialog');
     await user.click(await within(dialog).findByRole('button', { name: 'Send application' }));
 
-    expect(await within(dialog).findByRole('link', { name: 'See your applications' })).toHaveAttribute('href', '/seeker');
+    expect(await within(dialog).findByRole('link', { name: 'See your applications' })).toHaveAttribute('href', '/seeker/applications');
     expect(within(dialog).queryByRole('button', { name: 'Send application' })).not.toBeInTheDocument();
   });
 
@@ -130,7 +130,7 @@ describe('job seeker area', () => {
       'GET seeker/applications': [200, { data: [makeApplication(), makeApplication({ id: 502, status: 'rejected', status_label: 'Not selected', job: { ...makeApplication().job, title: 'Data Analyst' } })] }],
     });
     const user = userEvent.setup();
-    renderApp('/seeker');
+    renderApp('/seeker/applications');
 
     expect(await screen.findByRole('link', { name: 'Senior React Developer' })).toHaveAttribute('href', '/seeker/applications/501');
     expect(screen.queryByText('Data Analyst')).not.toBeInTheDocument();

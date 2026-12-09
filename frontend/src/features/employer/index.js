@@ -7,3 +7,4 @@ export { EmployerOverviewPage } from './pages/EmployerOverviewPage';
 export { JobEditorPage } from './pages/JobEditorPage';
 export { ApplicantPage } from './pages/ApplicantPage';
 export { ApplicantsPage } from './pages/ApplicantsPage';
+export { AllApplicantsPage } from './pages/AllApplicantsPage';

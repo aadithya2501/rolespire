@@ -18,18 +18,30 @@ describe('employer overview', () => {
     expect(screen.queryByRole('link', { name: 'Post a job' })).not.toBeInTheDocument();
   });
 
-  it('shows job counts once the company exists', async () => {
+  it('shows hiring numbers, the pipeline and the latest applicants', async () => {
     mockApi({
       ...signedIn,
       'GET employer/company': [200, { data: COMPANY }],
-      'GET employer/jobs': [200, jobsPage([makeJob()], { published: 4, draft: 1, closed: 2 })],
+      'GET employer/overview': [200, { data: {
+        counts: { new_this_week: 12, waiting_for_review: 7, in_interview: 3, live_jobs: 4 },
+        pipeline: [
+          { status: 'submitted', label: 'Applied', count: 7 },
+          { status: 'interview', label: 'Interview', count: 3 },
+          { status: 'rejected', label: 'Not selected', count: 2 },
+        ],
+        live_jobs: [{ id: 41, title: 'Senior React Developer', applications_count: 9, new_count: 3 }],
+        latest_applicants: [{ id: 501, name: 'Asha Verma', job_title: 'Senior React Developer', status: 'submitted', status_label: 'Applied', applied_at: '2026-12-09T10:00:00Z' }],
+      } }],
     });
 
     renderApp('/employer');
 
-    const live = await screen.findByRole('link', { name: /Live jobs/ });
-    await waitFor(() => expect(live).toHaveTextContent('4'));
-    expect(screen.getByRole('link', { name: /Senior React Developer/ })).toHaveAttribute('href', '/employer/jobs/41/edit');
+    expect(await screen.findByRole('link', { name: /Waiting for review/ })).toHaveAttribute('href', '/employer/applicants?status=submitted');
+    expect(screen.getByRole('link', { name: /Waiting for review/ })).toHaveTextContent('7');
+    const legend = screen.getByRole('list', { name: 'Applicants by stage' });
+    expect(within(legend).getByRole('link', { name: /Not selected 2/ })).toHaveAttribute('href', '/employer/applicants?status=rejected');
+    expect(screen.getByRole('link', { name: /Senior React Developer.*9 applicants · 3 new/ })).toHaveAttribute('href', '/employer/jobs/41/applicants');
+    expect(screen.getByRole('link', { name: /Asha Verma/ })).toHaveAttribute('href', '/employer/applicants/501');
   });
 });
 

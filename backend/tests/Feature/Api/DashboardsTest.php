@@ -148,6 +148,19 @@ final class DashboardsTest extends TestCase
         $this->assertFalse($checklist['bio']);
     }
 
+    public function test_jobs_for_you_falls_back_when_no_job_matches_the_skills(): void
+    {
+        $profile = SeekerProfile::factory()->for($this->seeker)->create(['desired_employment_type' => 'internship']);
+        $profile->skills()->attach(Skill::factory()->create(['name' => 'Cobol', 'slug' => 'cobol']));
+        JobListing::factory()->for($this->company)->published()->create(['title' => 'Full-time Role', 'employment_type' => 'full_time']);
+        JobListing::factory()->for($this->company)->published()->create(['title' => 'Intern Role', 'employment_type' => 'internship']);
+
+        $this->actingAs($this->seeker)->getJson('/api/v1/seeker/overview')
+            ->assertJsonCount(1, 'data.jobs_for_you')
+            ->assertJsonPath('data.jobs_for_you.0.title', 'Intern Role')
+            ->assertJsonPath('data.jobs_for_you.0.matched_skills', []);
+    }
+
     public function test_jobs_for_you_without_skills_shows_the_newest_open_jobs(): void
     {
         JobListing::factory()->count(5)->for($this->company)->published()->create();

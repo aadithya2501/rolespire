@@ -40,3 +40,6 @@
 | 36 | 2026-12-09 | Resume files are checked by content (PDF magic bytes; DOCX must be a Word package without macros), stored privately and served only as attachments with `nosniff` | A renamed executable or macro document must never reach an employer. |
 | 37 | 2026-12-09 | One application per job per seeker (unique index); no reapplying after withdrawing | Keeps the employer's list clean; the index also stops double-submits racing each other. |
 | 38 | 2026-12-09 | Employer applicant list and detail built in Phase 4 rather than Phase 5 | Applying is only useful once someone can read the applications. |
+| 39 | 2026-12-10 | A seeker's profile is private; employers see it (including phone and links) only for applications to their own jobs, and see the current profile, not a copy | Applying is the act of sharing; the resume copy already records what was sent. |
+| 40 | 2026-12-10 | "Jobs for you" is plain matching: shared skills first, then preferred job type, then newest; jobs already applied to are left out | Predictable and explainable ("Matches React"); no scoring model to tune. |
+| 41 | 2026-12-10 | Changing password signs out every other session | Same reason as a reset: someone else may know the old password. |

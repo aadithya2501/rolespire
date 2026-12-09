@@ -55,7 +55,7 @@ function ApplyForm({ job, onApplied, onCancel }) {
   if (error?.duplicate) {
     return (
       <Alert tone="info" title="You’ve already applied to this job">
-        <Link to="/seeker">See your applications</Link>
+        <Link to="/seeker/applications">See your applications</Link>
       </Alert>
     );
   }
