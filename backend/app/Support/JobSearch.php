@@ -75,23 +75,20 @@ final class JobSearch
         $hasIndexableWord = collect($words)->contains(fn (string $word) => mb_strlen($word) >= self::MIN_FULLTEXT_LENGTH);
 
         $useFullText = $hasIndexableWord && in_array(DB::getDriverName(), ['mysql', 'mariadb'], true);
-        $like = static fn (string $text) => '%'.addcslashes($text, '%_\\').'%';
-        $phrase = $like($keywords);
-
-        $query->where(function (Builder $q) use ($useFullText, $keywords, $phrase, $words, $like): void {
+        $query->where(function (Builder $q) use ($useFullText, $keywords, $words): void {
             if ($useFullText) {
                 $q->whereFullText(['title', 'description_text'], $keywords);
             }
 
-            $q->orWhere('title', 'like', $phrase)
-                ->orWhere('description_text', 'like', $phrase)
-                // Company names aren't in the index; match them too ("kaveri").
-                ->orWhereHas('company', fn (Builder $c) => $c->where('name', 'like', $phrase));
+            Like::where($q, 'title', $keywords, 'or');
+            Like::where($q, 'description_text', $keywords, 'or');
+            // Company names aren't in the index; match them too ("kaveri").
+            $q->orWhereHas('company', fn (Builder $c) => Like::where($c, 'name', $keywords));
 
             if (count($words) > 1) {
-                $q->orWhere(function (Builder $all) use ($words, $like): void {
+                $q->orWhere(function (Builder $all) use ($words): void {
                     foreach ($words as $word) {
-                        $all->where('title', 'like', $like($word));
+                        Like::where($all, 'title', $word);
                     }
                 });
             }
@@ -118,8 +115,7 @@ final class JobSearch
             return;
         }
 
-        $like = '%'.addcslashes($location, '%_\\').'%';
-        $query->where(fn (Builder $q) => $q->where('location_city', 'like', $like)->orWhere('location_state', 'like', $like));
+        $query->where(fn (Builder $q) => Like::where(Like::where($q, 'location_city', $location), 'location_state', $location, 'or'));
     }
 
     private function applyEnumFilters(Builder $query, array $filters): void

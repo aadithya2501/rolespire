@@ -21,6 +21,7 @@ use App\Http\Controllers\Api\V1\Seeker\ApplicationController as SeekerApplicatio
 use App\Http\Controllers\Api\V1\Seeker\OverviewController as SeekerOverviewController;
 use App\Http\Controllers\Api\V1\Seeker\ProfileController;
 use App\Http\Controllers\Api\V1\Seeker\ResumeController;
+use App\Http\Controllers\Api\V1\Seeker\SavedJobController;
 use App\Http\Controllers\Api\V1\SkillSearchController;
 use Illuminate\Support\Facades\Route;
 
@@ -107,6 +108,10 @@ Route::prefix('seeker')
         Route::get('applications', [SeekerApplicationController::class, 'index'])->name('applications.index');
         Route::get('applications/{application}', [SeekerApplicationController::class, 'show'])->whereNumber('application')->name('applications.show');
         Route::patch('applications/{application}/withdraw', [SeekerApplicationController::class, 'withdraw'])->whereNumber('application')->name('applications.withdraw');
+
+        Route::get('saved-jobs', [SavedJobController::class, 'index'])->name('saved-jobs.index');
+        Route::put('saved-jobs/{job}', [SavedJobController::class, 'store'])->whereNumber('job')->name('saved-jobs.store');
+        Route::delete('saved-jobs/{job}', [SavedJobController::class, 'destroy'])->whereNumber('job')->name('saved-jobs.destroy');
     });
 
 // Applying (job seekers only)

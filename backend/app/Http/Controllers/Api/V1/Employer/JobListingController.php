@@ -11,6 +11,7 @@ use App\Http\Requests\Employer\SaveJobListingRequest;
 use App\Http\Resources\EmployerJobListingResource;
 use App\Models\Company;
 use App\Models\JobListing;
+use App\Support\Like;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -49,7 +50,7 @@ final class JobListingController extends Controller
             ->with('industry')
             ->when($status === 'all', fn ($query) => $query->where('status', '!=', JobStatus::Archived->value))
             ->when($status !== 'all', fn ($query) => $query->where('status', $status))
-            ->when($search !== '', fn ($query) => $query->where('title', 'like', '%'.addcslashes($search, '%_\\').'%'))
+            ->when($search !== '', fn ($query) => Like::where($query, 'title', $search))
             ->latest('updated_at')
             ->paginate(self::PER_PAGE)
             ->withQueryString();

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
 
 /**
  * "Contains" searches where % and _ in the user's text are literal.
@@ -19,9 +20,18 @@ final class Like
         return '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $text).'%';
     }
 
-    /** Adds "(column LIKE %text%)" with the escape clause; $boolean is 'and' or 'or'. */
-    public static function where(Builder $query, string $column, string $text, string $boolean = 'and'): Builder
+    /**
+     * Adds "(column LIKE %text%)" with the escape clause; $boolean is 'and' or 'or'.
+     *
+     * @template TQuery of Builder|Relation
+     *
+     * @param  TQuery  $query
+     * @return TQuery
+     */
+    public static function where(Builder|Relation $query, string $column, string $text, string $boolean = 'and'): Builder|Relation
     {
-        return $query->whereRaw("{$query->getModel()->qualifyColumn($column)} like ? escape '!'", [self::contains($text)], $boolean);
+        $query->whereRaw("{$query->getModel()->qualifyColumn($column)} like ? escape '!'", [self::contains($text)], $boolean);
+
+        return $query;
     }
 }

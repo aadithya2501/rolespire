@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -73,6 +74,16 @@ class User extends Authenticatable
     public function resumes(): HasMany
     {
         return $this->hasMany(Resume::class);
+    }
+
+    /**
+     * Jobs a job seeker bookmarked (pivot `saved_jobs`, newest first via created_at).
+     *
+     * @return BelongsToMany<JobListing, $this>
+     */
+    public function savedJobs(): BelongsToMany
+    {
+        return $this->belongsToMany(JobListing::class, 'saved_jobs')->withPivot('created_at');
     }
 
     /** @return HasMany<Application, $this> */
