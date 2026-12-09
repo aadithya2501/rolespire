@@ -50,8 +50,12 @@ Create the databases first: `job_portal` (app) and `job_portal_test` (MySQL-spec
 Demo accounts (`php artisan db:seed`, never created in production): `seeker@jobportal.test`
 and `employer@jobportal.test`, both with the password `Password1`. The employer owns
 "Kaveri Labs" with six demo jobs; the job seeker has a profile, a resume and two applications
-(one at the interview stage). Password-reset emails are written to
-`backend/storage/logs/laravel.log` in development (mail driver `log`).
+(one at the interview stage). Both are already email-confirmed.
+
+Emails (confirm email, password reset, applicant and application updates) are queued: run
+`php artisan queue:work` and they are written to `backend/storage/logs/laravel.log` in
+development (mail driver `log`). Production sends them over SMTP; see
+[docs/deployment.md](docs/deployment.md).
 
 ## Tests & quality
 
