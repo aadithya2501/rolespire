@@ -20,6 +20,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class ApplicantController extends Controller
 {
+    /** What the detail responses load (the profile includes skills). */
+    private const DETAIL = ['applicant.seekerProfile.skills', 'jobListing', 'events'];
+
     /**
      * GET /employer/jobs/{job}/applications?status=
      * Newest first; `meta.counts` gives a count per status for filter tabs.
@@ -52,7 +55,7 @@ final class ApplicantController extends Controller
     {
         Gate::authorize('manageAsEmployer', $application);
 
-        return EmployerApplicationResource::make($application->load(['applicant', 'jobListing', 'events']));
+        return EmployerApplicationResource::make($application->load(self::DETAIL));
     }
 
     /** PATCH /employer/applications/{application}/status { status, note? } */
@@ -62,7 +65,7 @@ final class ApplicantController extends Controller
 
         $change->byEmployer($application, $request->targetStatus(), $request->user(), $request->validated('note'));
 
-        return EmployerApplicationResource::make($application->load(['applicant', 'jobListing', 'events']));
+        return EmployerApplicationResource::make($application->load(self::DETAIL));
     }
 
     /** PATCH /employer/applications/{application} { employer_notes } — private notes. */
@@ -74,7 +77,7 @@ final class ApplicantController extends Controller
         $application->employer_notes = filled($data['employer_notes'] ?? null) ? trim($data['employer_notes']) : null;
         $application->save();
 
-        return EmployerApplicationResource::make($application->load(['applicant', 'jobListing', 'events']));
+        return EmployerApplicationResource::make($application->load(self::DETAIL));
     }
 
     /** GET /employer/applications/{application}/resume — the copy that was sent. */

@@ -7,6 +7,7 @@ namespace Database\Seeders;
 use App\Actions\Applications\ChangeApplicationStatus;
 use App\Actions\Applications\SubmitApplication;
 use App\Actions\Resumes\StoreResume;
+use App\Actions\Seekers\SaveSeekerProfile;
 use App\Enums\ApplicationStatus;
 use App\Models\JobListing;
 use App\Models\User;
@@ -24,7 +25,27 @@ class DemoApplicationsSeeder extends Seeder
         $seeker = User::where('email', 'seeker@jobportal.test')->first();
         $employer = User::where('email', 'employer@jobportal.test')->first();
 
-        if ($seeker === null || $employer === null || $seeker->applications()->exists()) {
+        if ($seeker === null || $employer === null) {
+            return;
+        }
+
+        if (! $seeker->seekerProfile()->exists()) {
+            app(SaveSeekerProfile::class)->handle($seeker, [
+                'headline' => 'Senior frontend engineer · React, TypeScript',
+                'bio' => 'Five years building dashboards and design systems for small businesses.',
+                'location_country' => 'IN',
+                'location_state' => 'Karnataka',
+                'location_city' => 'Bengaluru',
+                'years_experience' => 5,
+                'desired_employment_type' => 'full_time',
+                'desired_salary_currency' => 'INR',
+                'desired_salary_min' => 1800000,
+                'is_open_to_work' => true,
+                'skills' => ['React', 'TypeScript', 'Figma'],
+            ]);
+        }
+
+        if ($seeker->applications()->exists()) {
             return;
         }
 

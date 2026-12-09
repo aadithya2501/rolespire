@@ -135,6 +135,18 @@ class JobListing extends Model
     }
 
     /**
+     * Listings accepting applications: published, not expired, company still active.
+     *
+     * @param  Builder<JobListing>  $query
+     */
+    public function scopeOpen(Builder $query): void
+    {
+        $query->where('status', JobStatus::Published->value)
+            ->where(fn (Builder $q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+            ->whereHas('company');
+    }
+
+    /**
      * Published listings whose expiry time has passed.
      *
      * @param  Builder<JobListing>  $query

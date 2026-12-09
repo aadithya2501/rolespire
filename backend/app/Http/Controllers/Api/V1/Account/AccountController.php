@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1\Account;
+
+use App\Http\Controllers\Controller;
+use App\Http\Resources\UserResource;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
+
+/** The signed-in user's own account (both roles). */
+final class AccountController extends Controller
+{
+    /** PUT /account { name } */
+    public function update(Request $request): UserResource
+    {
+        $data = $request->validate(['name' => ['required', 'string', 'max:120']]);
+
+        $user = $request->user();
+        $user->name = trim($data['name']);
+        $user->save();
+
+        return UserResource::make($user);
+    }
+
+    /**
+     * PUT /account/password { current_password, password, password_confirmation }
+     * Signs out every other session; this one stays signed in.
+     */
+    public function updatePassword(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'current_password' => ['required', 'string', 'current_password:web'],
+            'password' => ['required', 'confirmed', 'different:current_password', Password::defaults()],
+        ], [
+            'current_password.current_password' => 'That isn’t your current password.',
+            'password.different' => 'Choose a password different from your current one.',
+        ]);
+
+        $user = $request->user();
+        $user->forceFill(['password' => $data['password'], 'remember_token' => Str::random(60)])->save();
+
+        $current = $request->hasSession() ? $request->session()->getId() : null;
+        DB::table('sessions')->where('user_id', $user->getKey())->where('id', '!=', $current)->delete();
+
+        return response()->json(['message' => 'Password changed. Other devices have been signed out.']);
+    }
+}

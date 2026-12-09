@@ -17,6 +17,18 @@ final class SyncJobSkills
     /** @param list<string> $names */
     public function handle(JobListing $job, array $names): void
     {
+        $job->skills()->sync(self::idsFor($names));
+    }
+
+    /**
+     * Skill ids for free-typed names, creating skills that don't exist yet.
+     * Names that normalise to the same slug ("reactjs", "React.js") collapse.
+     *
+     * @param  list<string>  $names
+     * @return list<int>
+     */
+    public static function idsFor(array $names): array
+    {
         $ids = [];
 
         foreach ($names as $name) {
@@ -33,6 +45,6 @@ final class SyncJobSkills
             $ids[] = Skill::firstOrCreate(['slug' => $slug], ['name' => $clean])->id;
         }
 
-        $job->skills()->sync(array_values(array_unique($ids)));
+        return array_values(array_unique($ids));
     }
 }

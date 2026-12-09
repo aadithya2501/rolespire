@@ -57,6 +57,12 @@ class User extends Authenticatable
         ];
     }
 
+    /** Job seeker's profile (null until they first save it). */
+    public function seekerProfile(): HasOne
+    {
+        return $this->hasOne(SeekerProfile::class);
+    }
+
     /** Employer's company (null until set up, and always null for seekers). */
     public function company(): HasOne
     {

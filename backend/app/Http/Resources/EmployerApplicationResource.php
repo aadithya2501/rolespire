@@ -28,6 +28,11 @@ final class EmployerApplicationResource extends JsonResource
                 'name' => $this->applicant->name,
                 'email' => $this->applicant->email,
             ],
+            // The applicant's live profile: only for employers they applied to, detail page only.
+            'profile' => $this->when(
+                $this->applicant->relationLoaded('seekerProfile'),
+                fn () => $this->applicant->seekerProfile ? SeekerProfileResource::make($this->applicant->seekerProfile) : null,
+            ),
             'resume_original_name' => $this->resume_original_name,
             'has_cover_letter' => filled($this->cover_letter),
             'cover_letter' => $this->cover_letter,

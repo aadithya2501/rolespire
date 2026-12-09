@@ -1,20 +1,25 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Account\AccountController;
 use App\Http\Controllers\Api\V1\Auth\CurrentUserController;
 use App\Http\Controllers\Api\V1\Auth\NewPasswordController;
 use App\Http\Controllers\Api\V1\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Api\V1\Auth\RegisterController;
 use App\Http\Controllers\Api\V1\Auth\SessionController;
+use App\Http\Controllers\Api\V1\Employer\AllApplicantsController;
 use App\Http\Controllers\Api\V1\Employer\ApplicantController;
 use App\Http\Controllers\Api\V1\Employer\CompanyController;
 use App\Http\Controllers\Api\V1\Employer\CompanyLogoController;
 use App\Http\Controllers\Api\V1\Employer\JobListingController;
 use App\Http\Controllers\Api\V1\Employer\JobListingStatusController;
+use App\Http\Controllers\Api\V1\Employer\OverviewController as EmployerOverviewController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\PublicCompanyController;
 use App\Http\Controllers\Api\V1\PublicJobController;
 use App\Http\Controllers\Api\V1\ReferenceDataController;
 use App\Http\Controllers\Api\V1\Seeker\ApplicationController as SeekerApplicationController;
+use App\Http\Controllers\Api\V1\Seeker\OverviewController as SeekerOverviewController;
+use App\Http\Controllers\Api\V1\Seeker\ProfileController;
 use App\Http\Controllers\Api\V1\Seeker\ResumeController;
 use App\Http\Controllers\Api\V1\SkillSearchController;
 use Illuminate\Support\Facades\Route;
@@ -73,6 +78,9 @@ Route::prefix('employer')
             ->whereNumber('job')
             ->name('jobs.status');
 
+        Route::get('overview', EmployerOverviewController::class)->name('overview');
+        Route::get('applications', AllApplicantsController::class)->name('applications.index');
+
         // Applicants
         Route::get('jobs/{job}/applications', [ApplicantController::class, 'index'])->whereNumber('job')->name('jobs.applications');
         Route::get('applications/{application}', [ApplicantController::class, 'show'])->whereNumber('application')->name('applications.show');
@@ -86,6 +94,10 @@ Route::prefix('seeker')
     ->name('seeker.')
     ->middleware(['auth:sanctum', 'role:seeker'])
     ->group(function (): void {
+        Route::get('overview', SeekerOverviewController::class)->name('overview');
+        Route::get('profile', [ProfileController::class, 'show'])->name('profile.show');
+        Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
+
         Route::get('resumes', [ResumeController::class, 'index'])->name('resumes.index');
         Route::post('resumes', [ResumeController::class, 'store'])->middleware('throttle:uploads')->name('resumes.store');
         Route::patch('resumes/{resume}', [ResumeController::class, 'update'])->whereNumber('resume')->name('resumes.update');
@@ -102,3 +114,12 @@ Route::post('/jobs/{job}/apply', [SeekerApplicationController::class, 'store'])
     ->whereNumber('job')
     ->middleware(['auth:sanctum', 'role:seeker', 'throttle:uploads'])
     ->name('jobs.apply');
+
+// Own account (both roles)
+Route::prefix('account')
+    ->name('account.')
+    ->middleware('auth:sanctum')
+    ->group(function (): void {
+        Route::put('/', [AccountController::class, 'update'])->name('update');
+        Route::put('password', [AccountController::class, 'updatePassword'])->middleware('throttle:auth')->name('password');
+    });
