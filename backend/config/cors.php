@@ -26,7 +26,8 @@ return [
 
     'allowed_headers' => ['*'],
 
-    'exposed_headers' => [],
+    // Lets the app read download file names when it runs on another origin (dev).
+    'exposed_headers' => ['Content-Disposition'],
 
     // Seconds a browser may reuse a preflight (OPTIONS) answer. Chrome caps
     // this at 2 hours; 0 would add an extra round trip to every API call.

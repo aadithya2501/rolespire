@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { fetchSavedJobs } from '@/api/seeker';
-import { Alert, Badge, Button, Skeleton } from '@/components';
+import { Alert, Badge, Button, Skeleton, useToast } from '@/components';
 import { ApplicationStatusBadge } from '@/components/Badge/ApplicationStatusBadge';
 import { useSavedJobs } from '@/features/jobs/SavedJobsProvider';
 import { jobSalary } from '@/features/jobs/components/JobCard';
@@ -11,7 +11,7 @@ import { formatDateline, formatRelativeTime } from '@/lib/format';
 import { jobPlace } from '@/lib/locations';
 import styles from '../Seeker.module.scss';
 
-function SavedRow({ item, onRemove }) {
+function SavedRow({ item, onRemove, buttonRef }) {
   const { job, application } = item;
   const salary = item.is_available ? jobSalary(job) : null;
 
@@ -44,7 +44,7 @@ function SavedRow({ item, onRemove }) {
         )}
       </div>
 
-      <Button variant="ghost" size="sm" onClick={() => onRemove(job)} aria-label={`Remove ${job.title} from saved jobs`}>
+      <Button ref={buttonRef} variant="ghost" size="sm" onClick={() => onRemove(job)} aria-label={`Remove ${job.title} from saved jobs`}>
         Remove
       </Button>
     </li>
@@ -55,11 +55,27 @@ export function SavedJobsPage() {
   usePageTitle('Saved jobs');
   const { data, error, reload } = useFetch((signal) => fetchSavedJobs({ signal }), 'saved-jobs');
   const { unsave } = useSavedJobs();
+  const toast = useToast();
   const [removed, setRemoved] = useState(() => new Set());
+  const removeButtons = useRef(new Map()); // job id → Remove button
+  const headingRef = useRef(null);
+  const [focusAfterRemove, setFocusAfterRemove] = useState(null); // job id, or 'heading'
+
+  // The focused row disappears on removal: keep keyboard users in the list.
+  useEffect(() => {
+    if (focusAfterRemove === null) return;
+    (focusAfterRemove === 'heading' ? headingRef.current : removeButtons.current.get(focusAfterRemove))?.focus();
+  }, [focusAfterRemove]);
 
   async function remove(job) {
+    const visible = (data?.data ?? []).filter((item) => !removed.has(item.job.id));
+    const index = visible.findIndex((item) => item.job.id === job.id);
+    const next = visible[index + 1] ?? visible[index - 1];
+
     if (!(await unsave(job.id))) return;
     setRemoved((current) => new Set(current).add(job.id));
+    setFocusAfterRemove(next ? next.job.id : 'heading');
+    toast.success(`Removed ${job.title} from saved jobs.`);
   }
 
   if (error) {
@@ -78,7 +94,9 @@ export function SavedJobsPage() {
   return (
     <section className={styles.page}>
       <header className={styles.pageHeader}>
-        <h1>Saved jobs</h1>
+        <h1 ref={headingRef} tabIndex={-1}>
+          Saved jobs
+        </h1>
         <p className={styles.muted}>Jobs you bookmarked, newest first. Only you can see this list.</p>
       </header>
 
@@ -94,7 +112,15 @@ export function SavedJobsPage() {
       ) : (
         <ul className={styles.list} role="list">
           {items.map((item) => (
-            <SavedRow key={item.job.id} item={item} onRemove={remove} />
+            <SavedRow
+              key={item.job.id}
+              item={item}
+              onRemove={remove}
+              buttonRef={(element) => {
+                if (element) removeButtons.current.set(item.job.id, element);
+                else removeButtons.current.delete(item.job.id);
+              }}
+            />
           ))}
         </ul>
       )}

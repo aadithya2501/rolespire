@@ -22,6 +22,9 @@ return [
 
     'max_skills_per_job' => 15,
 
+    // Bookmarks a job seeker can keep.
+    'max_saved_jobs' => 200,
+
     // ISO 4217. INR first (India-first); the rest are common hiring currencies.
     'currencies' => [
         'INR', 'USD', 'EUR', 'GBP', 'AED', 'SAR', 'QAR', 'SGD', 'AUD', 'CAD', 'NZD', 'CHF', 'JPY',

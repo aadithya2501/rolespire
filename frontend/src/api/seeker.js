@@ -63,3 +63,6 @@ export const fetchSavedJobs = (options) => api.get('seeker/saved-jobs', options)
 export const saveJob = (jobId) => api.put(`seeker/saved-jobs/${jobId}`);
 
 export const unsaveJob = (jobId) => api.delete(`seeker/saved-jobs/${jobId}`);
+
+/** Just the saved job ids (for bookmark buttons). */
+export const fetchSavedJobIds = (options) => api.get('seeker/saved-jobs', { ...options, query: { ids: 1 } }).then(unwrap);

@@ -9,6 +9,9 @@ const reference = { 'GET reference-data': [200, { data: REFERENCE_DATA }] };
 const JOB = makePublicJob();
 const OTHER = makePublicJob({ id: 102, slug: 'data-analyst-102', title: 'Data Analyst' });
 const savedItem = (job, overrides = {}) => ({ job, is_available: true, saved_at: '2026-12-09T10:00:00Z', application: null, ...overrides });
+/** Answers both the full list and the ids-only form (?ids=1) the save buttons use. */
+const savedList = (items) => (init, url) =>
+  url.searchParams.get('ids') ? [200, { data: items.map((item) => item.job.id) }] : [200, { data: items, meta: { max: 200 } }];
 
 describe('saving jobs', () => {
   it('marks saved jobs and saves or removes them from the search results', async () => {
@@ -16,7 +19,7 @@ describe('saving jobs', () => {
       ...reference,
       'GET auth/me': [200, { data: SEEKER }],
       'GET jobs': [200, searchPage([JOB, OTHER], { total: 2 })],
-      'GET seeker/saved-jobs': [200, { data: [savedItem(JOB)], meta: { max: 200 } }],
+      'GET seeker/saved-jobs': savedList([savedItem(JOB)]),
       [`DELETE seeker/saved-jobs/${JOB.id}`]: [204, null],
       [`PUT seeker/saved-jobs/${OTHER.id}`]: [204, null],
     });
@@ -43,7 +46,7 @@ describe('saving jobs', () => {
       ...reference,
       'GET auth/me': [200, { data: SEEKER }],
       [`GET jobs/${JOB.slug}`]: [200, { data: JOB, more_from_company: [], viewer_application: null }],
-      'GET seeker/saved-jobs': [200, { data: [], meta: { max: 200 } }],
+      'GET seeker/saved-jobs': savedList([]),
       [`PUT seeker/saved-jobs/${JOB.id}`]: [422, { message: 'You can save up to 200 jobs.', errors: { job: ['You can save up to 200 jobs.'] } }],
     });
     const user = userEvent.setup();
@@ -77,11 +80,11 @@ describe('saved jobs tab', () => {
     const api = mockApi({
       ...reference,
       'GET auth/me': [200, { data: SEEKER }],
-      'GET seeker/saved-jobs': [200, { data: [
+      'GET seeker/saved-jobs': savedList([
         savedItem(JOB, { application: { id: 501, status: 'interview', status_label: 'Interview' } }),
         savedItem({ ...OTHER, is_open: false }),
         savedItem({ id: 103, title: 'Gone Role', company: { name: 'Kaveri Labs' } }, { is_available: false }),
-      ], meta: { max: 200 } }],
+      ]),
       [`DELETE seeker/saved-jobs/${OTHER.id}`]: [204, null],
     });
     const user = userEvent.setup();
@@ -98,7 +101,7 @@ describe('saved jobs tab', () => {
   });
 
   it('invites saving when the list is empty', async () => {
-    mockApi({ ...reference, 'GET auth/me': [200, { data: SEEKER }], 'GET seeker/saved-jobs': [200, { data: [], meta: { max: 200 } }] });
+    mockApi({ ...reference, 'GET auth/me': [200, { data: SEEKER }], 'GET seeker/saved-jobs': savedList([]) });
     renderApp('/seeker/saved');
 
     expect(await screen.findByRole('link', { name: 'Browse jobs' })).toHaveAttribute('href', '/jobs');

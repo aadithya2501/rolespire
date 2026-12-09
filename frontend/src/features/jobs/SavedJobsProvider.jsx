@@ -1,5 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { fetchSavedJobs, saveJob, unsaveJob } from '@/api/seeker';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { fetchSavedJobIds, saveJob, unsaveJob } from '@/api/seeker';
 import { useToast } from '@/components';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { ROLES } from '@/features/auth/roles';
@@ -7,21 +7,37 @@ import { ROLES } from '@/features/auth/roles';
 const SavedJobsContext = createContext(null);
 
 /**
- * Which jobs the signed-in job seeker has saved, loaded once and shared by
- * every save button. Public job responses stay the same for everyone (and
- * cacheable); the bookmark state is layered on here.
+ * Which jobs the signed-in job seeker has saved, loaded once (ids only) and
+ * shared by every save button. Public job responses stay the same for
+ * everyone (and cacheable); the bookmark state is layered on here.
+ *
+ * - Clicks made before the list arrives are kept when it does.
+ * - While a job's request is in flight, more clicks on it are ignored, so a
+ *   double click can't send a save and an unsave that race each other.
  */
 export function SavedJobsProvider({ children }) {
   const { user } = useAuth();
   const toast = useToast();
   const seekerId = user?.role === ROLES.SEEKER ? user.id : null;
   const [state, setState] = useState({ owner: null, ids: new Set() });
+  const changedWhileLoading = useRef(new Map()); // jobId → saved, for this account
+  const pending = useRef(new Set());
 
   useEffect(() => {
     if (seekerId === null) return undefined;
+    changedWhileLoading.current = new Map();
+    pending.current = new Set();
     const controller = new AbortController();
-    fetchSavedJobs({ signal: controller.signal }).then(
-      (response) => setState({ owner: seekerId, ids: new Set(response.data.map((item) => item.job.id)) }),
+    fetchSavedJobIds({ signal: controller.signal }).then(
+      (ids) => {
+        const next = new Set(ids);
+        for (const [jobId, saved] of changedWhileLoading.current) {
+          if (saved) next.add(jobId);
+          else next.delete(jobId);
+        }
+        changedWhileLoading.current = null; // loaded: later changes apply directly
+        setState({ owner: seekerId, ids: next });
+      },
       () => {}, // Bookmarks are a nicety: if they can't load, buttons start unsaved.
     );
     return () => controller.abort();
@@ -30,18 +46,24 @@ export function SavedJobsProvider({ children }) {
   // Ignore state that belongs to a previous account.
   const ids = useMemo(() => (state.owner === seekerId ? state.ids : new Set()), [state, seekerId]);
 
-  const setSaved = useCallback((jobId, saved) => {
-    setState((current) => {
-      const next = new Set(current.owner === seekerId ? current.ids : []);
-      if (saved) next.add(jobId);
-      else next.delete(jobId);
-      return { owner: seekerId, ids: next };
-    });
-  }, [seekerId]);
+  const setSaved = useCallback(
+    (jobId, saved) => {
+      changedWhileLoading.current?.set(jobId, saved);
+      setState((current) => {
+        const next = new Set(current.owner === seekerId ? current.ids : []);
+        if (saved) next.add(jobId);
+        else next.delete(jobId);
+        return { owner: seekerId, ids: next };
+      });
+    },
+    [seekerId],
+  );
 
-  /** Saves or unsaves, showing the change at once and undoing it if the request fails. */
+  /** Shows the change at once and undoes it if the request fails. Resolves to whether it took effect. */
   const change = useCallback(
     async (jobId, willSave, wasSaved) => {
+      if (pending.current.has(jobId)) return false;
+      pending.current.add(jobId);
       setSaved(jobId, willSave);
       try {
         await (willSave ? saveJob(jobId) : unsaveJob(jobId));
@@ -50,6 +72,8 @@ export function SavedJobsProvider({ children }) {
         setSaved(jobId, wasSaved); // back to how it was
         toast.error(error.message);
         return false;
+      } finally {
+        pending.current.delete(jobId);
       }
     },
     [setSaved, toast],
@@ -58,7 +82,10 @@ export function SavedJobsProvider({ children }) {
   const toggle = useCallback((jobId) => change(jobId, !ids.has(jobId), ids.has(jobId)), [change, ids]);
   const unsave = useCallback((jobId) => change(jobId, false, ids.has(jobId)), [change, ids]);
 
-  const value = useMemo(() => ({ enabled: seekerId !== null, isSaved: (id) => ids.has(id), toggle, unsave }), [seekerId, ids, toggle, unsave]);
+  const value = useMemo(
+    () => ({ enabled: seekerId !== null, isSaved: (id) => ids.has(id), toggle, unsave }),
+    [seekerId, ids, toggle, unsave],
+  );
 
   return <SavedJobsContext.Provider value={value}>{children}</SavedJobsContext.Provider>;
 }

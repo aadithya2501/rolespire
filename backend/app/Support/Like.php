@@ -30,7 +30,9 @@ final class Like
      */
     public static function where(Builder|Relation $query, string $column, string $text, string $boolean = 'and'): Builder|Relation
     {
-        $query->whereRaw("{$query->getModel()->qualifyColumn($column)} like ? escape '!'", [self::contains($text)], $boolean);
+        // Wrapped by the grammar, so quoting and any table prefix are applied.
+        $column = $query->getQuery()->getGrammar()->wrap($query->getModel()->qualifyColumn($column));
+        $query->whereRaw("{$column} like ? escape '!'", [self::contains($text)], $boolean);
 
         return $query;
     }

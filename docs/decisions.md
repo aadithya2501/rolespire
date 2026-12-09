@@ -43,3 +43,8 @@
 | 39 | 2026-12-10 | A seeker's profile is private; employers see it (including phone and links) only for applications to their own jobs, and see the current profile, not a copy | Applying is the act of sharing; the resume copy already records what was sent. |
 | 40 | 2026-12-10 | "Jobs for you" is plain matching: shared skills first, then preferred job type, then newest; jobs already applied to are left out | Predictable and explainable ("Matches React"); no scoring model to tune. |
 | 41 | 2026-12-10 | Changing password signs out every other session | Same reason as a reset: someone else may know the old password. |
+| 42 | 2026-12-11 | Saved-job state is loaded once per job seeker and layered onto cards in the browser, instead of adding a per-viewer flag to public job responses | Public job responses stay identical for everyone (and cacheable); one request serves every save button. |
+| 43 | 2026-12-11 | Saved jobs that are later taken down stay in the list as "No longer available", with only title and company | Silently disappearing bookmarks are confusing; showing no link avoids sending people to a 404. |
+| 44 | 2026-12-11 | LIKE searches escape with `!` (`App\Support\Like`) | Backslash is MySQL's default escape but not SQLite's; `!` behaves the same on both. |
+| 45 | 2026-12-11 | Protected files download through `fetch` + a blob link, not a plain `<a href>` | A missing file or lost permission becomes a readable message instead of a raw JSON page. |
+| 46 | 2026-12-11 | Main bundle left at ~127 KB gzipped (React DOM + router are most of it) | Marking source as side-effect free only moved code into a chunk the first page loads anyway; not worth the risk. |

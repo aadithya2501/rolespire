@@ -359,3 +359,16 @@ The profile is never public. `GET /employer/applications/{id}` includes it as `p
 |---|---|---|
 | PUT | `/account` | `{ name }` → the updated user |
 | PUT | `/account/password` | `{ current_password, password, password_confirmation }` · throttled. Signs out other sessions |
+
+## Saved jobs (Phase 6) — `auth:sanctum` + `role:seeker`
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/seeker/saved-jobs` | Newest first: `[{ job, is_available, saved_at, application: null \| { id, status, status_label } }]`, `meta.max` (200). Taken-down jobs (`is_available: false`) carry only `id`, `title`, `company.name` |
+| PUT | `/seeker/saved-jobs/{jobId}` | `204`, idempotent. Published or closed jobs of an active company only (`404` otherwise). `422` on `job` past 200 |
+| DELETE | `/seeker/saved-jobs/{jobId}` | `204`, idempotent |
+
+`GET /seeker/saved-jobs?ids=1` returns just `{ data: [jobId, …] }`; the app loads it once per signed-in job seeker for the bookmark buttons, so saved state is not included in public job responses. Jobs deleted by the employer stay in the full list as unavailable.
+
+### Search text
+Every "contains" search (job search keywords and location, employer job list, applicants) treats `%` and `_` literally.

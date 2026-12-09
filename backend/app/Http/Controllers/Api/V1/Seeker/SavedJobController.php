@@ -8,27 +8,35 @@ use App\Enums\JobStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PublicJobResource;
 use App\Models\JobListing;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
  * A job seeker's bookmarked jobs. Jobs stay in the list when they close (shown
- * as no longer accepting applications) or are taken down (shown as no longer
- * available, without details beyond the title and company).
+ * as no longer accepting applications) or are taken down or deleted (shown as
+ * no longer available, with only the title and company).
  */
 final class SavedJobController extends Controller
 {
-    public const MAX = 200;
-
-    /** GET /seeker/saved-jobs — newest first, with the seeker's application stage if they applied. */
+    /**
+     * GET /seeker/saved-jobs — newest first, with the seeker's application stage.
+     * GET /seeker/saved-jobs?ids=1 — just the job ids (for bookmark buttons).
+     */
     public function index(Request $request): JsonResponse
     {
         $seeker = $request->user();
 
+        if ($request->boolean('ids')) {
+            return response()->json(['data' => DB::table('saved_jobs')->where('user_id', $seeker->id)->pluck('job_listing_id')]);
+        }
+
         $jobs = $seeker->savedJobs()
+            ->withTrashed()
             ->with(['company' => fn ($query) => $query->withTrashed(), 'industry'])
             ->orderByPivot('created_at', 'desc')
             ->get();
@@ -40,7 +48,9 @@ final class SavedJobController extends Controller
 
         return response()->json([
             'data' => $jobs->map(function (JobListing $job) use ($applications) {
-                $available = in_array($job->status, [JobStatus::Published, JobStatus::Closed], true) && ! $job->company->trashed();
+                $available = ! $job->trashed()
+                    && in_array($job->status, [JobStatus::Published, JobStatus::Closed], true)
+                    && ! $job->company->trashed();
                 $application = $applications->get($job->id);
 
                 return [
@@ -56,32 +66,49 @@ final class SavedJobController extends Controller
                     ] : null,
                 ];
             })->values(),
-            'meta' => ['max' => self::MAX],
+            'meta' => ['max' => self::max()],
         ]);
     }
 
-    /** PUT /seeker/saved-jobs/{job} — idempotent. Only jobs anyone may view can be saved. */
+    /**
+     * PUT /seeker/saved-jobs/{job} — idempotent. Only jobs anyone may view can be
+     * saved. The seeker's row is locked so parallel saves can't pass the limit,
+     * and a duplicate insert is ignored rather than failing.
+     */
     public function store(Request $request, JobListing $job): Response
     {
         $viewable = in_array($job->status, [JobStatus::Published, JobStatus::Closed], true) && $job->company()->exists();
         abort_unless($viewable, 404, 'This job could not be found.');
 
-        $seeker = $request->user();
-        if (! $seeker->savedJobs()->whereKey($job->id)->exists()) {
-            if ($seeker->savedJobs()->count() >= self::MAX) {
-                throw ValidationException::withMessages(['job' => 'You can save up to '.self::MAX.' jobs. Remove some to save more.']);
+        $seekerId = $request->user()->id;
+
+        DB::transaction(function () use ($seekerId, $job): void {
+            User::query()->whereKey($seekerId)->lockForUpdate()->first();
+            $saved = DB::table('saved_jobs')->where('user_id', $seekerId);
+
+            if ((clone $saved)->where('job_listing_id', $job->id)->exists()) {
+                return;
             }
-            $seeker->savedJobs()->syncWithoutDetaching([$job->id]);
-        }
+            if ((clone $saved)->count() >= self::max()) {
+                throw ValidationException::withMessages(['job' => 'You can save up to '.self::max().' jobs. Remove some to save more.']);
+            }
+
+            DB::table('saved_jobs')->insertOrIgnore(['user_id' => $seekerId, 'job_listing_id' => $job->id, 'created_at' => now()]);
+        });
 
         return response()->noContent();
     }
 
-    /** DELETE /seeker/saved-jobs/{job} — idempotent. */
-    public function destroy(Request $request, JobListing $job): Response
+    /** DELETE /seeker/saved-jobs/{job} — idempotent; also works for a job that has since been deleted. */
+    public function destroy(Request $request, int $job): Response
     {
-        $request->user()->savedJobs()->detach($job->id);
+        DB::table('saved_jobs')->where('user_id', $request->user()->id)->where('job_listing_id', $job)->delete();
 
         return response()->noContent();
+    }
+
+    private static function max(): int
+    {
+        return (int) config('jobportal.max_saved_jobs');
     }
 }

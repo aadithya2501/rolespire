@@ -100,4 +100,40 @@ final class SavedJobsTest extends TestCase
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.title', 'C_Sharp Developer');
     }
+
+    // --- Phase 6 review fixes ---------------------------------------------------
+
+    public function test_ids_only_list_for_bookmark_buttons(): void
+    {
+        $job = JobListing::factory()->for($this->company)->published()->create();
+        $this->seeker->savedJobs()->attach($job);
+
+        $this->actingAs($this->seeker)->getJson('/api/v1/seeker/saved-jobs?ids=1')
+            ->assertOk()
+            ->assertExactJson(['data' => [$job->id]]);
+    }
+
+    public function test_jobs_deleted_by_the_employer_stay_listed_as_unavailable(): void
+    {
+        $job = JobListing::factory()->for($this->company)->published()->create(['title' => 'Deleted later']);
+        $this->seeker->savedJobs()->attach($job);
+        $job->delete();
+
+        $this->actingAs($this->seeker)->getJson('/api/v1/seeker/saved-jobs')
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.job.title', 'Deleted later')
+            ->assertJsonPath('data.0.is_available', false);
+    }
+
+    public function test_saving_past_the_limit_is_refused(): void
+    {
+        $jobs = JobListing::factory()->count(3)->for($this->company)->published()->create();
+        config(['jobportal.max_saved_jobs' => 2]);
+        $this->actingAs($this->seeker);
+
+        $this->putJson("/api/v1/seeker/saved-jobs/{$jobs[0]->id}")->assertNoContent();
+        $this->putJson("/api/v1/seeker/saved-jobs/{$jobs[1]->id}")->assertNoContent();
+        $this->putJson("/api/v1/seeker/saved-jobs/{$jobs[2]->id}")->assertUnprocessable()->assertJsonValidationErrors('job');
+        $this->putJson("/api/v1/seeker/saved-jobs/{$jobs[1]->id}")->assertNoContent(); // already saved: still fine at the limit
+    }
 }

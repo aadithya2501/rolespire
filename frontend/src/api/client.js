@@ -88,6 +88,11 @@ export function onUnauthenticated(listener) {
   return () => unauthenticatedListeners.delete(listener);
 }
 
+/** Tells listeners the session is gone (for requests made outside request(), e.g. file downloads). */
+export function notifyUnauthenticated(error) {
+  unauthenticatedListeners.forEach((listener) => listener(error));
+}
+
 let csrfRequest = null;
 
 /**
@@ -137,7 +142,7 @@ export async function request(path, options = {}) {
     }
 
     if (error instanceof ApiError && error.isUnauthenticated && !options.skipAuthEvent) {
-      unauthenticatedListeners.forEach((listener) => listener(error));
+      notifyUnauthenticated(error);
     }
 
     throw error;
