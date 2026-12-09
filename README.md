@@ -1,15 +1,21 @@
-# Job Portal
+# Hireline
 
-Laravel 12 API + React 19 SPA. India-first, multi-currency job portal for job seekers and employers.
+A job portal for India and beyond: job seekers search jobs (by city, pay, job type and work
+mode, with salaries in rupees or any currency), save them, apply with a resume and follow each
+application; employers post jobs and move applicants through stages.
+
+Laravel 12 API + React 19 app, built with as few libraries as possible (no UI kit, no icon
+or date library). Laravel serves the built app, so the whole site is one origin.
 
 - Architecture & schema: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - API reference: [docs/api.md](docs/api.md)
+- **Putting it on a server: [docs/deployment.md](docs/deployment.md)**
 - Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md)
 - Decisions: [docs/decisions.md](docs/decisions.md)
 
 ## Requirements
 
-PHP 8.3+, Composer 2, Node 20+, MySQL 8.
+PHP 8.3+ (with `fileinfo`, `zip`, `intl`), Composer 2, Node 20+, MySQL 8.
 
 ## Setup
 
@@ -39,17 +45,45 @@ npm run dev     # http://localhost:5173 (hot reload, talks to the API on :8010)
 
 Create the databases first: `job_portal` (app) and `job_portal_test` (MySQL-specific tests).
 
-Demo accounts (`php artisan db:seed`): `seeker@jobportal.test` and `employer@jobportal.test`,
-both with the password `Password1`. The employer owns "Kaveri Labs" with six demo jobs
-(published, closed and draft; INR and AED; yearly and monthly pay). Password-reset emails are written to
+Demo accounts (`php artisan db:seed`, never created in production): `seeker@jobportal.test`
+and `employer@jobportal.test`, both with the password `Password1`. The employer owns
+"Kaveri Labs" with six demo jobs; the job seeker has a profile, a resume and two applications
+(one at the interview stage). Password-reset emails are written to
 `backend/storage/logs/laravel.log` in development (mail driver `log`).
 
 ## Tests & quality
 
 ```powershell
-cd backend;  php artisan test;  vendor\bin\pint --test
-cd frontend; npm test;          npm run lint
+cd backend;  php artisan test;  vendor\bin\pint --test;  composer audit
+cd frontend; npm test;          npm run lint;            npm audit --omit=dev
 ```
 
 The backend suite runs on SQLite, except `tests/Feature/MySql`, which needs the
 `job_portal_test` MySQL database (it is skipped when MySQL is unreachable).
+
+## Project layout
+
+```
+backend/
+  app/Actions/        one class per business operation (apply, change stage, save job…)
+  app/Http/           controllers (thin), form requests (validation), resources (JSON shape)
+  app/Policies/       who may see or change what
+  app/Support/        search, LIKE escaping, resume storage, page tags, deployment helpers
+  routes/api.php      every endpoint, grouped by role
+  tests/Feature/      API, page and production-safety tests
+frontend/src/
+  api/                fetch-based API client (cookies + CSRF) and one module per area
+  components/         hand-built UI kit (buttons, fields, dialogs, tabs, timeline…)
+  features/           pages by area: jobs, seeker, employer, account, auth, home
+  styles/             design tokens (light and dark), base styles
+docs/                 architecture, API, decisions, roadmap, deployment
+```
+
+## Security in brief
+
+Cookie sessions with CSRF protection (Sanctum); roles and per-record policies on every
+endpoint; resumes checked by content and stored privately; job descriptions sanitised on
+the server and again in the browser; a content security policy with a per-request nonce and
+the usual security headers; rate limits on sign-in, uploads, applying, password changes and
+every other change. Details: [docs/decisions.md](docs/decisions.md) and
+[docs/deployment.md](docs/deployment.md).

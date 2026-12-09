@@ -1,0 +1,180 @@
+# Deployment
+
+How to put Hireline on a Linux server. The site is one origin: Laravel serves the API under
+`/api/v1`, the built React app from `public/spa`, and per-page HTML (titles, link previews,
+Google for Jobs data) for every other path.
+
+## 1. Server requirements
+
+- PHP 8.3+ with `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `zip` (checks DOCX resumes), `intl`, `bcmath`
+- MySQL 8.0+ (full-text search needs InnoDB, the default)
+- nginx or Apache 2.4 with HTTPS (Let's Encrypt is fine)
+- Node 20+ only on the machine that builds the frontend (it can be your laptop or CI)
+- Composer 2
+
+PHP settings for 5 MB resume uploads (`php.ini` / the FPM pool):
+
+```ini
+upload_max_filesize = 8M
+post_max_size = 10M
+memory_limit = 256M
+expose_php = Off
+```
+
+## 2. Database
+
+```sql
+CREATE DATABASE job_portal CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'job_portal'@'localhost' IDENTIFIED BY '<a long random password>';
+GRANT ALL PRIVILEGES ON job_portal.* TO 'job_portal'@'localhost';
+```
+
+Use this user, not `root`.
+
+## 3. Get the code and configure
+
+```bash
+cd /var/www
+git clone <your repository> hireline && cd hireline/backend
+composer install --no-dev --optimize-autoloader
+cp .env.production.example .env
+php artisan key:generate
+# edit .env: APP_URL, DB_*, SESSION_DOMAIN, SANCTUM_STATEFUL_DOMAINS, FRONTEND_URL, TRUSTED_PROXIES
+```
+
+What the important settings do:
+
+| Setting | Why |
+|---|---|
+| `APP_DEBUG=false` | Debug pages show code and data. The app refuses to start in production with it on. |
+| `SESSION_SECURE_COOKIE=true`, `SESSION_ENCRYPT=true` | Session cookie only over HTTPS; session data encrypted at rest. |
+| `SANCTUM_STATEFUL_DOMAINS`, `FRONTEND_URL`, `SESSION_DOMAIN` | Your domain, without `https://`, except `FRONTEND_URL`. Sign-in fails if these don't match the address people use. |
+| `TRUSTED_PROXIES` | Only behind a load balancer or CDN: its addresses (or `*` if the server can't be reached any other way). Otherwise every visitor shares the proxy's IP, and its rate limits. |
+
+## 4. Database tables and reference data
+
+```bash
+php artisan migrate --force
+php artisan db:seed --force    # industries and skills only; demo accounts are never created in production
+php artisan storage:link       # company logos (public disk)
+```
+
+## 5. Build the frontend
+
+```bash
+cd ../frontend
+npm ci
+npm run build                  # writes to ../backend/public/spa
+```
+
+Building on another machine? Copy `backend/public/spa` to the server instead.
+
+## 6. Caches and permissions
+
+```bash
+cd ../backend
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+chown -R www-data:www-data storage bootstrap/cache
+chmod -R ug+rwX storage bootstrap/cache
+```
+
+Run `php artisan config:cache` again after every `.env` change.
+
+## 7. Web server
+
+The document root is `backend/public`.
+
+### nginx
+
+```nginx
+server {
+    listen 443 ssl http2;
+    server_name jobs.example.com;
+    root /var/www/hireline/backend/public;
+    index index.php;
+
+    ssl_certificate     /etc/letsencrypt/live/jobs.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/jobs.example.com/privkey.pem;
+
+    client_max_body_size 10m;    # resume uploads (5 MB) plus form fields
+    server_tokens off;
+
+    # Built app files have content hashes in their names: cache for a year.
+    location /spa/assets/ {
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        try_files $uri =404;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        include fastcgi_params;
+        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+        fastcgi_hide_header X-Powered-By;
+    }
+
+    location ~ /\.(?!well-known) { deny all; }
+}
+
+server {
+    listen 80;
+    server_name jobs.example.com;
+    return 301 https://$host$request_uri;
+}
+```
+
+### Apache
+
+Point the virtual host at `backend/public` with `AllowOverride All`, and enable `mod_rewrite`
+and `mod_headers`. The `.htaccess` files in `public/` and `public/spa/` handle routing and
+asset caching. Set `LimitRequestBody 10485760` for uploads.
+
+Laravel adds the security headers itself (content security policy, frame blocking, `nosniff`,
+referrer and permissions policies, and HSTS over HTTPS), so the web server doesn't need to.
+
+## 8. Scheduler
+
+Closes listings when they expire (hourly). Add to the web user's crontab (`crontab -u www-data -e`):
+
+```cron
+* * * * * cd /var/www/hireline/backend && php artisan schedule:run >> /dev/null 2>&1
+```
+
+Phase 8 (email) will add a queue worker; this guide will gain a systemd unit for it then.
+
+## 9. Backups
+
+Back up nightly, and test a restore now and then:
+
+- **The database:** `mysqldump --single-transaction job_portal | gzip > job_portal-$(date +%F).sql.gz`
+- **`backend/storage/app/private`:** resumes and the copies sent with applications. These exist nowhere else.
+- **`backend/storage/app/public`:** company logos.
+- **`backend/.env`:** keep it somewhere safe, separate from the backups. Without `APP_KEY`, encrypted sessions and password reset links stop working.
+
+## 10. Updating
+
+```bash
+cd /var/www/hireline && git pull
+cd backend && composer install --no-dev --optimize-autoloader && php artisan migrate --force
+cd ../frontend && npm ci && npm run build
+cd ../backend && php artisan config:cache && php artisan route:cache && php artisan view:cache
+sudo systemctl reload php8.3-fpm
+```
+
+## Before going live: checklist
+
+- [ ] `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` is the https address
+- [ ] `APP_KEY` set, and a copy stored outside the server
+- [ ] HTTPS works and http redirects to it
+- [ ] Sign in works from a fresh browser (if not, check `SANCTUM_STATEFUL_DOMAINS` and `SESSION_DOMAIN`)
+- [ ] A 5 MB PDF resume uploads (if not, check `upload_max_filesize`, `post_max_size` and `client_max_body_size`)
+- [ ] `composer audit` and `npm audit --omit=dev` (in `frontend`) report nothing
+- [ ] Cron entry added; `php artisan schedule:list` shows the expiry task
+- [ ] Backups scheduled, and one restore tried
+- [ ] No demo accounts exist (`seeker@jobportal.test`, `employer@jobportal.test`)
+- [ ] `https://<domain>/robots.txt` and `/sitemap.xml` show your domain

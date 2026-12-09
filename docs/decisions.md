@@ -48,3 +48,7 @@
 | 44 | 2026-12-11 | LIKE searches escape with `!` (`App\Support\Like`) | Backslash is MySQL's default escape but not SQLite's; `!` behaves the same on both. |
 | 45 | 2026-12-11 | Protected files download through `fetch` + a blob link, not a plain `<a href>` | A missing file or lost permission becomes a readable message instead of a raw JSON page. |
 | 46 | 2026-12-11 | Main bundle left at ~127 KB gzipped (React DOM + router are most of it) | Marking source as side-effect free only moved code into a chunk the first page loads anyway; not worth the risk. |
+| 47 | 2026-12-11 | Content Security Policy with a per-request nonce, added by Laravel when it serves the page | The page has one small inline script (the theme, before first paint); a nonce allows it without allowing any other inline script. `style-src-attr 'unsafe-inline'` stays for React `style={{…}}` widths. |
+| 48 | 2026-12-11 | One "writes" rate limit (60/min per account) on every state-changing route, on top of the specific limits | Simple to reason about; generous for people, tight for scripts. Reads are not counted. |
+| 49 | 2026-12-11 | Trusted proxies come from `TRUSTED_PROXIES` and are off by default | Trusting forwarded headers from anyone would let a client pick its own IP (and dodge rate limits). |
+| 50 | 2026-12-11 | The app refuses to start in production with `APP_DEBUG=true`, and the seeder never creates demo accounts there | Both mistakes are easy to make on a first deploy and expose data or a known password. |
