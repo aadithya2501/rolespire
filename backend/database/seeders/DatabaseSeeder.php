@@ -31,6 +31,6 @@ class DatabaseSeeder extends Seeder
             ]));
         }
 
-        $this->call(DemoJobsSeeder::class);
+        $this->call([DemoJobsSeeder::class, DemoApplicationsSeeder::class]);
     }
 }

@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\Auth\NewPasswordController;
 use App\Http\Controllers\Api\V1\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Api\V1\Auth\RegisterController;
 use App\Http\Controllers\Api\V1\Auth\SessionController;
+use App\Http\Controllers\Api\V1\Employer\ApplicantController;
 use App\Http\Controllers\Api\V1\Employer\CompanyController;
 use App\Http\Controllers\Api\V1\Employer\CompanyLogoController;
 use App\Http\Controllers\Api\V1\Employer\JobListingController;
@@ -13,6 +14,8 @@ use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\PublicCompanyController;
 use App\Http\Controllers\Api\V1\PublicJobController;
 use App\Http\Controllers\Api\V1\ReferenceDataController;
+use App\Http\Controllers\Api\V1\Seeker\ApplicationController as SeekerApplicationController;
+use App\Http\Controllers\Api\V1\Seeker\ResumeController;
 use App\Http\Controllers\Api\V1\SkillSearchController;
 use Illuminate\Support\Facades\Route;
 
@@ -69,4 +72,33 @@ Route::prefix('employer')
         Route::patch('jobs/{job}/status', JobListingStatusController::class)
             ->whereNumber('job')
             ->name('jobs.status');
+
+        // Applicants
+        Route::get('jobs/{job}/applications', [ApplicantController::class, 'index'])->whereNumber('job')->name('jobs.applications');
+        Route::get('applications/{application}', [ApplicantController::class, 'show'])->whereNumber('application')->name('applications.show');
+        Route::patch('applications/{application}', [ApplicantController::class, 'updateNotes'])->whereNumber('application')->name('applications.notes');
+        Route::patch('applications/{application}/status', [ApplicantController::class, 'updateStatus'])->whereNumber('application')->name('applications.status');
+        Route::get('applications/{application}/resume', [ApplicantController::class, 'downloadResume'])->whereNumber('application')->name('applications.resume');
     });
+
+// Job seeker area
+Route::prefix('seeker')
+    ->name('seeker.')
+    ->middleware(['auth:sanctum', 'role:seeker'])
+    ->group(function (): void {
+        Route::get('resumes', [ResumeController::class, 'index'])->name('resumes.index');
+        Route::post('resumes', [ResumeController::class, 'store'])->middleware('throttle:uploads')->name('resumes.store');
+        Route::patch('resumes/{resume}', [ResumeController::class, 'update'])->whereNumber('resume')->name('resumes.update');
+        Route::delete('resumes/{resume}', [ResumeController::class, 'destroy'])->whereNumber('resume')->name('resumes.destroy');
+        Route::get('resumes/{resume}/download', [ResumeController::class, 'download'])->whereNumber('resume')->name('resumes.download');
+
+        Route::get('applications', [SeekerApplicationController::class, 'index'])->name('applications.index');
+        Route::get('applications/{application}', [SeekerApplicationController::class, 'show'])->whereNumber('application')->name('applications.show');
+        Route::patch('applications/{application}/withdraw', [SeekerApplicationController::class, 'withdraw'])->whereNumber('application')->name('applications.withdraw');
+    });
+
+// Applying (job seekers only)
+Route::post('/jobs/{job}/apply', [SeekerApplicationController::class, 'store'])
+    ->whereNumber('job')
+    ->middleware(['auth:sanctum', 'role:seeker', 'throttle:uploads'])
+    ->name('jobs.apply');

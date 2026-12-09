@@ -48,6 +48,12 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perMinute(60)->by("auth-ip:{$request->ip()}"),
             ];
         });
+
+        // Resume uploads and applications: per signed-in user (always present
+        // on these routes), so people on a shared network don't share a budget.
+        RateLimiter::for('uploads', function (Request $request): Limit {
+            return Limit::perMinute(10)->by('uploads:'.($request->user()?->id ?? $request->ip()));
+        });
     }
 
     /** Reset links open the SPA, which posts the token back to the API. */
