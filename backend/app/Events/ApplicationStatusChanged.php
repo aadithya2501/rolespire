@@ -6,14 +6,12 @@ namespace App\Events;
 
 use App\Enums\ApplicationStatus;
 use App\Models\Application;
+use App\Models\ApplicationStatusEvent;
 use App\Models\User;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
-/**
- * An application moved to a new status (by the employer, or withdrawn by the
- * seeker). Phase 8 sends the "status changed" email from this.
- */
+/** An application moved stage (or got a note). Fired after the change is saved. */
 final class ApplicationStatusChanged
 {
     use Dispatchable, SerializesModels;
@@ -24,5 +22,7 @@ final class ApplicationStatusChanged
         public readonly ApplicationStatus $to,
         public readonly User $changedBy,
         public readonly ?string $note = null,
+        // The timeline entry this change wrote (emails refer to exactly this one).
+        public readonly ?ApplicationStatusEvent $statusEvent = null,
     ) {}
 }

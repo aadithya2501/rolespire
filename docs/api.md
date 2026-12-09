@@ -396,7 +396,7 @@ Every "contains" search (job search keywords and location, employer job list, ap
 | POST | `/auth/email/verification-notification` | Signed in: send the link again. 3 per 10 minutes |
 | GET | `/account/notifications` | `[{ type, label, description, enabled }]` for your role |
 | PUT | `/account/notifications` | `{ "<type>": bool }`; types for other roles are ignored |
-| GET, POST | `/email/unsubscribe/{user}/{type}?signature=` | Signed link in every optional email. GET turns it off and redirects to the app's `/email/unsubscribed`; POST is mail apps' one-click (`204`) |
+| GET, POST | `/email/unsubscribe/{user}/{type}?signature=` | Signed link (signed without the host, so proxies and www/bare domains don't break it) in every optional email. GET changes nothing (link scanners open links) and redirects to the app's `/email/unsubscribe` page, which asks and then POSTs; POST turns the email off (`204`), also used by mail apps' one-click button |
 
 Unconfirmed accounts get `403` from `POST /jobs/{id}/apply` and when publishing a job. `GET /auth/me` has `email_verified`.
 

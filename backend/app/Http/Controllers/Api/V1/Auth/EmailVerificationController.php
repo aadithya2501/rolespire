@@ -20,7 +20,7 @@ final class EmailVerificationController extends Controller
      */
     public function verify(Request $request, int $id, string $hash): JsonResponse
     {
-        abort_unless($request->hasValidSignature(), 403, 'This link has expired or is not valid. Ask for a new one.');
+        abort_unless($request->hasValidSignature(absolute: false), 403, 'This link has expired or is not valid. Ask for a new one.');
 
         $user = User::query()->find($id);
         abort_if($user === null || ! hash_equals(sha1($user->getEmailForVerification()), $hash), 403, 'This link has expired or is not valid. Ask for a new one.');

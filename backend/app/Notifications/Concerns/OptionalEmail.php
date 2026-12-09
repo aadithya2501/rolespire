@@ -27,7 +27,9 @@ trait OptionalEmail
 
     protected function unsubscribeUrl(User $notifiable): string
     {
-        return URL::signedRoute('email.unsubscribe', ['user' => $notifiable->id, 'type' => $this->type()->value]);
+        // Signed without the host (see VerifyEmailNotification), then made absolute.
+        return rtrim((string) config('app.url'), '/')
+            .URL::signedRoute('email.unsubscribe', ['user' => $notifiable->id, 'type' => $this->type()->value], absolute: false);
     }
 
     /** Adds the footer link and the List-Unsubscribe headers. */

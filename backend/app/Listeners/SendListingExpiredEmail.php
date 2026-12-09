@@ -12,6 +12,6 @@ final class SendListingExpiredEmail
     public function handle(JobListingExpired $event): void
     {
         $job = $event->jobListing->loadMissing('company.owner');
-        $job->company?->owner?->notify(new ListingExpiredNotification($job));
+        $job->company?->owner?->notify(new ListingExpiredNotification($job->id));
     }
 }

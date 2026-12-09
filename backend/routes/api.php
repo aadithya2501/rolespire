@@ -145,5 +145,5 @@ Route::prefix('account')
 // One-click "stop these emails" from a notification email (signed link, no sign-in).
 Route::match(['get', 'post'], '/email/unsubscribe/{user}/{type}', [NotificationSettingsController::class, 'unsubscribe'])
     ->whereNumber('user')
-    ->middleware(['signed', 'throttle:30,1'])
+    ->middleware(['signed:relative', 'throttle:30,1'])
     ->name('email.unsubscribe');

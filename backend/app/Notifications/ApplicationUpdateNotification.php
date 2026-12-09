@@ -6,17 +6,18 @@ namespace App\Notifications;
 
 use App\Enums\ApplicationStatus;
 use App\Enums\NotificationType;
-use App\Models\Application;
 use App\Models\ApplicationStatusEvent;
 use App\Models\User;
+use App\Notifications\Concerns\LoadsApplication;
 use App\Notifications\Concerns\OptionalEmail;
+use App\Support\MailText;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /**
- * To the job seeker: an employer moved their application (or added a message).
+ * To the job seeker: an employer moved their application (or sent a message).
  *
  * Sent after a short delay, and only if this is still the latest change: an
  * employer clicking through stages, or fixing a misclick, sends one email
@@ -24,7 +25,7 @@ use Illuminate\Notifications\Notification;
  */
 final class ApplicationUpdateNotification extends Notification implements ShouldQueue
 {
-    use OptionalEmail, Queueable;
+    use LoadsApplication, OptionalEmail, Queueable;
 
     public const DELAY_SECONDS = 120;
 
@@ -40,32 +41,41 @@ final class ApplicationUpdateNotification extends Notification implements Should
 
     public function shouldSend(User $notifiable, string $channel): bool
     {
-        $latest = ApplicationStatusEvent::query()->where('application_id', $this->applicationId)->latest('created_at')->latest('id')->value('id');
-        $status = Application::query()->whereKey($this->applicationId)->value('status');
+        if (! $this->applicationExists() || $this->application()->status === ApplicationStatus::Withdrawn) {
+            return false;
+        }
 
-        return $latest === $this->eventId && $status !== null && $status !== ApplicationStatus::Withdrawn->value && $status !== ApplicationStatus::Withdrawn;
+        $latest = ApplicationStatusEvent::query()
+            ->where('application_id', $this->applicationId)
+            ->latest('created_at')->latest('id')
+            ->value('id');
+
+        return $latest === $this->eventId;
     }
 
     public function toMail(User $notifiable): MailMessage
     {
-        $application = Application::query()->with(['jobListing.company' => fn ($query) => $query->withTrashed()])->findOrFail($this->applicationId);
+        $application = $this->application();
         $event = ApplicationStatusEvent::query()->findOrFail($this->eventId);
         $job = $application->jobListing;
         $company = $job->company->name;
         $stage = $event->to_status->label();
+        $onlyMessage = $event->from_status === $event->to_status;
 
         $message = (new MailMessage)
-            ->subject("{$company}: your application is now “{$stage}”")
-            ->greeting(match ($event->to_status) {
+            ->subject($onlyMessage ? "{$company} sent you a message" : "{$company}: your application is now “{$stage}”")
+            ->greeting($onlyMessage ? 'A message from '.MailText::plain($company) : match ($event->to_status) {
                 ApplicationStatus::Interview => 'You’re through to the interview',
                 ApplicationStatus::Offered => 'You have an offer',
                 ApplicationStatus::Hired => 'You’re hired',
-                default => "Update on your application to {$company}",
+                default => 'Update on your application to '.MailText::plain($company),
             })
-            ->line("{$company} moved your application for **{$job->title}** to **{$stage}**.");
+            ->line($onlyMessage
+                ? MailText::plain($company).' sent you a message about your application for **'.MailText::plain($job->title).'**.'
+                : MailText::plain($company).' moved your application for **'.MailText::plain($job->title)."** to **{$stage}**.");
 
         if ($event->note) {
-            $message->line('Their message: “'.$event->note.'”');
+            $message->line('Their message: “'.MailText::plain($event->note).'”');
         }
 
         $message->action('View your application', config('app.frontend_url')."/seeker/applications/{$application->id}")->salutation(' ');

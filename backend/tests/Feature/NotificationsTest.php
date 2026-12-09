@@ -68,7 +68,7 @@ final class NotificationsTest extends TestCase
     public function test_the_link_confirms_the_email_once_and_only_when_genuine(): void
     {
         $user = User::factory()->seeker()->unverified()->create();
-        $url = URL::temporarySignedRoute('auth.verification.verify', now()->addDay(), ['id' => $user->id, 'hash' => sha1($user->email)]);
+        $url = URL::temporarySignedRoute('auth.verification.verify', now()->addDay(), ['id' => $user->id, 'hash' => sha1($user->email)], absolute: false);
 
         $this->postJson($url)->assertOk()->assertJsonPath('data.email_verified', true);
         $this->assertTrue($user->fresh()->hasVerifiedEmail());
@@ -76,7 +76,7 @@ final class NotificationsTest extends TestCase
         $other = User::factory()->unverified()->create();
         $tampered = str_replace("/verify/{$user->id}/", "/verify/{$other->id}/", $url);
         $this->postJson($tampered)->assertForbidden();
-        $expired = URL::temporarySignedRoute('auth.verification.verify', now()->subMinute(), ['id' => $other->id, 'hash' => sha1($other->email)]);
+        $expired = URL::temporarySignedRoute('auth.verification.verify', now()->subMinute(), ['id' => $other->id, 'hash' => sha1($other->email)], absolute: false);
         $this->postJson($expired)->assertForbidden();
         $this->assertFalse($other->fresh()->hasVerifiedEmail());
     }
@@ -208,13 +208,17 @@ final class NotificationsTest extends TestCase
     public function test_one_click_unsubscribe_works_without_signing_in(): void
     {
         $owner = $this->company->owner;
-        $url = URL::signedRoute('email.unsubscribe', ['user' => $owner->id, 'type' => 'applicant_received']);
+        $url = URL::signedRoute('email.unsubscribe', ['user' => $owner->id, 'type' => 'applicant_received'], absolute: false);
 
-        $this->get($url)->assertRedirect(config('app.frontend_url').'/email/unsubscribed?type=New+applicants');
+        // Opening the link only shows the app's confirmation page...
+        $this->get($url)->assertRedirect();
+        $this->assertTrue($owner->fresh()->wantsEmail(NotificationType::ApplicantReceived));
+        // ...which confirms with a POST.
+        $this->post($url)->assertNoContent();
         $this->assertFalse($owner->fresh()->wantsEmail(NotificationType::ApplicantReceived));
 
         // Mail apps' own button (RFC 8058) posts to the same link.
-        $expiredUrl = URL::signedRoute('email.unsubscribe', ['user' => $owner->id, 'type' => 'listing_expired']);
+        $expiredUrl = URL::signedRoute('email.unsubscribe', ['user' => $owner->id, 'type' => 'listing_expired'], absolute: false);
         $this->post($expiredUrl)->assertNoContent();
         $this->assertFalse($owner->fresh()->wantsEmail(NotificationType::ListingExpired));
 
@@ -226,7 +230,7 @@ final class NotificationsTest extends TestCase
     public function test_optional_emails_carry_the_unsubscribe_link_and_headers(): void
     {
         $application = Application::factory()->for($this->job)->for($this->seeker, 'applicant')->create();
-        $mail = (new NewApplicantNotification($application))->toMail($this->company->owner);
+        $mail = (new NewApplicantNotification($application->id))->toMail($this->company->owner);
 
         $this->assertStringContainsString('/api/v1/email/unsubscribe/'.$this->company->owner->id.'/applicant_received', implode(' ', $mail->outroLines));
         $this->assertNotEmpty($mail->callbacks);
@@ -240,10 +244,10 @@ final class NotificationsTest extends TestCase
         $eventId = $application->events()->latest('id')->value('id');
 
         foreach ([
-            [new NewApplicantNotification($application), $owner],
-            [new ApplicantWithdrewNotification($application), $owner],
-            [new ListingExpiredNotification($this->job), $owner],
-            [new ApplicationReceiptNotification($application), $this->seeker],
+            [new NewApplicantNotification($application->id), $owner],
+            [new ApplicantWithdrewNotification($application->id), $owner],
+            [new ListingExpiredNotification($this->job->id), $owner],
+            [new ApplicationReceiptNotification($application->id), $this->seeker],
             [new ApplicationUpdateNotification($application->id, $eventId), $this->seeker],
             [new PasswordChangedNotification, $this->seeker],
             [new VerifyEmailNotification, $this->seeker],

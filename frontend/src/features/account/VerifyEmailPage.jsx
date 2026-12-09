@@ -13,31 +13,32 @@ export function VerifyEmailPage() {
   const [params] = useSearchParams();
   const { user, updateUser } = useAuth();
   const toast = useToast();
-  const [result, setResult] = useState({ key: null, status: 'pending', message: null });
+  const [result, setResult] = useState({ key: null, status: 'pending', message: null, confirmed: null });
   const key = params.toString();
 
   useEffect(() => {
     let cancelled = false;
+    const link = new URLSearchParams(key);
     verifyEmail({
-      id: params.get('id') ?? '',
-      hash: params.get('hash') ?? '',
-      expires: params.get('expires') ?? '',
-      signature: params.get('signature') ?? '',
+      id: link.get('id') ?? '',
+      hash: link.get('hash') ?? '',
+      expires: link.get('expires') ?? '',
+      signature: link.get('signature') ?? '',
     }).then(
-      (response) => {
-        if (cancelled) return;
-        setResult({ key, status: 'done', message: null });
-        // Signed in as this person: show the banner gone straight away.
-        if (user && user.id === response.data.id) updateUser(response.data);
-      },
-      (error) => !cancelled && setResult({ key, status: 'failed', message: error.message }),
+      (response) => !cancelled && setResult({ key, status: 'done', message: null, confirmed: response.data }),
+      (error) => !cancelled && setResult({ key, status: 'failed', message: error.message, confirmed: null }),
     );
     return () => {
       cancelled = true;
     };
-    // Runs once per link; `user` changes after updateUser and must not re-run it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
+
+  // Signed in as the confirmed person: drop the reminder straight away. The
+  // account often loads after the confirmation (this page is a fresh load).
+  const confirmed = result.confirmed;
+  useEffect(() => {
+    if (confirmed && user && user.id === confirmed.id && !user.email_verified) updateUser(confirmed);
+  }, [confirmed, user, updateUser]);
 
   async function resend() {
     try {

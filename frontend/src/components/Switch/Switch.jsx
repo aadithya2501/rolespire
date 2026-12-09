@@ -2,8 +2,9 @@ import { useId } from 'react';
 import styles from './Switch.module.scss';
 
 /**
- * On/off setting: a native checkbox announced as a switch, with a label and
- * an optional description underneath.
+ * On/off setting: a native checkbox announced as a switch. The label names
+ * it; the description (outside the label) is announced as its description,
+ * so screen readers don't read it twice.
  */
 export function Switch({ label, description, checked, onChange, disabled, id: idProp }) {
   const generatedId = useId();
@@ -11,14 +12,16 @@ export function Switch({ label, description, checked, onChange, disabled, id: id
 
   return (
     <div className={styles.row}>
-      <label htmlFor={id} className={styles.text}>
-        <span className={styles.label}>{label}</span>
+      <div className={styles.text}>
+        <label htmlFor={id} className={styles.label}>
+          {label}
+        </label>
         {description && (
           <span className={styles.description} id={`${id}-description`}>
             {description}
           </span>
         )}
-      </label>
+      </div>
       <input
         id={id}
         type="checkbox"

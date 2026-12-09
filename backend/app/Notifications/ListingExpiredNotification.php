@@ -8,6 +8,7 @@ use App\Enums\NotificationType;
 use App\Models\JobListing;
 use App\Models\User;
 use App\Notifications\Concerns\OptionalEmail;
+use App\Support\MailText;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -18,20 +19,26 @@ final class ListingExpiredNotification extends Notification implements ShouldQue
 {
     use OptionalEmail, Queueable;
 
-    public function __construct(public readonly JobListing $job) {}
+    public function __construct(public readonly int $jobListingId) {}
 
     protected function type(): NotificationType
     {
         return NotificationType::ListingExpired;
     }
 
+    public function shouldSend(User $notifiable, string $channel): bool
+    {
+        return JobListing::query()->whereKey($this->jobListingId)->exists();
+    }
+
     public function toMail(User $notifiable): MailMessage
     {
-        $count = $this->job->applications_count;
+        $job = JobListing::query()->findOrFail($this->jobListingId);
+        $count = $job->applications_count;
 
         $message = (new MailMessage)
-            ->subject("Your listing “{$this->job->title}” has closed")
-            ->greeting("{$this->job->title} has closed")
+            ->subject("Your listing “{$job->title}” has closed")
+            ->greeting(MailText::plain($job->title).' has closed')
             ->line('It reached its closing date, so it no longer accepts applications. '.($count === 1 ? '1 person applied.' : "{$count} people applied."))
             ->line('You can reopen it from your jobs list to keep it running.')
             ->action('Go to your jobs', config('app.frontend_url').'/employer/jobs?status=closed')

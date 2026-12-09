@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { makePublicJob, REFERENCE_DATA } from '@/test/fixtures';
 import { mockApi, requestsTo, SEEKER, sentBody, UNAUTHENTICATED } from '@/test/http';
 import { renderApp } from '@/test/renderApp';
@@ -93,7 +93,9 @@ describe('email settings', () => {
     const user = userEvent.setup();
     renderApp('/account');
 
-    const receipts = await screen.findByRole('switch', { name: /Application receipts/ });
+    // Named by its label alone; the description is read as a description, not twice.
+    const receipts = await screen.findByRole('switch', { name: 'Application receipts' });
+    expect(receipts).toHaveAccessibleDescription('A copy of each application you send');
     expect(receipts).not.toBeChecked();
     expect(screen.getByRole('switch', { name: /Account and security/ })).toBeDisabled();
 
@@ -104,11 +106,56 @@ describe('email settings', () => {
     expect(screen.getByRole('switch', { name: /Application receipts/ })).toBeChecked();
   });
 
-  it('confirms a one-click unsubscribe', async () => {
-    mockApi({ 'GET auth/me': UNAUTHENTICATED });
-    renderApp('/email/unsubscribed?type=New%20applicants');
+  it('asks before turning an email off from its link (link scanners open links too)', async () => {
+    const api = mockApi({
+      'GET auth/me': UNAUTHENTICATED,
+      'POST email/unsubscribe/7/applicant_received': [204, null],
+    });
+    const user = userEvent.setup();
+    renderApp('/email/unsubscribe?user=7&type=applicant_received&label=New%20applicants&signature=sig');
 
+    await user.click(await screen.findByRole('button', { name: 'Stop emails about new applicants' }));
     expect(await screen.findByText(/You won’t get emails about new applicants any more\./)).toBeInTheDocument();
+
+    const [request] = requestsTo(api, 'POST', 'email/unsubscribe/7/applicant_received');
+    expect(request.searchParams.get('signature')).toBe('sig');
     expect(screen.getByRole('link', { name: 'Change email settings' })).toHaveAttribute('href', '/account');
+  });
+
+  it('explains an unsubscribe link that no longer works', async () => {
+    mockApi({ 'GET auth/me': UNAUTHENTICATED, 'POST email/unsubscribe/7/applicant_received': [403, { message: 'Invalid signature.' }] });
+    const user = userEvent.setup();
+    renderApp('/email/unsubscribe?user=7&type=applicant_received&label=New%20applicants&signature=bad');
+
+    await user.click(await screen.findByRole('button', { name: 'Stop emails about new applicants' }));
+    expect(await screen.findByText(/This link doesn’t work any more/)).toBeInTheDocument();
+  });
+});
+
+describe('confirming while the account is still loading', () => {
+  it('clears the reminder even when the account loads after the confirmation', async () => {
+    const inner = mockApi({
+      ...reference,
+      'GET auth/me': [200, { data: UNVERIFIED }],
+      'POST auth/email/verify/1/abc123': [200, { message: 'Email confirmed.', data: SEEKER }],
+    });
+    // The confirmation answers first; the account arrives a moment later (unconfirmed, as fetched before).
+    let releaseMe;
+    const gate = new Promise((resolve) => {
+      releaseMe = resolve;
+    });
+    vi.stubGlobal('fetch', async (input, init) => {
+      const response = await inner(input, init);
+      if (String(input).includes('/auth/me')) await gate;
+      return response;
+    });
+    renderApp('/verify-email?id=1&hash=abc123&expires=1999999999&signature=sig');
+
+    expect(await screen.findByText('Email confirmed')).toBeInTheDocument();
+    releaseMe();
+
+    expect(await screen.findByRole('link', { name: 'Go to your dashboard' })).toBeInTheDocument();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.queryByText(/Confirm your email to apply/)).not.toBeInTheDocument();
   });
 });

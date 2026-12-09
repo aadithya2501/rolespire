@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 
 /** Which optional emails someone gets, and the one-click "stop these emails" link. */
 final class NotificationSettingsController extends Controller
@@ -30,27 +31,51 @@ final class NotificationSettingsController extends Controller
         // Keys for other roles' emails (or unknown ones) are ignored.
         $data = $request->validate(collect($types)->mapWithKeys(fn ($type) => [$type => ['sometimes', 'boolean']])->all());
 
-        $user->notification_settings = array_merge($user->notification_settings ?? [], array_map('boolval', array_intersect_key($data, array_flip($types))));
-        $user->save();
+        $user = self::change($user, array_map('boolval', array_intersect_key($data, array_flip($types))));
 
         return response()->json(['data' => self::present($user)]);
     }
 
     /**
      * GET|POST /email/unsubscribe/{user}/{type}?signature= (signed, no sign-in).
-     * GET: the link in the email — turns it off and shows the app's confirmation.
-     * POST: mail apps' own "Unsubscribe" button (RFC 8058 one-click).
+     *
+     * GET is the link in the email. It changes nothing: corporate link
+     * scanners open every link, which would unsubscribe people who never
+     * clicked. It sends them to the app's page, which asks and then POSTs.
+     * POST turns the email off: that page, and mail apps' own "Unsubscribe"
+     * button (RFC 8058 one-click).
      */
     public function unsubscribe(Request $request, User $user, NotificationType $type): RedirectResponse|Response
     {
-        $user->notification_settings = array_merge($user->notification_settings ?? [], [$type->value => false]);
-        $user->save();
-
-        if ($request->isMethod('post')) {
-            return response()->noContent();
+        if ($request->isMethod('get')) {
+            return redirect()->away(config('app.frontend_url').'/email/unsubscribe?'.http_build_query([
+                'user' => $user->id,
+                'type' => $type->value,
+                'label' => $type->label(),
+                'signature' => $request->query('signature'),
+            ]));
         }
 
-        return redirect()->away(config('app.frontend_url').'/email/unsubscribed?'.http_build_query(['type' => $type->label()]));
+        self::change($user, [$type->value => false]);
+
+        return response()->noContent();
+    }
+
+    /**
+     * Applies changes to the stored choices on the row as it is now (locked),
+     * so two quick changes, or a change and an unsubscribe, don't undo each other.
+     *
+     * @param  array<string, bool>  $changes
+     */
+    private static function change(User $user, array $changes): User
+    {
+        return DB::transaction(function () use ($user, $changes): User {
+            $current = User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
+            $current->notification_settings = array_merge($current->notification_settings ?? [], $changes);
+            $current->save();
+
+            return $current;
+        });
     }
 
     /** @return list<array{type: string, label: string, description: string, enabled: bool}> */

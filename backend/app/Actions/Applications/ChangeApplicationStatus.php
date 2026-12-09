@@ -52,7 +52,7 @@ final class ChangeApplicationStatus
     {
         $note = filled($note) ? trim($note) : null;
 
-        $from = DB::transaction(function () use ($application, $to, $by, $note, $guard): ?ApplicationStatus {
+        $written = DB::transaction(function () use ($application, $to, $by, $note, $guard): ?ApplicationStatusEvent {
             $current = Application::query()->whereKey($application->id)->lockForUpdate()->value('status');
             $from = $current instanceof ApplicationStatus ? $current : ApplicationStatus::from($current);
             $guard($from);
@@ -73,17 +73,17 @@ final class ChangeApplicationStatus
             $event->note = $note;
             $event->save();
 
-            return $from;
+            return $event;
         });
 
-        if ($from === null) {
+        if ($written === null) {
             $application->status = $to; // the stored value; keep the caller's copy in step
             $application->syncOriginalAttribute('status');
 
             return $application;
         }
 
-        ApplicationStatusChanged::dispatch($application, $from, $to, $by, $note);
+        ApplicationStatusChanged::dispatch($application, $written->from_status, $to, $by, $note, $written);
 
         return $application;
     }

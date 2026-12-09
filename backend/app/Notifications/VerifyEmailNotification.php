@@ -23,10 +23,13 @@ final class VerifyEmailNotification extends VerifyEmail implements ShouldQueue
 
     protected function verificationUrl($notifiable): string
     {
+        // Signed without the host: behind a proxy, or on www vs bare domain, the
+        // API still sees the same path and query (see EmailVerificationController).
         $api = URL::temporarySignedRoute(
             'auth.verification.verify',
             Carbon::now()->addMinutes(self::LIFETIME_MINUTES),
             ['id' => $notifiable->getKey(), 'hash' => sha1($notifiable->getEmailForVerification())],
+            absolute: false,
         );
 
         // Same id, hash, expiry and signature, presented by the app's page.

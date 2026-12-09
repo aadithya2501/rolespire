@@ -44,7 +44,7 @@ export const routes = [
           { path: 'employers', element: <EmployersPage /> },
           // Opened from emails: work signed in or not.
           { path: 'verify-email', lazy: load(account, 'VerifyEmailPage') },
-          { path: 'email/unsubscribed', lazy: load(account, 'UnsubscribedPage') },
+          { path: 'email/unsubscribe', lazy: load(account, 'UnsubscribePage') },
           {
             element: <RequireAuth />,
             children: [{ path: 'account', lazy: load(account, 'AccountPage') }],

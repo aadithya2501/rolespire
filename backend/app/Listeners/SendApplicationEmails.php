@@ -7,7 +7,6 @@ namespace App\Listeners;
 use App\Enums\ApplicationStatus;
 use App\Events\ApplicationStatusChanged;
 use App\Events\ApplicationSubmitted;
-use App\Models\ApplicationStatusEvent;
 use App\Notifications\ApplicantWithdrewNotification;
 use App\Notifications\ApplicationReceiptNotification;
 use App\Notifications\ApplicationUpdateNotification;
@@ -15,7 +14,7 @@ use App\Notifications\NewApplicantNotification;
 
 /**
  * Who hears about what happens to an application. The emails themselves are
- * queued, and each checks the recipient's email settings.
+ * queued, carry ids, and check the recipient's email settings.
  */
 final class SendApplicationEmails
 {
@@ -23,8 +22,8 @@ final class SendApplicationEmails
     {
         $application = $event->application->loadMissing(['jobListing.company.owner', 'applicant']);
 
-        $application->jobListing->company?->owner?->notify(new NewApplicantNotification($application));
-        $application->applicant->notify(new ApplicationReceiptNotification($application));
+        $application->jobListing->company?->owner?->notify(new NewApplicantNotification($application->id));
+        $application->applicant->notify(new ApplicationReceiptNotification($application->id));
     }
 
     public function handleStatusChanged(ApplicationStatusChanged $event): void
@@ -32,24 +31,17 @@ final class SendApplicationEmails
         $application = $event->application->loadMissing(['jobListing.company.owner', 'applicant']);
 
         if ($event->to === ApplicationStatus::Withdrawn) {
-            $application->jobListing->company?->owner?->notify(new ApplicantWithdrewNotification($application));
+            $application->jobListing->company?->owner?->notify(new ApplicantWithdrewNotification($application->id));
 
             return;
         }
 
-        // Employer changes only (the seeker's own actions don't email them).
-        if ($event->changedBy->id === $application->user_id) {
+        // Employer changes only (the seeker's own actions don't email them),
+        // about exactly the timeline entry this change wrote.
+        if ($event->changedBy->id === $application->user_id || $event->statusEvent === null) {
             return;
         }
 
-        // The timeline entry just written for this change (events fire after commit).
-        $eventId = ApplicationStatusEvent::query()
-            ->where('application_id', $application->id)
-            ->latest('created_at')->latest('id')
-            ->value('id');
-
-        if ($eventId !== null) {
-            $application->applicant->notify(new ApplicationUpdateNotification($application->id, $eventId));
-        }
+        $application->applicant->notify(new ApplicationUpdateNotification($application->id, $event->statusEvent->id));
     }
 }

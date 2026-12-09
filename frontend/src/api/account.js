@@ -11,3 +11,7 @@ export const fetchNotificationSettings = (options) => api.get('account/notificat
 
 /** @param {Record<string, boolean>} changes */
 export const saveNotificationSettings = (changes) => api.put('account/notifications', changes).then((response) => response.data);
+
+/** Turns one email off from the signed link in that email (no sign-in). */
+export const unsubscribe = ({ user, type, signature }) =>
+  api.post(`email/unsubscribe/${encodeURIComponent(user)}/${encodeURIComponent(type)}`, undefined, { query: { signature } });
