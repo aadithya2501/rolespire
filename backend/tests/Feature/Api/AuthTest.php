@@ -6,8 +6,8 @@ namespace Tests\Feature\Api;
 
 use App\Enums\UserRole;
 use App\Models\User;
+use App\Notifications\ResetPasswordNotification;
 use Illuminate\Auth\Events\Registered;
-use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
@@ -206,7 +206,7 @@ final class AuthTest extends TestCase
 
         $this->postJson('/api/v1/auth/forgot-password', ['email' => $user->email])->assertOk();
 
-        Notification::assertSentTo($user, ResetPassword::class, function (ResetPassword $notification) use ($user) {
+        Notification::assertSentTo($user, ResetPasswordNotification::class, function (ResetPasswordNotification $notification) use ($user) {
             $url = $notification->toMail($user)->actionUrl;
 
             return str_starts_with($url, 'http://localhost:5173/reset-password?token=');

@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Account;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
+use App\Notifications\PasswordChangedNotification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -51,6 +52,7 @@ final class AccountController extends Controller
 
         $current = $request->hasSession() ? $request->session()->getId() : null;
         DB::table('sessions')->where('user_id', $user->getKey())->where('id', '!=', $current)->delete();
+        $user->notify(new PasswordChangedNotification);
 
         return response()->json(['message' => 'Password changed. Other devices have been signed out.']);
     }

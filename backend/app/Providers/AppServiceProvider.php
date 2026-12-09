@@ -58,6 +58,11 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(10)->by('uploads:'.($request->user()?->id ?? $request->ip()));
         });
 
+        // "Send the confirmation link again": 3 per 10 minutes per account.
+        RateLimiter::for('verification', function (Request $request): Limit {
+            return Limit::perMinutes(10, 3)->by('verification:'.($request->user()?->id ?? $request->ip()));
+        });
+
         // Full page loads served by Laravel (the app navigates without them),
         // robots.txt and the sitemap: per address.
         RateLimiter::for('pages', function (Request $request): Limit {

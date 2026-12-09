@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\NotificationType;
 use App\Enums\UserRole;
+use App\Notifications\ResetPasswordNotification;
+use App\Notifications\VerifyEmailNotification;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -22,13 +26,36 @@ use Illuminate\Support\Carbon;
  * @property UserRole $role
  * @property string|null $avatar_path
  * @property Carbon|null $email_verified_at
+ * @property array<string, bool>|null $notification_settings
  */
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
-    // MustVerifyEmail is enabled in Phase 8 (notifications); see docs/ROADMAP.md.
-
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, SoftDeletes;
+
+    /** Whether this person wants this (optional) kind of email. */
+    public function wantsEmail(NotificationType $type): bool
+    {
+        return (bool) ($this->notification_settings[$type->value] ?? $type->enabledByDefault());
+    }
+
+    /** @return array<string, bool> every optional email for this person's role, with its current choice */
+    public function notificationChoices(): array
+    {
+        return collect(NotificationType::forRole($this->role))
+            ->mapWithKeys(fn (NotificationType $type) => [$type->value => $this->wantsEmail($type)])
+            ->all();
+    }
+
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify(new VerifyEmailNotification);
+    }
+
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new ResetPasswordNotification($token));
+    }
 
     /**
      * `role` is intentionally NOT mass assignable: it is set explicitly by the
@@ -53,6 +80,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'notification_settings' => 'array',
             'password' => 'hashed',
             'role' => UserRole::class,
         ];

@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Api\V1\Account\AccountController;
+use App\Http\Controllers\Api\V1\Account\NotificationSettingsController;
 use App\Http\Controllers\Api\V1\Auth\CurrentUserController;
+use App\Http\Controllers\Api\V1\Auth\EmailVerificationController;
 use App\Http\Controllers\Api\V1\Auth\NewPasswordController;
 use App\Http\Controllers\Api\V1\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Api\V1\Auth\RegisterController;
@@ -51,6 +53,12 @@ Route::prefix('auth')->name('auth.')->group(function (): void {
         Route::post('login', [SessionController::class, 'store'])->name('login');
     });
 
+    // The signed link from the email: works signed in or not.
+    Route::post('email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+        ->whereNumber('id')
+        ->middleware('throttle:6,1')
+        ->name('verification.verify');
+
     Route::middleware('throttle:auth')->group(function (): void {
         Route::post('forgot-password', PasswordResetLinkController::class)->name('password.email');
         Route::post('reset-password', NewPasswordController::class)->name('password.store');
@@ -59,6 +67,9 @@ Route::prefix('auth')->name('auth.')->group(function (): void {
     Route::middleware('auth:sanctum')->group(function (): void {
         Route::post('logout', [SessionController::class, 'destroy'])->name('logout');
         Route::get('me', CurrentUserController::class)->name('me');
+        Route::post('email/verification-notification', [EmailVerificationController::class, 'resend'])
+            ->middleware('throttle:verification')
+            ->name('verification.send');
     });
 });
 
@@ -117,7 +128,7 @@ Route::prefix('seeker')
 // Applying (job seekers only)
 Route::post('/jobs/{job}/apply', [SeekerApplicationController::class, 'store'])
     ->whereNumber('job')
-    ->middleware(['auth:sanctum', 'role:seeker', 'throttle:writes', 'throttle:uploads'])
+    ->middleware(['auth:sanctum', 'role:seeker', 'verified', 'throttle:writes', 'throttle:uploads'])
     ->name('jobs.apply');
 
 // Own account (both roles)
@@ -127,4 +138,12 @@ Route::prefix('account')
     ->group(function (): void {
         Route::put('/', [AccountController::class, 'update'])->name('update');
         Route::put('password', [AccountController::class, 'updatePassword'])->middleware('throttle:password')->name('password');
+        Route::get('notifications', [NotificationSettingsController::class, 'show'])->name('notifications.show');
+        Route::put('notifications', [NotificationSettingsController::class, 'update'])->name('notifications.update');
     });
+
+// One-click "stop these emails" from a notification email (signed link, no sign-in).
+Route::match(['get', 'post'], '/email/unsubscribe/{user}/{type}', [NotificationSettingsController::class, 'unsubscribe'])
+    ->whereNumber('user')
+    ->middleware(['signed', 'throttle:30,1'])
+    ->name('email.unsubscribe');
