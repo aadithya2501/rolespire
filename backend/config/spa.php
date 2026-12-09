@@ -17,13 +17,13 @@ return [
     // Top-level paths the React app knows. Anything else gets a real 404
     // status (the app still renders its own "Page not found" screen).
     'known_paths' => [
-        '', 'jobs', 'companies', 'employers', 'employer', 'seeker', 'account',
+        '', 'jobs', 'companies', 'employers', 'employer', 'seeker', 'account', 'verify-email', 'email',
         'login', 'register', 'forgot-password', 'reset-password',
     ],
 
     // Areas that must never appear in search results.
     'noindex_paths' => [
-        'employer', 'seeker', 'account', 'login', 'register', 'forgot-password', 'reset-password',
+        'employer', 'seeker', 'account', 'verify-email', 'email', 'login', 'register', 'forgot-password', 'reset-password',
     ],
 
     // Public pages with their own title and description (shown before the app loads,

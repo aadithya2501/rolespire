@@ -1,0 +1,114 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { makePublicJob, REFERENCE_DATA } from '@/test/fixtures';
+import { mockApi, requestsTo, SEEKER, sentBody, UNAUTHENTICATED } from '@/test/http';
+import { renderApp } from '@/test/renderApp';
+
+const UNVERIFIED = { ...SEEKER, email_verified: false };
+const reference = { 'GET reference-data': [200, { data: REFERENCE_DATA }] };
+const SETTINGS = [
+  { type: 'application_updates', label: 'Application updates', description: 'When an employer moves your application', enabled: true },
+  { type: 'application_receipts', label: 'Application receipts', description: 'A copy of each application you send', enabled: false },
+];
+
+describe('confirming your email', () => {
+  it('reminds unconfirmed accounts and sends the link again', async () => {
+    const api = mockApi({
+      ...reference,
+      'GET auth/me': [200, { data: UNVERIFIED }],
+      'GET jobs': [200, { data: [], meta: { total: 0, current_page: 1, last_page: 1 } }],
+      'POST auth/email/verification-notification': [200, { message: 'We sent a new link to asha@example.com.' }],
+    });
+    const user = userEvent.setup();
+    renderApp('/jobs');
+
+    expect(await screen.findByText('Confirm your email to apply for jobs.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Send it again' }));
+
+    expect(await screen.findByText('We sent a new link to asha@example.com.')).toBeInTheDocument();
+    expect(requestsTo(api, 'POST', 'auth/email/verification-notification')).toHaveLength(1);
+  });
+
+  it('shows no reminder once the email is confirmed', async () => {
+    mockApi({ ...reference, 'GET auth/me': [200, { data: SEEKER }], 'GET jobs': [200, { data: [], meta: { total: 0, current_page: 1, last_page: 1 } }] });
+    renderApp('/jobs');
+
+    await screen.findByRole('heading', { level: 1 });
+    expect(screen.queryByText(/Confirm your email/)).not.toBeInTheDocument();
+  });
+
+  it('confirms from the emailed link and clears the reminder', async () => {
+    const api = mockApi({
+      ...reference,
+      'GET auth/me': [200, { data: UNVERIFIED }],
+      'POST auth/email/verify/1/abc123': [200, { message: 'Email confirmed.', data: SEEKER }],
+    });
+    renderApp('/verify-email?id=1&hash=abc123&expires=1999999999&signature=sig');
+
+    expect(await screen.findByText('Email confirmed')).toBeInTheDocument();
+    const [request] = requestsTo(api, 'POST', 'auth/email/verify/1/abc123');
+    expect([request.searchParams.get('expires'), request.searchParams.get('signature')]).toEqual(['1999999999', 'sig']);
+    await waitFor(() => expect(screen.queryByText(/Confirm your email to apply/)).not.toBeInTheDocument());
+    expect(screen.getByRole('link', { name: 'Go to your dashboard' })).toHaveAttribute('href', '/seeker');
+  });
+
+  it('explains an expired link and offers a new one', async () => {
+    mockApi({
+      ...reference,
+      'GET auth/me': [200, { data: UNVERIFIED }],
+      'POST auth/email/verify/1/abc123': [403, { message: 'This link has expired or is not valid. Ask for a new one.' }],
+    });
+    renderApp('/verify-email?id=1&hash=abc123&expires=1&signature=sig');
+
+    expect(await screen.findByText('This link has expired or is not valid. Ask for a new one.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Send a new link' })).toBeInTheDocument();
+  });
+
+  it('works for someone who is signed out', async () => {
+    mockApi({ ...reference, 'GET auth/me': UNAUTHENTICATED, 'POST auth/email/verify/1/abc123': [200, { message: 'Email confirmed.', data: SEEKER }] });
+    renderApp('/verify-email?id=1&hash=abc123&expires=1999999999&signature=sig');
+
+    expect(await screen.findByText('Email confirmed')).toBeInTheDocument();
+    expect(within(screen.getByRole('main')).getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
+  });
+
+  it('asks unconfirmed job seekers to confirm before applying', async () => {
+    const job = makePublicJob();
+    mockApi({ ...reference, 'GET auth/me': [200, { data: UNVERIFIED }], [`GET jobs/${job.slug}`]: [200, { data: job, more_from_company: [], viewer_application: null }] });
+    renderApp(`/jobs/${job.slug}`);
+
+    expect(await screen.findByText(/Confirm your email to apply\. We sent a link/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Apply now' })).not.toBeInTheDocument();
+  });
+});
+
+describe('email settings', () => {
+  it('switches an email on and off, and keeps account emails always on', async () => {
+    const api = mockApi({
+      'GET auth/me': [200, { data: SEEKER }],
+      'GET account/notifications': [200, { data: SETTINGS }],
+      'PUT account/notifications': [200, { data: [SETTINGS[0], { ...SETTINGS[1], enabled: true }] }],
+    });
+    const user = userEvent.setup();
+    renderApp('/account');
+
+    const receipts = await screen.findByRole('switch', { name: /Application receipts/ });
+    expect(receipts).not.toBeChecked();
+    expect(screen.getByRole('switch', { name: /Account and security/ })).toBeDisabled();
+
+    await user.click(receipts);
+
+    await waitFor(() => expect(sentBody(api, 'PUT', 'account/notifications')).toEqual({ application_receipts: true }));
+    expect(await screen.findByText('Email turned on.')).toBeInTheDocument();
+    expect(screen.getByRole('switch', { name: /Application receipts/ })).toBeChecked();
+  });
+
+  it('confirms a one-click unsubscribe', async () => {
+    mockApi({ 'GET auth/me': UNAUTHENTICATED });
+    renderApp('/email/unsubscribed?type=New%20applicants');
+
+    expect(await screen.findByText(/You won’t get emails about new applicants any more\./)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Change email settings' })).toHaveAttribute('href', '/account');
+  });
+});

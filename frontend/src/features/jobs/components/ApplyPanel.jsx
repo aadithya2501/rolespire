@@ -175,6 +175,14 @@ export function ApplyPanel({ job, viewerApplication }) {
     return <p className={styles.note}>Applications are open to job seeker accounts.</p>;
   }
 
+  if (!user.email_verified) {
+    return (
+      <p className={styles.note}>
+        Confirm your email to apply. We sent a link to {user.email}; the banner at the top of the page can send it again.
+      </p>
+    );
+  }
+
   return (
     <div className={styles.panel}>
       <Button block onClick={() => setOpen(true)}>

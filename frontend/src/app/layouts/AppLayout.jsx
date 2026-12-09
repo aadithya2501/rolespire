@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router';
+import { VerifyEmailBanner } from '@/features/auth/components/VerifyEmailBanner';
 import { SavedJobsProvider } from '@/features/jobs/SavedJobsProvider';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
@@ -13,6 +14,7 @@ export function AppLayout() {
           Skip to content
         </a>
         <SiteHeader />
+        <VerifyEmailBanner />
         <main id="main" className={styles.main}>
           <Outlet />
         </main>

@@ -18,7 +18,7 @@ import { NotFoundPage } from '@/features/misc/NotFoundPage';
  */
 const employer = () => import('@/features/employer');
 const seeker = () => import('@/features/seeker');
-const account = () => import('@/features/account/AccountPage');
+const account = () => import('@/features/account');
 const authScreens = () => import('@/features/auth/screens');
 
 const load = (chunk, name) => lazyRoute(chunk, name);
@@ -42,6 +42,9 @@ export const routes = [
           { path: 'jobs/:slug', element: <JobDetailPage /> },
           { path: 'companies/:slug', element: <CompanyPublicPage /> },
           { path: 'employers', element: <EmployersPage /> },
+          // Opened from emails: work signed in or not.
+          { path: 'verify-email', lazy: load(account, 'VerifyEmailPage') },
+          { path: 'email/unsubscribed', lazy: load(account, 'UnsubscribedPage') },
           {
             element: <RequireAuth />,
             children: [{ path: 'account', lazy: load(account, 'AccountPage') }],

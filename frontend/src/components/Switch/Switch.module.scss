@@ -1,0 +1,76 @@
+@use 'abstracts' as *;
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-3);
+
+  & + & {
+    border-top: var(--border-hairline);
+  }
+}
+
+.text {
+  display: grid;
+  gap: 2px;
+  cursor: pointer;
+}
+
+.label {
+  font-weight: 600;
+}
+
+.description {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+// The checkbox itself, drawn as a track with a sliding knob.
+.input {
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 1.5rem;
+  margin: 0;
+  border-radius: 999px;
+  // Off: a grey with 3:1+ contrast against the card, so the control is visible.
+  background: var(--color-text-subtle);
+  cursor: pointer;
+
+  @include transition(background-color);
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: calc(1.5rem - 6px);
+    height: calc(1.5rem - 6px);
+    border-radius: 50%;
+    background: var(--color-surface);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 25%);
+
+    @include transition(transform);
+  }
+
+  &:checked {
+    background: var(--color-accent);
+  }
+
+  &:checked::after {
+    transform: translateX(1.25rem);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}

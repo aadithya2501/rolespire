@@ -5,6 +5,7 @@ import formStyles from '@/features/employer/pages/FormPage.module.scss';
 import { useForm } from '@/hooks/useForm';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { isStrongPassword } from '@/lib/validation';
+import { NotificationSettings } from './NotificationSettings';
 import styles from './AccountPage.module.scss';
 
 function NameForm() {
@@ -112,6 +113,7 @@ export function AccountPage() {
         <h1>Account</h1>
       </header>
       <NameForm />
+      <NotificationSettings />
       <PasswordForm />
     </div>
   );

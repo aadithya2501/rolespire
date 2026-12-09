@@ -19,3 +19,13 @@ export const requestPasswordReset = (email) => api.post('auth/forgot-password', 
 
 /** @param {{ token: string, email: string, password: string, password_confirmation: string }} data */
 export const resetPassword = (data) => api.post('auth/reset-password', data);
+
+/**
+ * Confirms an email from the link's parameters (id, hash, expires, signature).
+ * @returns {Promise<{ message: string, data: object }>}
+ */
+export const verifyEmail = ({ id, hash, expires, signature }) =>
+  api.post(`auth/email/verify/${encodeURIComponent(id)}/${encodeURIComponent(hash)}`, undefined, { query: { expires, signature } });
+
+/** Sends the confirmation link again. */
+export const resendVerification = () => api.post('auth/email/verification-notification');

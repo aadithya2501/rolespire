@@ -19,3 +19,4 @@ export { Skeleton } from './Skeleton/Skeleton';
 export { Tabs } from './Tabs/Tabs';
 export { TagInput } from './TagInput/TagInput';
 export { ToastProvider, useToast } from './Toast/ToastProvider';
+export { Switch } from './Switch/Switch';
