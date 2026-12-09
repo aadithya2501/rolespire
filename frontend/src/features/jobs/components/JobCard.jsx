@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { formatDateline, formatSalaryRange } from '@/lib/format';
 import { jobPlace } from '@/lib/locations';
 import { CompanyMark } from './CompanyMark';
+import { SaveJobButton } from './SaveJobButton';
 import styles from './JobCard.module.scss';
 
 /** Salary text for a public job, or null when hidden or not given. */
@@ -34,6 +35,10 @@ export function JobCard({ job, headingLevel = 3 }) {
         <p className={salary ? styles.salary : styles.noSalary}>{salary ?? 'Salary not disclosed'}</p>
         {job.excerpt && <p className={styles.excerpt}>{job.excerpt}</p>}
         <p className={styles.dateline}>{formatDateline(job)}</p>
+      </div>
+      {/* Above the card-wide link overlay, so it stays clickable. */}
+      <div className={styles.save}>
+        <SaveJobButton job={job} />
       </div>
     </article>
   );

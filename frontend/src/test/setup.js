@@ -37,3 +37,9 @@ if (!window.matchMedia) {
     removeEventListener: () => {},
   });
 }
+
+// jsdom has no object URLs; downloads (lib/download.js) create one per file.
+if (!URL.createObjectURL) {
+  URL.createObjectURL = () => 'blob:test';
+  URL.revokeObjectURL = () => {};
+}

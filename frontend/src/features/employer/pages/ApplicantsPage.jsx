@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router';
 import { applicantResumeUrl, changeApplicantStatus, fetchApplicants } from '@/api/employer';
 import { Alert, Button, Icon, SelectField, Skeleton, Tabs, useToast } from '@/components';
 import { ApplicationStatusBadge } from '@/components/Badge/ApplicationStatusBadge';
+import { useDownload } from '@/hooks/useDownload';
 import { useFetch } from '@/hooks/useFetch';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useReferenceData } from '@/hooks/useReferenceData';
@@ -12,6 +13,7 @@ import styles from '@/features/seeker/Seeker.module.scss';
 /** One applicant with an inline stage change. `showJob` adds the job title (lists across jobs). */
 export function ApplicantRow({ application, statusOptions, onChanged, showJob = false }) {
   const toast = useToast();
+  const { download, isDownloading } = useDownload();
   const [isBusy, setIsBusy] = useState(false);
   // Choosing a stage only drafts it. Committing on every change would record a
   // timeline entry (and later an email) for each stage a keyboard user arrows past.
@@ -44,9 +46,16 @@ export function ApplicantRow({ application, statusOptions, onChanged, showJob = 
         </p>
       </div>
 
-      <a className={styles.resumeLink} href={applicantResumeUrl(application.id)} title={application.resume_original_name}>
+      <button
+        type="button"
+        className={styles.resumeLink}
+        title={application.resume_original_name}
+        aria-label={`Download resume of ${application.applicant.name}`}
+        disabled={isDownloading}
+        onClick={() => download(applicantResumeUrl(application.id), application.resume_original_name)}
+      >
         <Icon name="download" size={16} /> Resume
-      </a>
+      </button>
 
       <div className={styles.status}>
         {application.can_change_status ? (

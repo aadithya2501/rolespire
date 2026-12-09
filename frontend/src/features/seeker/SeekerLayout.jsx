@@ -7,6 +7,7 @@ import styles from './Seeker.module.scss';
 const SECTIONS = [
   { to: '/seeker', label: 'Overview', end: true },
   { to: '/seeker/applications', label: 'Applications' },
+  { to: '/seeker/saved', label: 'Saved' },
   { to: '/seeker/resumes', label: 'Resumes' },
   { to: '/seeker/profile', label: 'Profile' },
 ];

@@ -36,6 +36,7 @@ final class SeoFilesController extends Controller
         $urls = [
             ['loc' => PageMeta::absoluteUrl(''), 'lastmod' => null],
             ['loc' => PageMeta::absoluteUrl('jobs'), 'lastmod' => null],
+            ['loc' => PageMeta::absoluteUrl('employers'), 'lastmod' => null],
         ];
 
         $openJobs = JobListing::query()

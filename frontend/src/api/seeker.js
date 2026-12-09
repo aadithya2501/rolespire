@@ -54,3 +54,12 @@ export const fetchSeekerOverview = (options) => api.get('seeker/overview', optio
 export const fetchProfile = (options) => api.get('seeker/profile', options);
 
 export const saveProfile = (profile) => api.put('seeker/profile', profile);
+
+// Saved jobs ---------------------------------------------------------------------------
+
+/** @returns {Promise<{ data: { job: object, is_available: boolean, saved_at: string, application: object|null }[], meta: { max: number } }>} */
+export const fetchSavedJobs = (options) => api.get('seeker/saved-jobs', options);
+
+export const saveJob = (jobId) => api.put(`seeker/saved-jobs/${jobId}`);
+
+export const unsaveJob = (jobId) => api.delete(`seeker/saved-jobs/${jobId}`);

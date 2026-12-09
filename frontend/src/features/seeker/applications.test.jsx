@@ -167,6 +167,7 @@ describe('job seeker area', () => {
     const api = mockApi({
       ...asSeeker,
       'GET seeker/resumes': [200, { data: RESUMES, meta: { max: 5 } }],
+      'GET seeker/resumes/12/download': [200, {}],
       'PATCH seeker/resumes/12': [200, { data: { ...RESUMES[1], is_default: true } }],
       'DELETE seeker/resumes/12': [204, null],
     });
@@ -177,7 +178,9 @@ describe('job seeker area', () => {
     expect(screen.getByText(/asha\.pdf · PDF · 117 KB/)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Actions for Design CV' }));
-    expect(screen.getByRole('menuitem', { name: 'Download' })).toHaveAttribute('href', expect.stringMatching(/\/seeker\/resumes\/12\/download$/));
+    await user.click(screen.getByRole('menuitem', { name: 'Download' }));
+    await waitFor(() => expect(requestsTo(api, 'GET', 'seeker/resumes/12/download')).toHaveLength(1));
+    await user.click(screen.getByRole('button', { name: 'Actions for Design CV' }));
     await user.click(screen.getByRole('menuitem', { name: 'Make default' }));
     await waitFor(() => expect(sentBody(api, 'PATCH', 'seeker/resumes/12')).toEqual({ is_default: true }));
 
@@ -266,7 +269,10 @@ describe('employer applicant screens', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Asha Verma' })).toBeInTheDocument();
     expect(screen.getByText('I build dashboards.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Download' })).toHaveAttribute('href', expect.stringMatching(/\/employer\/applications\/501\/resume$/));
+    await user.click(screen.getByRole('button', { name: 'Download' }));
+    // The file is gone: a clear message, not a raw error page.
+    expect(await screen.findByText('This file is no longer available.')).toBeInTheDocument();
+    expect(requestsTo(api, 'GET', 'employer/applications/501/resume')).toHaveLength(1);
 
     // Notes typed but not yet saved survive a stage change.
     await user.type(screen.getByLabelText(/Private notes/), 'Strong React');

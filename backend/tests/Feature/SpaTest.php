@@ -202,5 +202,15 @@ final class SpaTest extends TestCase
         $this->assertContains("https://hireline.test/companies/{$open->company->slug}", $urls);
         $this->assertNotContains("https://hireline.test/jobs/{$draft->slug}", $urls);
         $this->assertNotContains("https://hireline.test/jobs/{$closed->slug}", $urls);
+        $this->assertContains('https://hireline.test/employers', $urls);
+    }
+
+    public function test_the_employers_page_has_its_own_title_and_is_indexed(): void
+    {
+        $html = $this->get('/employers')->assertOk()->getContent();
+
+        $this->assertStringContainsString('<title>Hire in India and beyond · Hireline</title>', $html);
+        $this->assertStringContainsString('Post jobs with salaries in rupees or any currency', $html);
+        $this->assertStringNotContainsString('noindex', $html);
     }
 }

@@ -13,7 +13,8 @@ describe('employer overview', () => {
 
     renderApp('/employer');
 
-    expect(await screen.findByRole('heading', { name: 'Let’s get you hiring' })).toBeInTheDocument();
+    // The first test to open the employer area loads its code from cold: allow it longer.
+    expect(await screen.findByRole('heading', { name: 'Let’s get you hiring' }, { timeout: 10_000 })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Set up company/ })).toHaveAttribute('href', '/employer/company');
     expect(screen.queryByRole('link', { name: 'Post a job' })).not.toBeInTheDocument();
   });

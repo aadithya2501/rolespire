@@ -286,3 +286,23 @@ a.title:hover {
     font-size: var(--text-sm);
   }
 }
+
+.badgeLink {
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+button.resumeLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+}

@@ -8,6 +8,7 @@ import { formatDateline } from '@/lib/format';
 import { jobPlace } from '@/lib/locations';
 import { sanitizeHtml } from '@/lib/sanitizeHtml';
 import { ApplyPanel } from '../components/ApplyPanel';
+import { SaveJobButton } from '../components/SaveJobButton';
 import { CompanyMark } from '../components/CompanyMark';
 import { JobCard, jobSalary } from '../components/JobCard';
 import styles from './JobDetailPage.module.scss';
@@ -49,6 +50,7 @@ function FactSheet({ job, viewerApplication }) {
       </dl>
 
       <ApplyPanel key={job.id} job={job} viewerApplication={viewerApplication} />
+      <SaveJobButton job={job} variant="full" />
     </aside>
   );
 }

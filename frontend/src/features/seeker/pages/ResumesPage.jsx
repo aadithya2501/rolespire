@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { deleteResume, fetchResumes, resumeDownloadUrl, updateResume, uploadResume } from '@/api/seeker';
 import { Alert, Badge, Button, ConfirmDialog, DropdownMenu, FileDropzone, Icon, Skeleton, TextField, useToast } from '@/components';
+import { useDownload } from '@/hooks/useDownload';
 import { useFetch } from '@/hooks/useFetch';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { formatRelativeTime } from '@/lib/format';
@@ -39,6 +40,7 @@ function RenameForm({ resume, onSaved, onCancel }) {
 export function ResumesPage() {
   usePageTitle('Resumes');
   const toast = useToast();
+  const { download } = useDownload();
   const { data, error, reload } = useFetch((signal) => fetchResumes({ signal }), 'my-resumes');
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState(null);
@@ -139,7 +141,7 @@ export function ResumesPage() {
                     label={`Actions for ${resume.label}`}
                     trigger={<Icon name="more" size={20} />}
                     items={[
-                      { label: 'Download', icon: 'download', href: resumeDownloadUrl(resume.id) },
+                      { label: 'Download', icon: 'download', onSelect: () => download(resumeDownloadUrl(resume.id), resume.original_name) },
                       { label: 'Rename', icon: 'edit', onSelect: () => setRenaming(resume.id) },
                       ...(resume.is_default
                         ? []

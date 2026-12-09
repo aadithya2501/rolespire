@@ -7,7 +7,7 @@ import { HomePage } from '@/features/home/HomePage';
 import { CompanyPublicPage } from '@/features/jobs/pages/CompanyPublicPage';
 import { JobDetailPage } from '@/features/jobs/pages/JobDetailPage';
 import { JobSearchPage } from '@/features/jobs/pages/JobSearchPage';
-import { ComingSoon } from '@/features/misc/ComingSoon';
+import { EmployersPage } from '@/features/home/EmployersPage';
 import { NotFoundPage } from '@/features/misc/NotFoundPage';
 
 /*
@@ -41,7 +41,7 @@ export const routes = [
           { path: 'jobs', element: <JobSearchPage /> },
           { path: 'jobs/:slug', element: <JobDetailPage /> },
           { path: 'companies/:slug', element: <CompanyPublicPage /> },
-          { path: 'employers', element: <ComingSoon title="For employers" phase={3} /> },
+          { path: 'employers', element: <EmployersPage /> },
           {
             element: <RequireAuth />,
             children: [{ path: 'account', lazy: load(account, 'AccountPage') }],
@@ -56,6 +56,7 @@ export const routes = [
                   { index: true, lazy: load(seeker, 'SeekerOverviewPage') },
                   { path: 'applications', lazy: load(seeker, 'MyApplicationsPage') },
                   { path: 'applications/:applicationId', lazy: load(seeker, 'MyApplicationPage') },
+                  { path: 'saved', lazy: load(seeker, 'SavedJobsPage') },
                   { path: 'resumes', lazy: load(seeker, 'ResumesPage') },
                   { path: 'profile', lazy: load(seeker, 'ProfilePage') },
                 ],

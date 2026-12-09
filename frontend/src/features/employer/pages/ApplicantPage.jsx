@@ -4,6 +4,7 @@ import { applicantResumeUrl, changeApplicantStatus, fetchApplicant, saveApplican
 import { Alert, Button, Icon, SelectField, Skeleton, TextareaField, TextField, useToast } from '@/components';
 import { ApplicationStatusBadge } from '@/components/Badge/ApplicationStatusBadge';
 import { Timeline } from '@/components/Timeline/Timeline';
+import { useDownload } from '@/hooks/useDownload';
 import { useFetch } from '@/hooks/useFetch';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useReferenceData } from '@/hooks/useReferenceData';
@@ -145,6 +146,7 @@ export function ApplicantPage() {
   const { applicationId } = useParams();
   const { data, error } = useFetch((signal) => fetchApplicant(applicationId, { signal }), applicationId);
   const [override, setOverride] = useState(null);
+  const { download, isDownloading } = useDownload();
 
   const fetched = data?.id === Number(applicationId) ? data : null;
   const application = override?.id === Number(applicationId) ? override : fetched;
@@ -201,7 +203,7 @@ export function ApplicantPage() {
               <Icon name="file" size={18} /> {application.resume_original_name}
             </p>
             <div className={styles.cardActions}>
-              <Button href={applicantResumeUrl(application.id)} variant="secondary" size="sm" iconStart="download">
+              <Button variant="secondary" size="sm" iconStart="download" isLoading={isDownloading} onClick={() => download(applicantResumeUrl(application.id), application.resume_original_name)}>
                 Download
               </Button>
             </div>

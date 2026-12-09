@@ -26,4 +26,13 @@ return [
         'employer', 'seeker', 'account', 'login', 'register', 'forgot-password', 'reset-password',
     ],
 
+    // Public pages with their own title and description (shown before the app loads,
+    // and to search engines and link previews). The app name is appended.
+    'pages' => [
+        'employers' => [
+            'title' => 'Hire in India and beyond',
+            'description' => 'Post jobs with salaries in rupees or any currency, and follow every applicant from applied to hired. Free to start.',
+        ],
+    ],
+
 ];

@@ -26,10 +26,11 @@ final class PageMeta
     public static function defaults(string $path, bool $noindex = false): self
     {
         $name = (string) config('app.name');
+        $page = config("spa.pages.{$path}");
 
         return new self(
-            title: "{$name} · Jobs that fit your life",
-            description: 'Search jobs across India and worldwide by city, salary and work mode, or post a job for free.',
+            title: $page ? "{$page['title']} · {$name}" : "{$name} · Jobs that fit your life",
+            description: $page['description'] ?? 'Search jobs across India and worldwide by city, salary and work mode, or post a job for free.',
             url: self::absoluteUrl($path),
             noindex: $noindex,
         );

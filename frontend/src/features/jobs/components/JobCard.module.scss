@@ -94,3 +94,15 @@
   font-variant-numeric: tabular-nums;
   color: var(--color-text-muted);
 }
+
+.save {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  z-index: 1;
+}
+
+// Room for the save button beside the title.
+.card .body {
+  padding-right: var(--space-7);
+}
