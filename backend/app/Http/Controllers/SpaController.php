@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\JobStatus;
 use App\Http\Controllers\Api\V1\PublicJobController;
+use App\Http\Middleware\SecurityHeaders;
 use App\Models\Company;
 use App\Support\JobPostingSchema;
 use App\Support\PageMeta;
@@ -125,6 +126,13 @@ final class SpaController extends Controller
             '',
             $html,
         ) ?? $html;
+
+        // The page's own scripts get this request's CSP nonce (see SecurityHeaders).
+        // Done before the page tags go in, so only the build's scripts are stamped.
+        $nonce = app()->bound(SecurityHeaders::NONCE) ? app(SecurityHeaders::NONCE) : null;
+        if ($nonce !== null) {
+            $html = str_replace('<script', '<script nonce="'.$nonce.'"', $html);
+        }
 
         // Plain string insertion: preg_replace() would treat "$1" or "\" in job
         // text as backreferences and corrupt titles and the JSON-LD.
