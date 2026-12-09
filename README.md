@@ -30,6 +30,8 @@ php artisan storage:link
 php artisan serve --host=localhost --port=8010
 # optional, closes expired listings hourly:
 php artisan schedule:work
+# optional, sends queued emails (they are written to storage/logs/laravel.log in development):
+php artisan queue:work
 
 # Frontend (second terminal)
 cd frontend

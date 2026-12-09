@@ -387,3 +387,17 @@ Every "contains" search (job search keywords and location, employer job list, ap
 - `GET /employer/jobs/{id}/applications` is paginated (20 per page, `?page=`), like the cross-job list.
 - `POST /auth/reset-password` answers an unknown email exactly like a bad token.
 - `GET /skills` suggests only curated (seeded) skills and skills used by a job; skills typed only into profiles are not suggested.
+
+## Email (Phase 8)
+
+| Method | Path | Notes |
+|---|---|---|
+| POST | `/auth/email/verify/{id}/{hash}?expires=&signature=` | The signed link from "Confirm your email" (opened via the app's `/verify-email`). No sign-in needed. `403` if expired or altered. Returns the user |
+| POST | `/auth/email/verification-notification` | Signed in: send the link again. 3 per 10 minutes |
+| GET | `/account/notifications` | `[{ type, label, description, enabled }]` for your role |
+| PUT | `/account/notifications` | `{ "<type>": bool }`; types for other roles are ignored |
+| GET, POST | `/email/unsubscribe/{user}/{type}?signature=` | Signed link in every optional email. GET turns it off and redirects to the app's `/email/unsubscribed`; POST is mail apps' one-click (`204`) |
+
+Unconfirmed accounts get `403` from `POST /jobs/{id}/apply` and when publishing a job. `GET /auth/me` has `email_verified`.
+
+Types: `applicant_received` and `listing_expired` (employers), `application_updates` and `application_receipts` (job seekers; receipts off by default). Confirm email, password reset and password changed always go out.

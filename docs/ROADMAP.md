@@ -12,7 +12,7 @@ Each phase follows: **Plan → Feedback → Execute → Unit/feature tests → R
 | 5 | Dashboards | Seeker overview + profile, employer overview with pipeline, applicants across jobs, account (name, password) | Done |
 | 6 | Polish | Saved jobs, For employers page, safe downloads, portable search escaping, contrast + keyboard check (light and dark), asset caching | Done |
 | 7 | Hardening | Dependency patches (7 advisories), security headers + CSP nonce, rate limit on every change, trusted proxies, production guard + env template, no demo data in production, security review, README, deployment guide | Done |
-| 8 | **Email & notifications** | SMTP, queue worker, email verification enforcement, new-applicant + status-change emails, "listing expired" email (event exists since Phase 2), HTML templates, notification preferences | **Planned — required** |
+| 8 | **Email & notifications** | Queued email (SMTP), email confirmation gating applying and publishing, new-applicant / withdrew / listing-expired / application-update / receipt / password emails, per-role settings, one-click unsubscribe, branded templates | Done |
 
 ## Deferred (post-MVP)
 - Admin moderation panel (`admin` role already reserved)

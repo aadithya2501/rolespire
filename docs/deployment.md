@@ -145,7 +145,51 @@ Closes listings when they expire (hourly). Add to the web user's crontab (`cront
 * * * * * cd /var/www/hireline/backend && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-Phase 8 (email) will add a queue worker; this guide will gain a systemd unit for it then.
+## 8b. Queue worker (sends every email)
+
+Emails are queued so pages never wait on the mail server. A worker sends them; keep it
+running with systemd (`/etc/systemd/system/hireline-queue.service`):
+
+```ini
+[Unit]
+Description=Hireline queue worker (emails)
+After=network.target mysql.service
+
+[Service]
+User=www-data
+WorkingDirectory=/var/www/hireline/backend
+ExecStart=/usr/bin/php artisan queue:work --sleep=3 --tries=3 --max-time=3600
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```bash
+sudo systemctl daemon-reload && sudo systemctl enable --now hireline-queue
+```
+
+After every update run `php artisan queue:restart` so the worker loads the new code. Failed
+emails are kept in the `failed_jobs` table: `php artisan queue:failed` lists them and
+`php artisan queue:retry all` sends them again.
+
+### Email (SMTP)
+
+Set these in `.env` (any SMTP provider: Amazon SES, Postmark, Mailgun, your host):
+
+```dotenv
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.your-provider.com
+MAIL_PORT=587
+MAIL_USERNAME=...
+MAIL_PASSWORD=...
+MAIL_FROM_ADDRESS="no-reply@jobs.example.com"
+```
+
+Set up SPF, DKIM and DMARC for the sending domain (your provider explains how), or the
+emails will land in spam. Send yourself a test: `php artisan tinker`, then
+`IlluminateSupportacadesmail::raw('test', fn ($m) => $m->to('you@example.com')->subject('test'));`.
 
 ## 9. Backups
 
@@ -162,7 +206,7 @@ Back up nightly, and test a restore now and then:
 cd /var/www/hireline && git pull
 cd backend && composer install --no-dev --optimize-autoloader && php artisan migrate --force
 cd ../frontend && npm ci && npm run build
-cd ../backend && php artisan config:cache && php artisan route:cache && php artisan view:cache
+cd ../backend && php artisan config:cache && php artisan route:cache && php artisan view:cache && php artisan queue:restart
 sudo systemctl reload php8.3-fpm
 ```
 
@@ -175,6 +219,8 @@ sudo systemctl reload php8.3-fpm
 - [ ] A 5 MB PDF resume uploads (if not, check `upload_max_filesize`, `post_max_size` and `client_max_body_size`)
 - [ ] `composer audit` and `npm audit --omit=dev` (in `frontend`) report nothing
 - [ ] Cron entry added; `php artisan schedule:list` shows the expiry task
+- [ ] Queue worker running (`systemctl status hireline-queue`); a password reset email arrives
+- [ ] SPF, DKIM and DMARC set up for the sending domain
 - [ ] Backups scheduled, and one restore tried
 - [ ] No demo accounts exist (`seeker@jobportal.test`, `employer@jobportal.test`)
 - [ ] `https://<domain>/robots.txt` and `/sitemap.xml` show your domain
