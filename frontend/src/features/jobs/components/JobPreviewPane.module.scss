@@ -1,0 +1,75 @@
+@use 'abstracts' as *;
+
+// The job beside the list (desktop): sticks below whatever top bar the shell has.
+.pane {
+  position: sticky;
+  top: var(--sticky-top);
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  max-height: calc(100vh - var(--sticky-top) - var(--space-4));
+  padding: var(--space-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.hint {
+  justify-items: center;
+  align-content: center;
+  min-height: 16rem;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: calc(-1 * var(--space-2)) 0 0;
+}
+
+.open {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 2.75rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+
+  &:hover {
+    background: var(--color-surface-muted);
+    color: var(--color-text);
+  }
+}
+
+.gone {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-5) 0;
+  color: var(--color-text-muted);
+}
+
+.goneTitle {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.loading {
+  display: grid;
+  gap: var(--space-3);
+}

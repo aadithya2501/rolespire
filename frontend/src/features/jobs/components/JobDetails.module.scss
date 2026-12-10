@@ -1,0 +1,145 @@
+@use 'abstracts' as *;
+
+// Job details (spec 6.2, samples 01 pane and 02 page).
+.details {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.head {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.company {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.companyName {
+  font-weight: 700;
+  color: var(--color-text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+
+  &:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+}
+
+.dateline {
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+
+.title {
+  font-size: var(--text-3xl);
+  overflow-wrap: anywhere;
+}
+
+.pane .title {
+  font-size: var(--text-2xl);
+}
+
+.payline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+}
+
+.actions {
+  display: grid;
+  gap: var(--space-2);
+
+  @include from(sm) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.fact {
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+
+  dt {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+}
+
+.prose {
+  max-width: 42rem;
+  line-height: var(--leading-normal);
+  overflow-wrap: anywhere;
+
+  > * + * {
+    margin-top: var(--space-3);
+  }
+
+  h3 {
+    margin-top: var(--space-6);
+    font-size: var(--text-lg);
+  }
+
+  ul,
+  ol {
+    padding-left: var(--space-5);
+  }
+
+  li + li {
+    margin-top: var(--space-1);
+  }
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.skills {
+  display: grid;
+  gap: var(--space-3);
+
+  h2,
+  h3 {
+    font-size: var(--text-lg);
+    font-weight: 700;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-muted);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+}

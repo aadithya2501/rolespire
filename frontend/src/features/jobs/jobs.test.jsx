@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { makePublicJob, REFERENCE_DATA, searchPage } from '@/test/fixtures';
 import { mockApi, requestsTo, UNAUTHENTICATED } from '@/test/http';
 import { renderApp } from '@/test/renderApp';
+import { DESKTOP, PHONE, setViewport } from '@/test/viewport';
 
 const base = { 'GET auth/me': UNAUTHENTICATED, 'GET reference-data': [200, { data: REFERENCE_DATA }] };
 
@@ -22,6 +23,12 @@ const JOBS = [
   }),
   makePublicJob({ id: 103, slug: 'quiet-pay-1', title: 'Quiet Pay Role', salary: null }),
 ];
+
+/** Opens the full filter sheet from the chips row (fireEvent: some tests use fake-free timing). */
+async function openAllFilters() {
+  fireEvent.click(await screen.findByRole('button', { name: /^More filters/ }));
+  return screen.getByRole('dialog', { name: 'Filters' });
+}
 
 describe('job search page', () => {
   it('shows results with the pay first', async () => {
@@ -84,7 +91,7 @@ describe('job search page', () => {
     const user = userEvent.setup();
     const router = renderApp('/jobs?q=react');
 
-    const sidebar = await screen.findByRole('complementary', { name: 'Filters' });
+    const sidebar = await openAllFilters();
     await user.click(await within(sidebar).findByRole('checkbox', { name: 'Remote' }));
     await user.click(within(sidebar).getByRole('checkbox', { name: 'Internship' }));
 
@@ -102,7 +109,7 @@ describe('job search page', () => {
     const api = mockApi({ ...base, 'GET jobs': [200, searchPage(JOBS)] });
     const router = renderApp('/jobs');
 
-    const sidebar = await screen.findByRole('complementary', { name: 'Filters' });
+    const sidebar = await openAllFilters();
     fireEvent.change(await within(sidebar).findByRole('slider', { name: 'Minimum salary per year' }), {
       target: { value: '1200000' },
     });
@@ -119,7 +126,7 @@ describe('job search page', () => {
     mockApi({ ...base, 'GET jobs': [200, searchPage(JOBS)] });
     const router = renderApp('/jobs');
 
-    const sidebar = await screen.findByRole('complementary', { name: 'Filters' });
+    const sidebar = await openAllFilters();
     const slider = await within(sidebar).findByRole('slider', { name: 'Minimum salary per year' });
     slider.focus();
     fireEvent.change(slider, { target: { value: '1200000' } });
@@ -145,7 +152,7 @@ describe('job search page', () => {
     mockApi({ ...base, 'GET jobs': [200, searchPage(JOBS)] });
     const router = renderApp('/jobs?salary_min=1200000');
 
-    const sidebar = await screen.findByRole('complementary', { name: 'Filters' });
+    const sidebar = await openAllFilters();
     const slider = await within(sidebar).findByRole('slider', { name: 'Minimum salary per year' });
     expect(slider).toHaveValue('1200000');
 
@@ -196,12 +203,119 @@ describe('job search page', () => {
     const user = userEvent.setup();
     renderApp('/jobs?work_mode=remote');
 
-    await user.click(await screen.findByRole('button', { name: 'Filters (1)' }));
+    await user.click(await screen.findByRole('button', { name: 'More filters (1)' }));
 
     const sheet = screen.getByRole('dialog', { name: 'Filters' });
     expect(within(sheet).getByRole('checkbox', { name: 'Remote' })).toBeChecked();
     await user.click(within(sheet).getByRole('button', { name: /Show 3 jobs/ }));
     expect(screen.queryByRole('dialog', { name: 'Filters' })).not.toBeInTheDocument();
+  });
+});
+
+describe('search chips and the job beside the list', () => {
+  const detail = (job) => [200, { data: job, more_from_company: [], viewer_application: null }];
+  const withDetails = { ...base, 'GET jobs': [200, searchPage(JOBS)], [`GET jobs/${JOBS[0].slug}`]: detail(JOBS[0]), [`GET jobs/${JOBS[1].slug}`]: detail(JOBS[1]) };
+
+  it('filters to jobs that show their pay', async () => {
+    const api = mockApi({ ...base, 'GET jobs': [200, searchPage(JOBS)] });
+    const user = userEvent.setup();
+    const router = renderApp('/jobs');
+
+    const toggle = await screen.findByRole('button', { name: 'Pay shown only' });
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await user.click(toggle);
+
+    await waitFor(() => expect(router.state.location.search).toBe('?pay_shown=1'));
+    await waitFor(() => expect(requestsTo(api, 'GET', 'jobs').at(-1).searchParams.get('pay_shown')).toBe('1'));
+    expect(screen.getByRole('button', { name: 'Pay shown only' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('opens one filter group from its chip, which then names the choice', async () => {
+    mockApi({ ...base, 'GET jobs': [200, searchPage(JOBS)] });
+    const user = userEvent.setup();
+    const router = renderApp('/jobs');
+
+    await user.click(await screen.findByRole('button', { name: 'Work mode' }));
+    const sheet = screen.getByRole('dialog', { name: 'Work mode' });
+    await user.click(within(sheet).getByRole('checkbox', { name: 'Hybrid' }));
+
+    await waitFor(() => expect(router.state.location.search).toBe('?work_mode=hybrid'));
+    await user.click(within(sheet).getByRole('button', { name: /^Show/ }));
+    expect(screen.getByRole('button', { name: 'Hybrid' })).toBeInTheDocument();
+  });
+
+  it('opens the job beside the list on desktop', async () => {
+    setViewport(DESKTOP);
+    mockApi(withDetails);
+    const user = userEvent.setup();
+    const router = renderApp('/jobs');
+
+    await user.click(await screen.findByRole('link', { name: 'Data Analyst' }));
+
+    expect(router.state.location.pathname).toBe('/jobs');
+    await waitFor(() => expect(router.state.location.search).toBe(`?job=${JOBS[1].slug}`));
+    expect(await screen.findByRole('heading', { level: 2, name: 'Data Analyst' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Data Analyst' }).closest('article')).toHaveAttribute('aria-current', 'true');
+  });
+
+  it('moves through the list with the arrow keys', async () => {
+    setViewport(DESKTOP);
+    mockApi(withDetails);
+    const user = userEvent.setup();
+    const router = renderApp('/jobs');
+
+    await user.click(await screen.findByRole('link', { name: 'Senior React Developer' }));
+    await user.keyboard('{ArrowDown}');
+
+    await waitFor(() => expect(router.state.location.search).toBe(`?job=${JOBS[1].slug}`));
+    expect(screen.getByRole('link', { name: 'Data Analyst' })).toHaveFocus();
+  });
+
+  it('says when an opened job is no longer listed, and keeps the list', async () => {
+    setViewport(DESKTOP);
+    mockApi({ ...base, 'GET jobs': [200, searchPage(JOBS)], 'GET jobs/missing': [404, { message: 'This job could not be found.' }] });
+    renderApp('/jobs?job=missing');
+
+    expect(await screen.findByText('This job is no longer listed')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Senior React Developer' })).toBeInTheDocument();
+  });
+
+  it('closes the job when a filter changes, and Back reopens it', async () => {
+    setViewport(DESKTOP);
+    mockApi(withDetails);
+    const user = userEvent.setup();
+    const router = renderApp(`/jobs?job=${JOBS[1].slug}`);
+
+    await screen.findByRole('heading', { level: 2, name: 'Data Analyst' });
+    await user.click(screen.getByRole('button', { name: 'Pay shown only' }));
+    await waitFor(() => expect(router.state.location.search).toBe('?pay_shown=1'));
+
+    await router.navigate(-1);
+    await waitFor(() => expect(router.state.location.search).toBe(`?job=${JOBS[1].slug}`));
+    expect(await screen.findByRole('heading', { level: 2, name: 'Data Analyst' })).toBeInTheDocument();
+  });
+
+  it('closes the job with Escape', async () => {
+    setViewport(DESKTOP);
+    mockApi(withDetails);
+    const user = userEvent.setup();
+    const router = renderApp(`/jobs?job=${JOBS[1].slug}`);
+
+    await screen.findByRole('heading', { level: 2, name: 'Data Analyst' });
+    await user.keyboard('{Escape}');
+
+    await waitFor(() => expect(router.state.location.search).toBe(''));
+    expect(screen.queryByRole('heading', { level: 2, name: 'Data Analyst' })).not.toBeInTheDocument();
+  });
+
+  it('opens the job page on phones', async () => {
+    setViewport(PHONE);
+    mockApi(withDetails);
+    const user = userEvent.setup();
+    const router = renderApp('/jobs');
+
+    await user.click(await screen.findByRole('link', { name: 'Data Analyst' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/jobs/${JOBS[1].slug}`));
   });
 });
 

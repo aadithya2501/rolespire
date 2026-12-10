@@ -1,3 +1,5 @@
+@use 'abstracts' as *;
+
 .panel {
   display: grid;
   gap: var(--space-6);
@@ -17,4 +19,9 @@
   &:hover {
     text-decoration: underline;
   }
+}
+
+// One group in its own dialog: the dialog title already names it.
+.single legend {
+  @include visually-hidden;
 }

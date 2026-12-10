@@ -13,6 +13,8 @@ $tab-bar-height: 3.75rem; // 60px: 46px+ tabs plus breathing room
 // ── Desktop: rail + content ────────────────────────────────────────────────
 
 .desktop {
+  --sticky-top: var(--space-4); // no top bar beside the rail
+
   display: grid;
   grid-template-columns: $rail-width minmax(0, 1fr);
   min-height: 100vh;
@@ -162,6 +164,8 @@ $tab-bar-height: 3.75rem; // 60px: 46px+ tabs plus breathing room
 // ── Phones and tablets: top bar + bottom tabs ──────────────────────────────
 
 .phone {
+  --sticky-top: calc(3.5rem + var(--space-4)); // under the top bar
+
   min-height: 100vh;
 }
 

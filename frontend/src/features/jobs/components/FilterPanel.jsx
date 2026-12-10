@@ -77,10 +77,12 @@ function SalaryFilter({ currency, currencies, min, max, onChange }) {
 }
 
 /**
- * All search refinements. Used in the desktop sidebar and the mobile sheet.
- * @param {{ filters: object, reference: object|null, onChange: (partial: object) => void, onClear: () => void }} props
+ * Search refinements, shown in a sheet: all of them ("More filters"), or one
+ * group when `only` names it (a filter chip).
+ * @param {{ filters: object, reference: object|null, onChange: (partial: object) => void, onClear: () => void,
+ *   only?: 'employment_type'|'work_mode'|'experience_level'|'salary'|'industry' }} props
  */
-export function FilterPanel({ filters, reference, onChange, onClear }) {
+export function FilterPanel({ filters, reference, onChange, onClear, only }) {
   if (!reference) {
     return (
       <div className={styles.panel} aria-busy="true">
@@ -92,48 +94,59 @@ export function FilterPanel({ filters, reference, onChange, onClear }) {
   }
 
   const currency = filters.currency ?? reference.defaults.currency;
+  const show = (group) => !only || only === group;
 
   return (
-    <div className={styles.panel}>
-      {activeFilterCount(filters) > 0 && (
+    <div className={[styles.panel, only && styles.single].filter(Boolean).join(' ')}>
+      {!only && activeFilterCount(filters) > 0 && (
         <button type="button" className={styles.clear} onClick={onClear}>
           Clear filters
         </button>
       )}
 
-      <CheckboxGroup
-        legend="Job type"
-        options={reference.employment_types}
-        value={filters.employment_type ?? []}
-        onChange={(value) => onChange({ employment_type: value })}
-      />
-      <CheckboxGroup
-        legend="Work mode"
-        options={reference.work_modes}
-        value={filters.work_mode ?? []}
-        onChange={(value) => onChange({ work_mode: value })}
-      />
-      <CheckboxGroup
-        legend="Experience"
-        options={reference.experience_levels}
-        value={filters.experience_level ?? []}
-        onChange={(value) => onChange({ experience_level: value })}
-      />
-      <SalaryFilter
-        key={currency}
-        currency={currency}
-        currencies={reference.currencies}
-        min={filters.salary_min}
-        max={filters.salary_max}
-        onChange={onChange}
-      />
-      <CheckboxGroup
-        legend="Industry"
-        options={reference.industries.map((industry) => ({ value: industry.slug, label: industry.name }))}
-        value={filters.industry ?? []}
-        onChange={(value) => onChange({ industry: value })}
-        visible={6}
-      />
+      {show('work_mode') && (
+        <CheckboxGroup
+          legend="Work mode"
+          options={reference.work_modes}
+          value={filters.work_mode ?? []}
+          onChange={(value) => onChange({ work_mode: value })}
+        />
+      )}
+      {show('employment_type') && (
+        <CheckboxGroup
+          legend="Job type"
+          options={reference.employment_types}
+          value={filters.employment_type ?? []}
+          onChange={(value) => onChange({ employment_type: value })}
+        />
+      )}
+      {show('salary') && (
+        <SalaryFilter
+          key={currency}
+          currency={currency}
+          currencies={reference.currencies}
+          min={filters.salary_min}
+          max={filters.salary_max}
+          onChange={onChange}
+        />
+      )}
+      {show('experience_level') && (
+        <CheckboxGroup
+          legend="Experience"
+          options={reference.experience_levels}
+          value={filters.experience_level ?? []}
+          onChange={(value) => onChange({ experience_level: value })}
+        />
+      )}
+      {show('industry') && (
+        <CheckboxGroup
+          legend="Industry"
+          options={reference.industries.map((industry) => ({ value: industry.slug, label: industry.name }))}
+          value={filters.industry ?? []}
+          onChange={(value) => onChange({ industry: value })}
+          visible={only ? undefined : 6}
+        />
+      )}
     </div>
   );
 }

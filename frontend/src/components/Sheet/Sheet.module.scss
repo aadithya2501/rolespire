@@ -1,3 +1,5 @@
+@use 'abstracts' as *;
+
 .sheet {
   width: 100%;
   max-width: 32rem;
@@ -9,6 +11,12 @@
   background: var(--color-surface);
   color: var(--color-text);
   box-shadow: var(--shadow-overlay);
+
+  // From tablets up it is a centred dialog, not a bottom sheet.
+  @include from(md) {
+    margin: auto;
+    border-radius: var(--radius-md);
+  }
 
   &::backdrop {
     background: rgb(15 14 12 / 45%);

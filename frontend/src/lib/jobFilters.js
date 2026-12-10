@@ -10,6 +10,8 @@ import { DEFAULT_CURRENCY } from '@/config';
 export const ARRAY_FILTERS = ['employment_type', 'work_mode', 'experience_level', 'industry'];
 const TEXT_FILTERS = ['q', 'location', 'country', 'currency', 'sort'];
 const NUMBER_FILTERS = ['salary_min', 'salary_max', 'page'];
+// Toggles: '1' in the URL, true in the filters, absent when off.
+const BOOLEAN_FILTERS = ['pay_shown'];
 
 /** Salary slider bounds per currency (yearly amounts, whole units). */
 export const SALARY_RANGES = {
@@ -37,6 +39,9 @@ export function filtersFromParams(params) {
     const values = [...new Set(params.getAll(key).filter(Boolean))];
     if (values.length) filters[key] = values;
   }
+  for (const key of BOOLEAN_FILTERS) {
+    if (params.get(key) === '1') filters[key] = true;
+  }
 
   return filters;
 }
@@ -47,6 +52,8 @@ export function paramsFromFilters(filters) {
 
   for (const [key, value] of Object.entries(filters)) {
     if (Array.isArray(value)) value.forEach((item) => params.append(key, item));
+    else if (value === true) params.set(key, '1');
+    else if (value === false) continue;
     else if (value !== undefined && value !== null && value !== '' && !(key === 'page' && value <= 1)) {
       params.set(key, String(value));
     }
@@ -63,13 +70,14 @@ export function toApiQuery(filters) {
   const query = { ...filters };
   if (query.salary_min || query.salary_max || query.sort === 'salary') query.currency ??= DEFAULT_CURRENCY;
   else delete query.currency;
+  if (query.pay_shown) query.pay_shown = 1; // Laravel's boolean rule takes 1, not 'true'
   return query;
 }
 
 /** Number of active refinements (shown on the mobile "Filters" button). */
 export function activeFilterCount(filters) {
   const arrays = ARRAY_FILTERS.reduce((count, key) => count + (filters[key]?.length ?? 0), 0);
-  return arrays + (filters.salary_min || filters.salary_max ? 1 : 0) + (filters.country ? 1 : 0);
+  return arrays + (filters.salary_min || filters.salary_max ? 1 : 0) + (filters.country ? 1 : 0) + (filters.pay_shown ? 1 : 0);
 }
 
 /** Filters without refinements, keeping the typed search. */
