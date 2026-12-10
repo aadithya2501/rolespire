@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { COMPANY, makePublicJob, REFERENCE_DATA, searchPage } from '@/test/fixtures';
@@ -100,6 +100,21 @@ describe('saved jobs tab', () => {
     await user.click(screen.getByRole('button', { name: 'Remove Data Analyst from saved jobs' }));
     await waitFor(() => expect(screen.queryByText('Data Analyst')).not.toBeInTheDocument());
     expect(requestsTo(api, 'DELETE', `seeker/saved-jobs/${OTHER.id}`)).toHaveLength(1);
+  });
+
+  it('leads each saved job with its pay, like the cards', async () => {
+    mockApi({
+      ...reference,
+      'GET auth/me': [200, { data: SEEKER }],
+      'GET seeker/saved-jobs': savedList([savedItem(JOB), savedItem({ ...OTHER, salary: null })]),
+    });
+    renderApp('/seeker/saved');
+
+    const title = await screen.findByRole('link', { name: JOB.title });
+    const row = title.closest('li');
+    const pay = within(row).getByText('₹18–28 L');
+    expect(pay.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(screen.getByRole('link', { name: 'Data Analyst' }).closest('li')).getByText('Pay not shown')).toBeInTheDocument();
   });
 
   it('invites saving when the list is empty', async () => {

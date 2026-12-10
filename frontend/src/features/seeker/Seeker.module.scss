@@ -79,6 +79,11 @@
   min-width: 0;
 }
 
+// Saved rows lead with the pay, as the cards do.
+.pay {
+  margin-bottom: var(--space-1);
+}
+
 .title {
   display: inline-flex;
   flex-wrap: wrap;

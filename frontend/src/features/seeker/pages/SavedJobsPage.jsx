@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { fetchSavedJobs } from '@/api/seeker';
-import { Alert, Badge, Button, Skeleton, useToast } from '@/components';
+import { Alert, Badge, Button, PayLine, Skeleton, useToast } from '@/components';
 import { ApplicationStatusBadge } from '@/components/Badge/ApplicationStatusBadge';
 import { useSavedJobs } from '@/features/jobs/SavedJobsProvider';
-import { jobSalary } from '@/lib/pay';
 import { useFetch } from '@/hooks/useFetch';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { formatDateline, formatRelativeTime } from '@/lib/format';
@@ -13,11 +12,12 @@ import styles from '../Seeker.module.scss';
 
 function SavedRow({ item, onRemove, buttonRef }) {
   const { job, application } = item;
-  const salary = item.is_available ? jobSalary(job) : null;
 
   return (
     <li className={styles.row}>
       <div className={styles.main}>
+        {/* Pay first, as on the cards (a job that has gone shows no pay). */}
+        {item.is_available && <PayLine job={job} className={styles.pay} />}
         {item.is_available ? (
           <Link to={`/jobs/${job.slug}`} className={styles.title}>
             {job.title}
@@ -26,7 +26,7 @@ function SavedRow({ item, onRemove, buttonRef }) {
           <p className={styles.title}>{job.title}</p>
         )}
         <p className={styles.meta}>
-          {[job.company.name, item.is_available && jobPlace(job), salary, `Saved ${formatRelativeTime(item.saved_at)}`].filter(Boolean).join(' · ')}
+          {[job.company.name, item.is_available && jobPlace(job), `Saved ${formatRelativeTime(item.saved_at)}`].filter(Boolean).join(' · ')}
         </p>
       </div>
 
