@@ -1,28 +1,19 @@
 @use 'abstracts' as *;
 
+// Public top bar (spec 6.1, sample 03): one 64px row on a white surface.
 .header {
   position: sticky;
   top: 0;
   z-index: 20;
   border-bottom: var(--border-hairline);
-  background: color-mix(in srgb, var(--color-bg) 82%, transparent);
-  backdrop-filter: saturate(160%) blur(12px);
+  background: var(--color-surface);
 }
 
 .inner {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  column-gap: var(--space-5);
-  min-height: var(--header-height);
-  // Two rows on phones: keep the top row off the screen edge.
-  padding-top: var(--space-2);
-
-  @include from(md) {
-    flex-wrap: nowrap;
-    height: var(--header-height);
-    padding-top: 0;
-  }
+  gap: var(--space-5);
+  height: var(--header-height);
 }
 
 .brand {
@@ -31,7 +22,8 @@
   gap: var(--space-2);
   font-family: var(--font-display);
   font-size: var(--text-lg);
-  font-weight: 600;
+  font-weight: 800;
+  letter-spacing: -0.01em;
   color: var(--color-text);
   text-decoration: none;
 
@@ -48,34 +40,27 @@
   border-radius: 8px;
   background: var(--color-accent);
   color: var(--color-on-accent);
-  font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  font-weight: 800;
+  font-size: 0.9375rem;
+  line-height: 1;
 }
 
-// On phones the links drop to a second row under the logo, so they stay
-// reachable (most visitors are on mobile). From `md` they sit inline.
+// Links sit inline from `md`; on phones they live in the menu sheet.
 .nav {
-  display: flex;
-  gap: var(--space-1);
-  order: 3;
-  width: calc(100% + 2 * var(--space-3));
-  margin: 0 calc(-1 * var(--space-3)) var(--space-2);
-  overflow-x: auto;
+  display: none;
 
   @include from(md) {
-    order: 0;
-    width: auto;
-    margin: 0;
-    overflow: visible;
+    display: flex;
+    gap: var(--space-1);
   }
 }
 
 .navLink {
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
   color: var(--color-text-muted);
-  font-size: var(--text-sm);
   font-weight: 600;
   text-decoration: none;
 
@@ -87,23 +72,35 @@
   }
 }
 
-.active {
-  color: var(--color-text);
+.active,
+.active:hover {
+  color: var(--color-accent);
 }
 
 .actions {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1);
   margin-left: auto;
 }
 
-.themeToggle {
+.guestActions {
+  display: none;
+
+  @include from(md) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-left: var(--space-2);
+  }
+}
+
+.iconButton {
   display: grid;
   place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 50%;
+  width: 2.75rem; // 44px target
+  height: 2.75rem;
+  border-radius: var(--radius-sm);
   color: var(--color-text-muted);
 
   @include transition(color, background-color);
@@ -114,10 +111,43 @@
   }
 }
 
-.signIn {
-  display: none;
-
-  @include from(sm) {
-    display: inline-flex;
+.phoneOnly {
+  @include from(md) {
+    display: none;
   }
+}
+
+// Menu sheet (phones).
+.menuList {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menuLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.25rem;
+  padding: 0 var(--space-1);
+  border-bottom: var(--border-hairline);
+  color: var(--color-text);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--color-accent);
+  }
+
+  svg {
+    color: var(--color-text-subtle);
+  }
+}
+
+.menuActions {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
 }

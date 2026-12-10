@@ -4,7 +4,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  padding: 2px var(--space-2) 2px 2px;
+  min-height: 2.75rem; // 44px target
+  padding: 0 var(--space-2) 0 var(--space-1);
   border: var(--border-hairline);
   border-radius: var(--radius-pill);
   background: var(--color-surface);
@@ -14,7 +15,6 @@
   &:hover,
   &[aria-expanded='true'] {
     border-color: var(--color-border-strong);
-    box-shadow: var(--shadow-1);
   }
 }
 
@@ -26,6 +26,7 @@
   border-radius: 50%;
   background: var(--color-accent-soft);
   color: var(--color-accent);
+  font-family: var(--font-display); // Anek has the 800 weight; Mukta stops at 700
   font-size: var(--text-xs);
   font-weight: 800;
 }
