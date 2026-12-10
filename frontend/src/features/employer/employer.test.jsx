@@ -102,6 +102,20 @@ describe('job list', () => {
     }),
   ];
 
+  // Both used one class name, so every job title took the page heading's size.
+  it('styles job titles apart from the page heading', async () => {
+    mockApi({
+      ...signedIn,
+      'GET employer/company': [200, { data: COMPANY }],
+      'GET employer/jobs': [200, jobsPage(jobs)],
+    });
+    renderApp('/employer/jobs');
+
+    const link = await screen.findByRole('link', { name: 'Laravel Engineer' });
+    const heading = screen.getByRole('heading', { level: 1, name: 'Jobs' });
+    expect([...link.classList].filter((name) => heading.classList.contains(name))).toEqual([]);
+  });
+
   it('lists jobs with status counts and filters through the URL', async () => {
     const api = mockApi({
       ...signedIn,

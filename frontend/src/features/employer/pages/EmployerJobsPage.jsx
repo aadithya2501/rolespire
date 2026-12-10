@@ -76,7 +76,7 @@ function JobRow({ job, onAction, employmentLabels }) {
   return (
     <li className={styles.row}>
       <div className={styles.main}>
-        <Link to={`/employer/jobs/${job.id}/edit`} className={styles.title}>
+        <Link to={`/employer/jobs/${job.id}/edit`} className={styles.jobTitle}>
           {job.title}
         </Link>
         {meta.length > 0 && <p className={styles.meta}>{meta.join(' · ')}</p>}
