@@ -19,7 +19,8 @@ export function SavedJobsProvider({ children }) {
   const { user } = useAuth();
   const toast = useToast();
   const seekerId = user?.role === ROLES.SEEKER ? user.id : null;
-  const [state, setState] = useState({ owner: null, ids: new Set() });
+  // loaded: the list arrived for `owner` (until then the count is unknown).
+  const [state, setState] = useState({ owner: null, ids: new Set(), loaded: false });
   const changedWhileLoading = useRef(new Map()); // jobId → saved, for this account
   const pending = useRef(new Set());
 
@@ -36,7 +37,7 @@ export function SavedJobsProvider({ children }) {
           else next.delete(jobId);
         }
         changedWhileLoading.current = null; // loaded: later changes apply directly
-        setState({ owner: seekerId, ids: next });
+        setState({ owner: seekerId, ids: next, loaded: true });
       },
       () => {}, // Bookmarks are a nicety: if they can't load, buttons start unsaved.
     );
@@ -53,7 +54,7 @@ export function SavedJobsProvider({ children }) {
         const next = new Set(current.owner === seekerId ? current.ids : []);
         if (saved) next.add(jobId);
         else next.delete(jobId);
-        return { owner: seekerId, ids: next };
+        return { owner: seekerId, ids: next, loaded: current.owner === seekerId && current.loaded };
       });
     },
     [seekerId],
@@ -83,8 +84,15 @@ export function SavedJobsProvider({ children }) {
   const unsave = useCallback((jobId) => change(jobId, false, ids.has(jobId)), [change, ids]);
 
   const value = useMemo(
-    () => ({ enabled: seekerId !== null, isSaved: (id) => ids.has(id), count: ids.size, toggle, unsave }),
-    [seekerId, ids, toggle, unsave],
+    () => ({
+      enabled: seekerId !== null,
+      isSaved: (id) => ids.has(id),
+      // How many are saved, or null while unknown (not loaded yet, or it failed).
+      count: state.owner === seekerId && state.loaded ? ids.size : null,
+      toggle,
+      unsave,
+    }),
+    [seekerId, ids, state, toggle, unsave],
   );
 
   return <SavedJobsContext.Provider value={value}>{children}</SavedJobsContext.Provider>;

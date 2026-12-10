@@ -58,6 +58,7 @@
 .count,
 .meta {
   font-size: var(--text-sm);
+  overflow-wrap: anywhere;
 }
 
 .applications {
@@ -176,6 +177,7 @@ a.applicationTitle:hover {
 
 .update {
   display: flex;
+  flex-wrap: wrap; // the badge drops under the text on narrow screens
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3);
@@ -190,11 +192,13 @@ a.applicationTitle:hover {
 
 .updateText {
   display: grid;
+  flex: 1 1 14rem;
   gap: 2px;
   min-width: 0;
 }
 
 .note {
+  overflow-wrap: anywhere; // long links in an employer's note
   margin-top: var(--space-1);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);

@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { COMPANY, makePublicJob, REFERENCE_DATA } from '@/test/fixtures';
 import { EMPLOYER, mockApi, requestsTo, SEEKER, sentBody } from '@/test/http';
 import { renderApp } from '@/test/renderApp';
+import { styleBlock } from '@/test/styles';
 import { DESKTOP, setViewport } from '@/test/viewport';
 
 const asSeeker = { 'GET auth/me': [200, { data: SEEKER }], 'GET reference-data': [200, { data: REFERENCE_DATA }] };
@@ -34,12 +35,14 @@ describe('job seeker overview', () => {
         checklist: checklist(['headline', 'resume']),
         jobs_for_you: [{ ...makePublicJob({ id: 7, slug: 'frontend-7', title: 'Frontend Engineer' }), matched_skills: ['React'] }],
       } }],
+      // The tile counts what is in progress from the list itself.
+      'GET seeker/applications': [200, { data: ['interview', 'reviewing', 'submitted', 'rejected'].map((status, index) => ({ id: 600 + index, status, status_label: status, job: { id: index, slug: `j${index}`, title: `Job ${index}`, company_name: 'Kaveri Labs' }, applied_at: '2026-12-01T10:00:00Z', updated_at: '2026-12-05T10:00:00Z' })) }],
     });
     renderApp('/seeker');
 
     expect(await screen.findByRole('heading', { level: 1, name: /^Good (morning|afternoon|evening), Asha$/ })).toBeInTheDocument();
     expect(screen.getByRole('search')).toBeInTheDocument();
-    expect(within(await screen.findByRole('region', { name: /Your applications/ })).getByText('3 active')).toBeInTheDocument();
+    expect(await within(await screen.findByRole('region', { name: /Your applications/ })).findByText('3 active')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Senior React Developer.*Panel on 12 Dec/ })).toHaveAttribute('href', '/seeker/applications/501');
     expect(screen.getByRole('progressbar', { name: 'Profile completeness' })).toHaveAttribute('aria-valuenow', '40');
     expect(screen.getByRole('link', { name: /Add skills/ })).toHaveAttribute('href', '/seeker/profile');
@@ -70,6 +73,58 @@ describe('job seeker home: your applications', () => {
     const progress = within(tile).getByRole('list', { name: 'Application progress' });
     expect(within(progress).getByText('Interview').closest('li')).toHaveAttribute('aria-current', 'step');
     expect(within(tile).queryByText('Data Analyst')).not.toBeInTheDocument(); // closed ones stay on the list page
+  });
+});
+
+describe('job seeker home: review fixes', () => {
+  const overview = { counts: { active: 1, interview: 1, offered: 0, closed: 0 }, recent_updates: [], checklist: checklist(['headline', 'skills', 'location', 'bio', 'resume']), jobs_for_you: [] };
+  const application = { id: 501, status: 'interview', status_label: 'Interview', job: { id: 1, slug: 'a', title: 'Senior React Developer', company_name: 'Kaveri Labs' }, applied_at: '2026-12-01T10:00:00Z', updated_at: '2026-12-05T10:00:00Z' };
+
+  it('still shows your applications when the rest of the home page fails', async () => {
+    mockApi({ ...asSeeker, 'GET seeker/overview': [500, { message: 'down' }], 'GET seeker/applications': [200, { data: [application] }] });
+    renderApp('/seeker');
+
+    const tile = await screen.findByRole('region', { name: /Your applications/ });
+    expect(await within(tile).findByRole('link', { name: 'Senior React Developer' })).toBeInTheDocument();
+    expect(within(tile).getByText('1 active')).toBeInTheDocument();
+  });
+
+  it('offers a retry when your applications fail to load', async () => {
+    let calls = 0;
+    const api = mockApi({
+      ...asSeeker,
+      'GET seeker/overview': [200, { data: overview }],
+      'GET seeker/applications': () => (++calls === 1 ? [500, { message: 'down' }] : [200, { data: [application] }]),
+    });
+    const user = userEvent.setup();
+    renderApp('/seeker');
+
+    const tile = await screen.findByRole('region', { name: /Your applications/ });
+    await user.click(await within(tile).findByRole('button', { name: 'Try again' }));
+
+    expect(await within(tile).findByRole('link', { name: 'Senior React Developer' })).toBeInTheDocument();
+    expect(requestsTo(api, 'GET', 'seeker/applications')).toHaveLength(2);
+  });
+
+  it('shows the saved count only once it is known', async () => {
+    const api = mockApi({ ...asSeeker, 'GET seeker/overview': [200, { data: overview }], 'GET seeker/applications': [200, { data: [] }], 'GET seeker/saved-jobs': [500, { message: 'down' }] });
+    renderApp('/seeker');
+
+    const saved = await screen.findByRole('link', { name: /Saved jobs/ });
+    await waitFor(() => expect(requestsTo(api, 'GET', 'seeker/saved-jobs')).toHaveLength(1));
+    expect(saved).not.toHaveTextContent(/\d+ jobs?/);
+  });
+
+  it('shows the saved count once loaded', async () => {
+    mockApi({ ...asSeeker, 'GET seeker/overview': [200, { data: overview }], 'GET seeker/applications': [200, { data: [] }], 'GET seeker/saved-jobs': [200, { data: [101] }] });
+    renderApp('/seeker');
+
+    expect(await screen.findByRole('link', { name: /Saved jobs\s*1 job$/ })).toBeInTheDocument();
+  });
+
+  it('lets long notes and links wrap in the updates list (phones)', () => {
+    expect(styleBlock('../features/seeker/pages/SeekerHome.module.scss', '.note')).toMatch(/overflow-wrap:\s*anywhere/);
+    expect(styleBlock('../features/seeker/pages/SeekerHome.module.scss', '.update')).toMatch(/flex-wrap:\s*wrap/);
   });
 });
 

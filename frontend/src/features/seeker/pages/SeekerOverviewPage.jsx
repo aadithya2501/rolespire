@@ -20,19 +20,28 @@ function greeting(now = new Date()) {
   return 'Good evening';
 }
 
-/** Up to three applications still in progress, each with the four-step bar. */
-function YourApplications({ activeCount }) {
-  const { data, error } = useFetch((signal) => fetchMyApplications({ signal }), 'my-applications');
-  const active = (data ?? []).filter((application) => stageIndex(application.status) >= 0).slice(0, LATEST_APPLICATIONS);
+/**
+ * Up to three applications still in progress, each with the four-step bar.
+ * Loads alongside the rest of the page and stands on its own if that fails.
+ */
+function YourApplications({ result }) {
+  const { data, error, reload } = result;
+  const inProgress = (data ?? []).filter((application) => stageIndex(application.status) >= 0);
+  const active = inProgress.slice(0, LATEST_APPLICATIONS);
 
   return (
     <section className={styles.tile} aria-labelledby="applications-title">
       <header className={styles.tileHead}>
         <h2 id="applications-title">Your applications</h2>
-        <span className={styles.count}>{activeCount} active</span>
+        {data && <span className={styles.count}>{inProgress.length} active</span>}
       </header>
       {error ? (
-        <p className={styles.muted}>We couldn’t load your applications just now.</p>
+        <p className={styles.muted}>
+          We couldn’t load your applications.{' '}
+          <Button variant="ghost" size="sm" onClick={reload}>
+            Try again
+          </Button>
+        </p>
       ) : !data ? (
         <Skeleton height="7rem" />
       ) : active.length === 0 ? (
@@ -97,7 +106,8 @@ function SavedTile() {
       <Icon name="bookmark" />
       <span>
         <strong>Saved jobs</strong>
-        <span className={styles.meta}>{count === 1 ? '1 job' : `${count} jobs`}</span>
+        {/* Unknown until the saved list has loaded: no number rather than a wrong one. */}
+        {count !== null && <span className={styles.meta}>{count === 1 ? '1 job' : `${count} jobs`}</span>}
       </span>
       <Icon name="arrowRight" size={16} />
     </Link>
@@ -167,6 +177,8 @@ export function SeekerOverviewPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { data, error, reload } = useFetch((signal) => fetchSeekerOverview({ signal }), 'seeker-overview');
+  // Started together with the overview, not after it.
+  const applications = useFetch((signal) => fetchMyApplications({ signal }), 'my-applications');
 
   return (
     <div className={styles.page}>
@@ -175,30 +187,30 @@ export function SeekerOverviewPage() {
       </h1>
       <SearchBox onSearch={(search) => navigate(`/jobs?${new URLSearchParams(search)}`)} />
 
-      {error ? (
-        <Alert tone="danger" title="We couldn’t load your home page">
+      {error && (
+        <Alert tone="danger" title="We couldn’t load the rest of your home page">
           {error.message}{' '}
           <Button variant="ghost" size="sm" onClick={reload}>
             Try again
           </Button>
         </Alert>
-      ) : !data ? (
-        <div aria-busy="true" className={styles.grid}>
-          <Skeleton height="14rem" radius="var(--radius-md)" />
-          <Skeleton height="14rem" radius="var(--radius-md)" />
+      )}
+
+      <div className={styles.grid}>
+        <YourApplications result={applications} />
+        <div className={styles.side}>
+          {data ? <ProfileTile checklist={data.checklist} /> : !error && <Skeleton height="6.5rem" radius="var(--radius-md)" />}
+          <SavedTile />
         </div>
-      ) : (
+      </div>
+
+      {data ? (
         <>
-          <div className={styles.grid}>
-            <YourApplications activeCount={data.counts.active} />
-            <div className={styles.side}>
-              <ProfileTile checklist={data.checklist} />
-              <SavedTile />
-            </div>
-          </div>
           <RecentUpdates updates={data.recent_updates} />
           <JobsForYou jobs={data.jobs_for_you} />
         </>
+      ) : (
+        !error && <Skeleton height="10rem" radius="var(--radius-md)" />
       )}
     </div>
   );
