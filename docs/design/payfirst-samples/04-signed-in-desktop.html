@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pay-first sample · signed-in desktop</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+body{margin:24px;background:#EDEBE6;font-family:system-ui,sans-serif}
+.s{max-width:1040px;margin:0 auto 24px;font-family:'Mukta',sans-serif;color:#14161B;background:#FAF9F6;border-radius:14px;overflow:hidden;border:1px solid #D8D4CB;font-size:14px;line-height:1.45;display:grid;grid-template-columns:232px 1fr;min-height:460px}
+.an{font-family:'Anek Latin',sans-serif}
+.rail{background:#fff;border-right:1px solid #E4E1DA;padding:16px 12px;display:flex;flex-direction:column;gap:2px}
+.logo{display:flex;align-items:center;gap:7px;font-family:'Anek Latin';font-weight:800;font-size:18px;margin:0 8px 16px}
+.logo span{width:28px;height:28px;border-radius:8px;background:#0B6B6F;color:#fff;display:grid;place-items:center;font-size:15px}
+.ni{display:flex;align-items:center;gap:10px;padding:0 12px;min-height:44px;border-radius:10px;color:#4A4F59}
+.ni i{font-size:20px}
+.ni.on{background:#E3F1F1;color:#0B6B6F;font-weight:700}
+.ni em{margin-left:auto;font-style:normal;font-size:12px}
+.me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px;border-top:1px solid #E4E1DA}
+.av{width:32px;height:32px;border-radius:50%;background:#E3F1F1;color:#0B6B6F;display:grid;place-items:center;font-weight:700;font-size:12px}
+.main{padding:20px 24px;display:grid;gap:14px;align-content:start;min-width:0}
+.h{font-family:'Anek Latin';font-weight:800;font-size:30px;line-height:1.1}
+.sb{display:grid;grid-template-columns:1fr auto;border:1.5px solid #14161B;border-radius:12px;overflow:hidden;background:#fff;min-height:48px}
+.sb span{padding:0 14px;color:#4A4F59;display:flex;align-items:center;gap:6px}.sb b{background:#F5B301;padding:0 22px;display:grid;place-items:center}
+.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:12px}
+.tile{background:#fff;border:1px solid #E4E1DA;border-radius:14px;padding:14px 16px;display:grid;gap:6px;align-content:start}
+.tile h3{margin:0;font-family:'Anek Latin';font-size:17px;font-weight:700}
+.app{display:grid;gap:3px;padding-top:8px;border-top:1px solid #F0EEE9}
+.app:first-of-type{border-top:0;padding-top:0}
+.st{display:flex;gap:3px}.st i{flex:1;height:7px;border-radius:9px;background:#E4E1DA}.st i.d{background:#0B6B6F}
+.sl{display:flex;justify-content:space-between;font-size:12px;color:#4A4F59}
+.mt{color:#4A4F59;font-size:13px}
+.pay{font-family:'Anek Latin';font-weight:800;font-size:21px;line-height:1.05}
+.ring{width:64px;height:64px;border-radius:50%;background:conic-gradient(#0B6B6F 0 80%,#E4E1DA 0);display:grid;place-items:center}
+.ring span{width:50px;height:50px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:700}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 96px;gap:10px}
+.col{background:#F2F0EB;border-radius:12px;padding:10px;display:grid;gap:8px;align-content:start;min-height:280px}
+.ch{display:flex;justify-content:space-between;font-weight:700;font-size:13px;padding:2px 4px}.ch em{font-style:normal;color:#4A4F59;font-weight:500}
+.cd{background:#fff;border:1px solid #E4E1DA;border-radius:10px;padding:10px;display:grid;gap:2px}
+.cd.drag{border:2px solid #0B6B6F;transform:rotate(-2deg);box-shadow:0 8px 18px rgb(0 0 0 / 12%)}
+.mv{justify-self:start;margin-top:4px;border:1px solid #8C877D;border-radius:8px;padding:2px 10px;font-size:12px;font-weight:600;min-height:32px;display:flex;align-items:center}
+.closed{background:#F2F0EB;border-radius:12px;padding:10px;writing-mode:vertical-rl;transform:rotate(180deg);display:grid;place-items:center;color:#4A4F59;font-weight:600}
+.tg{display:flex;border:1px solid #8C877D;border-radius:10px;overflow:hidden;font-weight:600}.tg span{padding:6px 14px}.tg .on{background:#14161B;color:#fff}
+</style>
+</head>
+<body>
+<div class="s">
+ <aside class="rail" aria-label="Job seeker navigation">
+  <div class="logo"><span>H</span>Hireline</div>
+  <div class="ni on"><i class="ti ti-home" aria-hidden="true"></i>Home</div>
+  <div class="ni"><i class="ti ti-search" aria-hidden="true"></i>Jobs</div>
+  <div class="ni"><i class="ti ti-bookmark" aria-hidden="true"></i>Saved<em>3</em></div>
+  <div class="ni"><i class="ti ti-send" aria-hidden="true"></i>Applications<em>3</em></div>
+  <div class="ni"><i class="ti ti-file-text" aria-hidden="true"></i>Resumes</div>
+  <div class="ni"><i class="ti ti-user" aria-hidden="true"></i>Profile</div>
+  <div class="me"><span class="av">AV</span><div><b>Asha Verma</b><div class="mt" style="font-size:12px">Account</div></div></div>
+ </aside>
+ <section class="main">
+  <div class="h">Good evening, Asha</div>
+  <div class="sb"><span><i class="ti ti-search" aria-hidden="true"></i>Search jobs, skills or companies</span><b>Search</b></div>
+  <div class="grid">
+   <div class="tile"><h3>Your applications</h3>
+    <div class="app"><b>Senior React Developer</b><div class="mt">Kaveri Labs · “Panel on 12 Dec”</div><div class="st"><i class="d"></i><i class="d"></i><i class="d"></i><i></i></div><div class="sl"><span>Applied</span><span>Review</span><span style="color:#0B6B6F;font-weight:700">Interview</span><span>Offer</span></div></div>
+    <div class="app"><b>Laravel Backend Engineer</b><div class="mt">Kaveri Labs · applied 2 days ago</div><div class="st"><i class="d"></i><i></i><i></i><i></i></div></div>
+   </div>
+   <div style="display:grid;gap:12px">
+    <div class="tile"><h3>Jobs for you</h3><div class="pay">₹14–20 L</div><b>Frontend Engineer</b><div class="mt">Nimbus · Remote · matches React</div></div>
+    <div class="tile" style="grid-template-columns:1fr auto;align-items:center"><div><h3>Profile</h3><div class="mt">Add your portfolio link next</div></div><div class="ring"><span>80%</span></div></div>
+   </div>
+  </div>
+ </section>
+</div>
+<div class="s">
+ <aside class="rail" aria-label="Employer navigation">
+  <div class="logo"><span>H</span>Hireline</div>
+  <div class="ni"><i class="ti ti-layout-grid" aria-hidden="true"></i>Overview</div>
+  <div class="ni on"><i class="ti ti-briefcase" aria-hidden="true"></i>Jobs</div>
+  <div class="ni"><i class="ti ti-users" aria-hidden="true"></i>Applicants</div>
+  <div class="ni"><i class="ti ti-building" aria-hidden="true"></i>Company</div>
+  <div style="margin:12px 8px 0;background:#0B6B6F;color:#fff;border-radius:10px;min-height:44px;display:grid;place-items:center;font-weight:700">+ Post a job</div>
+  <div class="me"><span class="av">RM</span><div><b>Rohan Mehta</b><div class="mt" style="font-size:12px">Kaveri Labs</div></div></div>
+ </aside>
+ <section class="main">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div class="h" style="font-size:26px">Senior React Developer</div><div class="tg"><span class="on">Board</span><span>List</span></div></div>
+  <div class="board">
+   <div class="col"><div class="ch">Applied <em>3</em></div><div class="cd"><b>Asha Verma</b><span class="mt">2 days ago · letter</span><span class="mv">Move to… ▾</span></div><div class="cd"><b>Vikram Rao</b><span class="mt">3 days ago</span><span class="mv">Move to… ▾</span></div></div>
+   <div class="col"><div class="ch">Under review <em>2</em></div><div class="cd drag"><b>Meera Iyer</b><span class="mt">being moved</span></div><div class="cd"><b>Arjun Nair</b><span class="mt">5 days ago</span><span class="mv">Move to… ▾</span></div></div>
+   <div class="col"><div class="ch">Interview <em>1</em></div><div class="cd"><b>Sara Khan</b><span class="mt">Panel on 12 Dec</span><span class="mv">Move to… ▾</span></div></div>
+   <div class="col"><div class="ch">Offered <em>0</em></div><div class="mt" style="padding:4px">Drag a card here, or use Move to…</div></div>
+   <div class="closed">Closed · 4</div>
+  </div>
+ </section>
+</div>
+</body>
+</html>

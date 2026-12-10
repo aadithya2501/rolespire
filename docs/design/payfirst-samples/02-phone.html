@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pay-first sample · phone</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@600;700;800&family=Anek+Devanagari:wght@600;700&family=Mukta:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+body{margin:24px;background:#EDEBE6;font-family:system-ui,sans-serif;color:#14161B}
+.w{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;margin-bottom:24px}
+.ph{width:300px;font-family:'Mukta',sans-serif;color:#14161B;background:#FAF9F6;border:8px solid #14161B;border-radius:34px;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;min-height:600px;font-size:14px;line-height:1.45}
+.pt{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#fff;border-bottom:1px solid #E4E1DA}
+.lg{font-family:'Anek Latin';font-weight:800;font-size:17px;display:flex;align-items:center;gap:6px}.lg span{width:24px;height:24px;border-radius:7px;background:#0B6B6F;color:#fff;display:grid;place-items:center;font-size:13px}
+.pb{padding:14px;display:grid;gap:10px;align-content:start}
+.hi{font-family:'Anek Latin';font-weight:800;font-size:22px;line-height:1.1}
+.box{background:#fff;border:1px solid #E4E1DA;border-radius:12px;padding:12px}
+.k{font-size:12px;color:#4A4F59;font-weight:600}
+.st{display:flex;gap:3px;margin:6px 0 3px}.st i{flex:1;height:6px;border-radius:9px;background:#E4E1DA}.st i.d{background:#0B6B6F}
+.sl{display:flex;justify-content:space-between;font-size:11px;color:#4A4F59}
+.pay{font-family:'Anek Latin';font-weight:800;font-size:20px;line-height:1.05}
+.bar{display:flex;gap:8px;padding:10px 12px;background:#fff;border-top:1px solid #E4E1DA}
+.bar .s{width:46px;height:46px;border:1px solid #8C877D;border-radius:12px;display:grid;place-items:center;color:#0B6B6F}
+.bar .a{flex:1;height:46px;border-radius:12px;background:#0B6B6F;color:#fff;display:grid;place-items:center;font-weight:700}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid #E4E1DA;padding:6px 2px 10px;font-size:11px;text-align:center;color:#4A4F59}
+.tabs div{display:grid;justify-items:center;gap:1px;min-height:46px;align-content:center}.tabs i{font-size:20px}.tabs .on{color:#0B6B6F;font-weight:700}
+table{border-collapse:collapse;margin:auto;background:#fff;border-radius:12px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid #E4E1DA}th{font-weight:600;color:#4A4F59}
+.sw{display:inline-grid;place-items:center;min-width:64px;padding:3px 8px;border-radius:6px;font-weight:600;font-size:13px;border:1px solid #ddd}
+.ok{color:#1E7A4C;font-weight:600}.no{color:#B42318;font-weight:600}
+</style>
+</head>
+<body>
+<div class="w">
+ <div class="ph">
+  <div class="pt"><span class="lg"><span>H</span>Hireline</span><span style="font-size:12px;color:#4A4F59">EN · <span style="font-family:'Anek Devanagari'">हिं</span></span></div>
+  <div class="pb">
+   <div class="hi">Good evening, Asha</div>
+   <div style="display:flex;border:1.5px solid #14161B;border-radius:12px;overflow:hidden;background:#fff;min-height:46px"><span style="flex:1;padding:11px;color:#4A4F59">Search jobs</span><b style="background:#F5B301;padding:0 14px;display:grid;place-items:center">Go</b></div>
+   <div class="box"><div class="k">Senior React Developer · Kaveri Labs</div><b>Interview</b><div class="st"><i class="d"></i><i class="d"></i><i class="d"></i><i></i></div><div class="sl"><span>Applied</span><span>Review</span><span>Interview</span><span>Offer</span></div></div>
+   <div class="box"><div class="k">Jobs for you · matches React</div><div class="pay">₹14–20 L</div><b>Frontend Engineer</b><div style="color:#4A4F59">Nimbus · Remote</div></div>
+  </div>
+  <div class="tabs"><div class="on"><i class="ti ti-home" aria-hidden="true"></i>Home</div><div><i class="ti ti-search" aria-hidden="true"></i>Jobs</div><div><i class="ti ti-bookmark" aria-hidden="true"></i>Saved</div><div><i class="ti ti-user" aria-hidden="true"></i>Me</div></div>
+ </div>
+ <div class="ph">
+  <div class="pt"><span style="font-weight:600">← Jobs</span><span style="font-size:12px;color:#4A4F59">Share</span></div>
+  <div class="pb">
+   <span style="width:44px;height:44px;border-radius:11px;background:#E3F1F1;color:#0B6B6F;display:grid;place-items:center;font-family:'Anek Latin';font-weight:800;font-size:20px">K</span>
+   <div class="hi">Senior React Developer</div>
+   <div style="color:#4A4F59">Kaveri Labs · Bengaluru · Hybrid</div>
+   <div class="pay" style="font-size:26px;color:#0B6B6F">₹18–28 LPA</div>
+   <span style="justify-self:start;font-size:12px;background:#FFF3CC;color:#5C4300;border-radius:999px;padding:2px 9px;font-weight:600">Pay shown by employer</span>
+   <div style="height:8px;border-radius:4px;background:#F0EEE9;width:95%"></div><div style="height:8px;border-radius:4px;background:#F0EEE9;width:85%"></div><div style="height:8px;border-radius:4px;background:#F0EEE9;width:65%"></div>
+  </div>
+  <div class="bar"><span class="s">♡</span><span class="a">Apply in 1 minute</span></div>
+ </div>
+</div>
+<table aria-label="Contrast check of the Pay-first colours (WCAG 2.2)">
+ <thead><tr><th>Text on background</th><th>Sample</th><th>Ratio</th><th>Needed</th><th>Result</th></tr></thead>
+ <tbody id="rows"></tbody>
+</table>
+<script>
+const pairs=[
+ ['Body text on paper','#14161B','#FAF9F6',4.5],
+ ['Secondary text on white','#4A4F59','#FFFFFF',4.5],
+ ['White on peacock (buttons)','#FFFFFF','#0B6B6F',4.5],
+ ['Peacock pay on white','#0B6B6F','#FFFFFF',4.5],
+ ['Ink on marigold (search button)','#14161B','#F5B301',4.5],
+ ['Brown on marigold tint (badges)','#5C4300','#FFF3CC',4.5],
+ ['Control edge vs white','#8C877D','#FFFFFF',3],
+ ['Dark mode: text on night','#EEF0F2','#0F1114',4.5],
+ ['Dark mode: peacock-light on night','#5CC3C3','#0F1114',4.5]
+];
+const lin=c=>{c/=255;return c<=0.03928?c/12.92:Math.pow((c+0.055)/1.055,2.4)};
+const L=h=>{const n=parseInt(h.slice(1),16);return 0.2126*lin(n>>16&255)+0.7152*lin(n>>8&255)+0.0722*lin(n&255)};
+const ratio=(a,b)=>{const x=L(a),y=L(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)};
+document.getElementById('rows').innerHTML=pairs.map(([n,f,b,need])=>{const r=ratio(f,b);const pass=r>=need;return `<tr><td>${n}</td><td><span class="sw" style="color:${f};background:${b}">Aa ₹</span></td><td>${r.toFixed(2)}:1</td><td>${need}:1</td><td class="${pass?'ok':'no'}">${pass?(r>=7?'Pass (AAA)':'Pass (AA)'):'Fail'}</td></tr>`}).join('');
+</script>
+</body>
+</html>

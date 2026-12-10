@@ -1,6 +1,11 @@
 # Hireline "Pay-first" redesign
 
-Status: draft for approval · 2026-12-12 · replaces the Phase 3 "newspaper jobs column" design.
+Status: draft for approval (builder check done) · 2026-12-12 · replaces the Phase 3 "newspaper
+jobs column" design.
+
+**Visual target:** the approved samples in `docs/design/payfirst-samples/` (desktop search,
+phone home and job page, public home, sign-in, job seeker home, employer board). Screens with
+a sample are built to match it; the rest follow this document's design language.
 
 ## 1. Intent
 
@@ -147,6 +152,35 @@ peacock is the only action colour; status colours only for status.
   - Employer nav: Overview, Jobs, Applicants, Company, plus "Post a job" button. Bottom tabs:
     Overview, Jobs, Applicants, More (Company, Account, Sign out).
 - The email-confirmation banner sits above content in both shells.
+- **Which pages use which shell** (builder check):
+  - Signed-in shell (when signed in): `/jobs`, `/jobs/:slug`, `/companies/:slug`, `/account`,
+    and the job seeker and employer areas. Signed out, the same pages use the public shell.
+  - Always the public shell: `/employers`, sign-in/register/forgot/reset, `/verify-email`,
+    `/email/unsubscribe`, not found. These are reached from emails or while signed out.
+  - `/` for a signed-in person redirects to their home (`/seeker` or `/employer`); guests see
+    the public home page.
+  - Phone job page: the bottom tabs hide and the Apply/Save bar takes their place (a back
+    arrow returns to the list). Every sticky bar sets `scroll-padding-bottom` to its height so
+    focused elements are never hidden behind it (WCAG 2.4.11).
+
+### 6.1a Component anatomy (from the samples)
+
+- **Job card:** pay line first (Anek 800, unit in Mukta muted) or "Pay not shown" (Anek 700,
+  muted); title (Mukta 700, 15–16px); company · city · work mode (muted); up to two tags
+  ("New today" in signature-soft, job type in surface-muted); save button top-right (44px hit
+  area). Whole card is one link (stretched link), the save button sits above it. Selected
+  state in split view: 2px peacock border.
+- **Search box:** 1.5px ink border, 12–14px radius, two fields (role, place) and a marigold
+  "Search" button with ink text; ≥ 44px tall (50–54px on home).
+- **Filter chips:** pill, 32px visual / 44px hit; selected = ink fill, white text; each opens a
+  popover (desktop) or the filter sheet (phone) with Apply/Clear; "Pay shown only" is a toggle.
+- **Rail item:** 44px tall, icon 20px + label, selected = accent-soft fill with accent text;
+  counts right-aligned in muted text.
+- **Bottom tab:** icon 20px over a 11–12px label, ≥ 46px tall, selected = accent + 700 weight.
+- **Progress bar (applications):** 4 equal segments, 6–7px, filled in accent up to the current
+  stage, stage labels below on detail and home tiles.
+- **Buttons:** primary = peacock fill; secondary = 1.5px ink outline; ghost = text only;
+  10px radius; ≥ 44px tall.
 
 ### 6.2 Public screens
 
@@ -182,13 +216,25 @@ peacock is the only action colour; status colours only for status.
 
 - **Overview**: stat tiles, pipeline bar, live jobs, latest applicants (as today, restyled).
 - **Jobs**: list with status tabs; row actions unchanged.
-- **Applicants**: toggle **Board / List** (remembered per user in `localStorage`).
+- **Applicants for one job** (`/employer/jobs/:jobId/applicants`, linked from the jobs list
+  and overview): toggle **Board / List** (remembered in `localStorage`).
   - Board: one column per active stage (Applied, Under review, Shortlisted, Interview,
     Offered, Hired) and a collapsed "Closed" column (Not selected, Withdrawn). Cards show name,
-    job, applied date, cover-letter mark. Move by native drag and drop **or** by each card's
-    "Move to…" menu (the keyboard and touch path, always available). Moving calls the existing
-    status endpoint; failure snaps the card back with a toast. Withdrawn cards cannot move.
-  - List: today's list with filters (job, stage, search), restyled.
+    applied date, cover-letter mark. Columns scroll sideways on narrow screens.
+  - **Moving is always confirmed** (builder check): dropping a card, or choosing a stage in the
+    card's "Move to…" menu (the keyboard and touch path, always available), opens a small
+    confirm popover: "Move Asha Verma to Interview?", an optional message to the applicant
+    (shown on their timeline and in their email), Move / Cancel. Cancel or Escape puts the card
+    back. Reason: every move adds to the applicant's timeline and emails them, and today's UI
+    deliberately makes changes explicit ("Move" button) for the same reason.
+  - Saving calls the existing status endpoint; a failure puts the card back with a toast.
+    Withdrawn cards cannot move.
+  - Data: the board loads up to 100 applicants for the job (section 8); beyond that it shows
+    "Showing 100 of N. Use List to see everyone."
+  - List: today's per-job list, restyled.
+- **Applicants across all jobs** (`/employer/applicants`, the rail's "Applicants"): stays a
+  list (job, stage and search filters), restyled. A board across different jobs would mix
+  candidates for different roles in one stage, so it is not offered there.
 - **Applicant detail**, **Company**, **Job editor**: restyled; same behaviour.
 
 ### 6.5 States
@@ -223,6 +269,8 @@ peacock buttons, marigold header mark, ink text; contrast as in 5.1.
    search request per listed city's total (`per_page=1`) or is dropped if that is too slow
    (builder's call, measured).
 3. Mail theme colours (6.6).
+4. Per-job applicants (`GET /employer/jobs/{id}/applications`): optional `per_page`
+   (20 default, max 100) for the board. Feature test.
 
 No schema changes.
 
@@ -247,8 +295,12 @@ No schema changes.
 
 ## 11. Delivery
 
-On branch `redesign-payfirst`, in phases; each phase ends with screenshots for the owner and
-merges only when they approve.
+On branch `redesign-payfirst`, in phases. Each phase ends with screenshots (phone and desktop,
+light and dark) for the owner's approval; changes they ask for are made before the next phase
+starts. **Phases add up on the branch and merge into `main` once, at the end, when the owner
+says so** (builder check): in-between states mix old layouts with new components and should
+not ship. Screens with an approved sample are built to match it, so the screenshots confirm
+rather than redesign.
 
 1. Foundations: tokens, fonts, base styles, every shared component restyled, contrast test.
 2. Shells: public header/footer, signed-in rail + bottom tabs (both roles), banner.
@@ -262,6 +314,8 @@ merges only when they approve.
 
 **Decided:** Pay-first direction (palette, fonts, pay transparency, phone-first + desktop split
 view + employer board), WCAG 2.2 AA, sample approval before shipping.
+
+**Calls made after the builder check (the owner may override):** moves on the board are always confirmed, with an optional message; the board lives on the per-job applicants page only; which pages use which shell, and `/` sends signed-in people to their home; the phone job page swaps the bottom tabs for the Apply bar; phases merge once at the end.
 
 **Builder's calls (marked as such):** exact breakpoints beyond 1024px; skeleton shapes; icon
 drawings; copy wording within the tone (plain, sentence case, no exclamation marks); whether

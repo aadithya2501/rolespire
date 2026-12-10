@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pay-first sample · home and sign-in</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@600;700;800&family=Mukta:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+body{margin:24px;background:#EDEBE6;font-family:system-ui,sans-serif}
+.f{max-width:960px;margin:0 auto 24px;font-family:'Mukta',sans-serif;color:#14161B;background:#FAF9F6;border-radius:14px;overflow:hidden;border:1px solid #D8D4CB;font-size:14px;line-height:1.45}
+.an{font-family:'Anek Latin',sans-serif}
+.top{display:flex;align-items:center;gap:16px;padding:12px 20px;background:#fff;border-bottom:1px solid #E4E1DA}
+.logo{display:flex;align-items:center;gap:7px;font-family:'Anek Latin';font-weight:800;font-size:18px}
+.logo span{width:28px;height:28px;border-radius:8px;background:#0B6B6F;color:#fff;display:grid;place-items:center;font-size:15px}
+.nl{display:flex;gap:18px;flex:1;color:#4A4F59}
+.ghost{font-weight:600}.solid{background:#0B6B6F;color:#fff;border-radius:10px;padding:8px 14px;font-weight:700}
+.hero{padding:40px 24px 22px}
+.h1{font-family:'Anek Latin';font-weight:800;font-size:52px;line-height:1.02;letter-spacing:-0.02em;margin:0 0 8px;max-width:17ch}
+.h1 em{font-style:normal;color:#0B6B6F}
+.lead{color:#4A4F59;font-size:17px;margin:0 0 18px;max-width:46ch}
+.sb{display:grid;grid-template-columns:1.4fr 1fr auto;border:1.5px solid #14161B;border-radius:14px;overflow:hidden;background:#fff;min-height:54px;max-width:680px}
+.sb span{padding:0 14px;color:#4A4F59;border-right:1px solid #E4E1DA;display:flex;align-items:center;gap:7px}
+.sb b{background:#F5B301;padding:0 24px;display:grid;place-items:center;font-size:16px}
+.pop{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;align-items:center;color:#4A4F59}
+.pop span{background:#fff;border:1px solid #E4E1DA;border-radius:999px;padding:5px 12px;color:#14161B}
+.sec{padding:8px 24px 24px}
+.st{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0}
+.st b{font-family:'Anek Latin';font-size:22px;font-weight:700}.st span{color:#0B6B6F;font-weight:600}
+.cities{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.city{background:#fff;border:1px solid #E4E1DA;border-radius:12px;padding:12px 14px}
+.city b{font-family:'Anek Latin';font-size:18px;font-weight:700;display:block}.city small{color:#4A4F59}
+.jobs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.card{background:#fff;border:1px solid #E4E1DA;border-radius:12px;padding:14px}
+.pay{font-family:'Anek Latin';font-weight:800;font-size:21px;line-height:1.05}.pay small{font-family:'Mukta';font-weight:600;font-size:12px;color:#4A4F59;margin-left:3px}
+.mt{color:#4A4F59;font-size:13px}
+.auth{display:grid;grid-template-columns:1fr 1fr;min-height:420px}
+.form{padding:32px;display:grid;gap:12px;align-content:center;background:#fff}
+.fl label{display:block;font-weight:600;font-size:13.5px;margin-bottom:4px}
+.in{border:1.5px solid #8C877D;border-radius:10px;padding:11px 12px;color:#4A4F59;min-height:46px;box-sizing:border-box}
+.in.f2{border-color:#0B6B6F;box-shadow:0 0 0 3px #E3F1F1;color:#14161B}
+.btn{background:#0B6B6F;color:#fff;border-radius:10px;min-height:48px;display:grid;place-items:center;font-weight:700}
+.side{background:#0B6B6F;padding:32px;display:grid;align-content:center;gap:14px;color:#fff}
+.side .card{color:#14161B;border:0;box-shadow:0 12px 28px rgb(0 0 0 / 18%)}
+.badge{display:inline-block;font-size:12px;background:#FFF3CC;color:#5C4300;border-radius:999px;padding:1px 9px;font-weight:600;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="f">
+ <div class="top"><div class="logo"><span>H</span>Hireline</div><div class="nl"><span>Find jobs</span><span>For employers</span></div><span class="ghost">Sign in</span><span class="solid">Get started</span></div>
+ <div class="hero">
+  <h1 class="h1">Every job, <em>with the pay up front.</em></h1>
+  <p class="lead">Search jobs across India and beyond. See the salary before you click, and apply in a minute.</p>
+  <div class="sb"><span><i class="ti ti-search" aria-hidden="true"></i>Job title, skill or company</span><span><i class="ti ti-map-pin" aria-hidden="true"></i>City or Remote</span><b>Search</b></div>
+  <div class="pop">Popular: <span>Remote</span><span>Bengaluru</span><span>Internships</span><span>Pay shown only</span></div>
+ </div>
+ <div class="sec">
+  <div class="st"><b>Browse by city</b><span>All cities →</span></div>
+  <div class="cities"><div class="city"><b>Bengaluru</b><small>live count</small></div><div class="city"><b>Mumbai</b><small>live count</small></div><div class="city"><b>Pune</b><small>live count</small></div><div class="city"><b>Remote</b><small>live count</small></div></div>
+  <div class="st"><b>Latest jobs</b><span>See all →</span></div>
+  <div class="jobs">
+   <div class="card"><div class="pay">₹18–28 L<small>a year</small></div><b>Senior React Developer</b><div class="mt">Kaveri Labs · Bengaluru · Hybrid</div></div>
+   <div class="card"><div class="pay">AED 14–18k<small>a month</small></div><b>Data Analyst</b><div class="mt">Kaveri Labs · Dubai · On-site</div></div>
+   <div class="card"><div class="pay" style="color:#4A4F59;font-size:17px">Pay not shown</div><b>DevOps Engineer</b><div class="mt">Kaveri Labs · Remote</div></div>
+  </div>
+ </div>
+</div>
+<div class="f">
+ <div class="auth">
+  <div class="form">
+   <div class="logo"><span>H</span>Hireline</div>
+   <div class="an" style="font-weight:800;font-size:30px;line-height:1.1">Welcome back</div>
+   <div class="fl"><label>Email</label><div class="in f2">asha@example.com</div></div>
+   <div class="fl"><label>Password</label><div class="in">••••••••</div></div>
+   <div class="btn">Sign in</div>
+   <div class="mt">New here? <b style="color:#0B6B6F">Create a free account</b></div>
+  </div>
+  <div class="side">
+   <div class="an" style="font-weight:700;font-size:22px;line-height:1.2">The salary is on the card,<br>not hidden in an interview.</div>
+   <div class="card"><div class="pay">₹18–28 L<small>a year</small></div><b>Senior React Developer</b><div class="mt">Kaveri Labs · Bengaluru · Hybrid</div><span class="badge">Pay shown by employer</span></div>
+  </div>
+ </div>
+</div>
+</body>
+</html>
