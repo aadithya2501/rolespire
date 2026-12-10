@@ -28,7 +28,7 @@
   border-left: 3px solid var(--toast-fg);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
-  box-shadow: var(--shadow-3);
+  box-shadow: var(--shadow-overlay);
   font-size: var(--text-sm);
   pointer-events: auto;
   animation: toast-in var(--duration-base) var(--ease-standard);

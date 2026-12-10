@@ -34,3 +34,9 @@
   background: var(--color-danger-soft);
   color: var(--color-danger);
 }
+
+// Marigold tint with brown text: the "Pay shown by employer" mark (8.4:1).
+.signature {
+  background: var(--color-signature-soft);
+  color: var(--color-signature-text);
+}

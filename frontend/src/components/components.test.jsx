@@ -17,6 +17,12 @@ describe('Button', () => {
     expect(readStyles('Button/Button.module.scss')).toMatch(new RegExp(`^\\.${variant}\\s*\\{`, 'm'));
   });
 
+  it('has a signature badge tone (the "Pay shown by employer" mark)', () => {
+    const block = /^\.signature\s*\{([\s\S]*?)^\}/m.exec(readStyles('Badge/Badge.module.scss'))?.[1] ?? '';
+    expect(block).toContain('var(--color-signature-soft)');
+    expect(block).toContain('var(--color-signature-text)');
+  });
+
   it('draws the signature variant in marigold with ink text', () => {
     const block = /^\.signature\s*\{([\s\S]*?)^\}/m.exec(readStyles('Button/Button.module.scss'))?.[1] ?? '';
     expect(block).toContain('var(--color-signature)');
