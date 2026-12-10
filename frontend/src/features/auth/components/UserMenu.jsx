@@ -1,7 +1,7 @@
-import { useNavigate } from 'react-router';
 import { DropdownMenu, Icon } from '@/components';
 import { useAuth } from '../AuthProvider';
 import { dashboardPath } from '../roles';
+import { useSignOut } from '../useSignOut';
 import styles from './UserMenu.module.scss';
 
 export function initials(name = '') {
@@ -11,15 +11,8 @@ export function initials(name = '') {
 
 /** Avatar button with the account menu (Dashboard, Sign out). */
 export function UserMenu() {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
-
-  async function handleSignOut() {
-    // Leave any protected page first; otherwise the route guard would react to
-    // the signed-out state by redirecting to /login?next=… instead.
-    navigate('/', { replace: true });
-    await logout();
-  }
+  const { user } = useAuth();
+  const handleSignOut = useSignOut();
 
   return (
     <DropdownMenu

@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { matchPath, NavLink, useLocation, useMatches, useNavigate } from 'react-router';
+import { matchPath, NavLink, useLocation, useMatches } from 'react-router';
 import { Button, Icon, Sheet } from '@/components';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { initials } from '@/features/auth/components/UserMenu';
 import { VerifyEmailBanner } from '@/features/auth/components/VerifyEmailBanner';
+import { useSignOut } from '@/features/auth/useSignOut';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useTheme } from '@/hooks/useTheme';
 import { navFor } from './navigation';
@@ -36,8 +37,8 @@ function ThemeToggle({ className }) {
  *   showAction: false hides "Post a job" (no company yet).
  */
 export function AppShell({ children, subtitle, showAction = true }) {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
+  const leave = useSignOut();
   const { pathname } = useLocation();
   const isDesktop = useMediaQuery(DESKTOP);
   const hideTabs = useMatches().some((match) => match.handle?.hideTabs);
@@ -47,11 +48,9 @@ export function AppShell({ children, subtitle, showAction = true }) {
   const action = showAction ? nav.action : undefined;
   const inMore = nav.more.some((item) => matchPath({ path: item.to, end: false }, pathname));
 
-  async function signOut() {
+  function signOut() {
     setMoreOpen(false);
-    // Leave the protected page first, or its guard would send us to /login?next=….
-    navigate('/', { replace: true });
-    await logout();
+    return leave();
   }
 
   const content = (

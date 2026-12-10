@@ -10,7 +10,8 @@ describe('App shell', () => {
 
     renderApp('/');
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+    // '/' waits for the session check (signed-in people are sent to their home).
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(
       'Jobs across India, by city, pay and how you work',
     );
     expect(await screen.findByText('API online')).toBeInTheDocument();
@@ -29,7 +30,7 @@ describe('App shell', () => {
     const user = userEvent.setup();
     const router = renderApp('/');
 
-    await user.type(screen.getByLabelText('Job title or keyword'), 'React developer');
+    await user.type(await screen.findByLabelText('Job title or keyword'), 'React developer');
     await user.type(screen.getByLabelText('Location'), 'Pune');
     await user.click(screen.getByRole('button', { name: 'Search jobs' }));
 

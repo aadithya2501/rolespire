@@ -2,7 +2,7 @@ import { act, renderHook, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { COMPANY, jobsPage, REFERENCE_DATA } from '@/test/fixtures';
+import { COMPANY, jobsPage, makePublicJob, REFERENCE_DATA, searchPage } from '@/test/fixtures';
 import { EMPLOYER, mockApi, SEEKER, UNAUTHENTICATED } from '@/test/http';
 import { renderApp } from '@/test/renderApp';
 import { DESKTOP, PHONE, setViewport } from '@/test/viewport';
@@ -175,5 +175,64 @@ describe('Signed-in shell', () => {
     const main = screen.getByRole('main');
     expect(main).toContainElement(banner);
     expect(banner.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});
+
+describe('Which shell each page uses', () => {
+  const seeker = { 'GET auth/me': [200, { data: SEEKER }], 'GET reference-data': [200, { data: REFERENCE_DATA }] };
+
+  it('sends a signed-in job seeker from / to their home', async () => {
+    mockApi(seeker);
+    const router = renderApp('/');
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/seeker'));
+  });
+
+  it('shows guests the home page at /', async () => {
+    mockApi({ 'GET auth/me': UNAUTHENTICATED });
+    renderApp('/');
+
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Jobs across India');
+  });
+
+  it('opens job search inside the signed-in shell', async () => {
+    setViewport(DESKTOP);
+    mockApi({ ...seeker, 'GET jobs': [200, searchPage([])] });
+    renderApp('/jobs');
+
+    const nav = await screen.findByRole('navigation', { name: 'Main' });
+    expect(within(nav).getByRole('link', { name: 'Jobs' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.queryByRole('navigation', { name: 'Primary' })).not.toBeInTheDocument();
+  });
+
+  it('keeps the public header on For employers, even when signed in', async () => {
+    mockApi(seeker);
+    renderApp('/employers');
+
+    expect(await screen.findByRole('button', { name: 'Account menu for Asha Verma' })).toBeInTheDocument();
+    expect(within(screen.getByRole('navigation', { name: 'Primary' })).getByRole('link', { name: 'For employers' })).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument();
+  });
+
+  it('shows the employer their shell on the account page', async () => {
+    setViewport(DESKTOP);
+    mockApi({ 'GET auth/me': [200, { data: EMPLOYER }], 'GET reference-data': [200, { data: REFERENCE_DATA }] });
+    renderApp('/account');
+
+    const nav = await screen.findByRole('navigation', { name: 'Main' });
+    expect(within(nav).getByRole('link', { name: 'Overview' })).toHaveAttribute('href', '/employer');
+  });
+
+  it('hides the bottom tabs on the phone job page (its Apply bar goes there)', async () => {
+    setViewport(PHONE);
+    const job = makePublicJob();
+    mockApi({ ...seeker, [`GET jobs/${job.slug}`]: [200, { data: job }] });
+    renderApp(`/jobs/${job.slug}`);
+
+    expect(await screen.findByRole('heading', { level: 1, name: job.title })).toBeInTheDocument();
+    // In the signed-in shell (not the public header), with the tabs hidden.
+    expect(screen.queryByRole('navigation', { name: 'Primary' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Hireline home' })).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument();
   });
 });

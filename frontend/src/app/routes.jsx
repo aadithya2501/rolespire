@@ -1,10 +1,11 @@
 import { Outlet } from 'react-router';
 import { AppLayout } from './layouts/AppLayout';
+import { ShellSwitch } from './layouts/ShellSwitch';
 import { lazyRoute } from './lazyRoute';
 import { RouteError } from './RouteError';
 import { GuestOnly, RequireAuth } from '@/features/auth/guards';
 import { ROLES } from '@/features/auth/roles';
-import { HomePage } from '@/features/home/HomePage';
+import { HomeGate } from '@/features/home/HomeGate';
 import { SavedJobsProvider } from '@/features/jobs/SavedJobsProvider';
 import { CompanyPublicPage } from '@/features/jobs/pages/CompanyPublicPage';
 import { JobDetailPage } from '@/features/jobs/pages/JobDetailPage';
@@ -41,23 +42,30 @@ export const routes = [
     // Shown while a lazy chunk loads on the very first page view.
     hydrateFallbackElement: null,
     children: [
+      // Always the public layout: reached while signed out or from emails (spec 6.1).
       {
         element: <AppLayout />,
         children: [
-          { index: true, element: <HomePage /> },
-          // Public pages stay in the main bundle: they are where visitors land.
-          { path: 'jobs', element: <JobSearchPage /> },
-          { path: 'jobs/:slug', element: <JobDetailPage /> },
-          { path: 'companies/:slug', element: <CompanyPublicPage /> },
+          { index: true, element: <HomeGate /> },
           { path: 'employers', element: <EmployersPage /> },
-          // Opened from emails: work signed in or not.
           { path: 'verify-email', lazy: load(account, 'VerifyEmailPage') },
           { path: 'email/unsubscribe', lazy: load(account, 'UnsubscribePage') },
+          { path: '*', element: <NotFoundPage /> },
+        ],
+      },
+      // Open to everyone; inside the signed-in shell when signed in.
+      {
+        element: <ShellSwitch />,
+        children: [
+          // Public pages stay in the main bundle: they are where visitors land.
+          { path: 'jobs', element: <JobSearchPage /> },
+          // On phones the job page's Apply bar replaces the bottom tabs.
+          { path: 'jobs/:slug', element: <JobDetailPage />, handle: { hideTabs: true } },
+          { path: 'companies/:slug', element: <CompanyPublicPage /> },
           {
             element: <RequireAuth />,
             children: [{ path: 'account', lazy: load(account, 'AccountPage') }],
           },
-          { path: '*', element: <NotFoundPage /> },
         ],
       },
       // The signed-in areas bring their own shell (AppShell), so they sit outside AppLayout.

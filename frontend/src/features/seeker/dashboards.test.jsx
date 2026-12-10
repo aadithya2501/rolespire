@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { COMPANY, makePublicJob, REFERENCE_DATA } from '@/test/fixtures';
 import { EMPLOYER, mockApi, requestsTo, SEEKER, sentBody } from '@/test/http';
 import { renderApp } from '@/test/renderApp';
+import { DESKTOP, setViewport } from '@/test/viewport';
 
 const asSeeker = { 'GET auth/me': [200, { data: SEEKER }], 'GET reference-data': [200, { data: REFERENCE_DATA }] };
 const asEmployer = {
@@ -110,6 +111,7 @@ describe('account', () => {
       'PUT account/password': [200, { message: 'ok' }],
     });
     const user = userEvent.setup();
+    setViewport(DESKTOP); // the name shows in the rail's account block
     renderApp('/account');
 
     const name = await screen.findByLabelText('Name');
@@ -117,7 +119,7 @@ describe('account', () => {
     await user.type(name, 'Asha V');
     await user.click(screen.getByRole('button', { name: 'Save name' }));
     expect(await screen.findByText('Name updated.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Account menu for Asha V' })).toBeInTheDocument();
+    expect(within(screen.getByRole('complementary')).getByText('Asha V')).toBeInTheDocument();
 
     await user.type(screen.getByLabelText('Current password'), 'Password1');
     await user.type(screen.getByLabelText('New password'), 'NewPassword2');
