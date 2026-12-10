@@ -13,15 +13,23 @@ body {
   background: var(--color-bg);
 }
 
-// Bricolage's optical-size axis follows the font size automatically.
+// Headings in Anek Latin: heavy, slightly tight; h3 a step lighter.
 h1,
 h2,
 h3 {
   font-family: var(--font-display);
   font-weight: var(--weight-display);
-  font-optical-sizing: auto;
   line-height: var(--leading-tight);
   letter-spacing: -0.015em;
+}
+
+h3 {
+  font-weight: 700;
+}
+
+// Figures line up in lists of pay and dates.
+.tabular {
+  font-variant-numeric: tabular-nums;
 }
 
 h4,

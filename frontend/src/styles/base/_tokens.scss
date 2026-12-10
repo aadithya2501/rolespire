@@ -5,47 +5,59 @@
 // =============================================================================
 
 @mixin light-theme {
-  --color-bg: #faf8f5;
+  // Pay-first palette (spec §5.1). Contrast is checked by styles/tokens.contrast.test.js.
+  --color-bg: #faf9f6; // paper
   --color-surface: #ffffff;
-  --color-surface-muted: #f3f0ea;
-  --color-border: #e6e1d8;
-  --color-border-strong: #d4cdc1;
+  --color-surface-muted: #f2f0eb;
+  --color-border: #e4e1da; // decorative card edges
+  --color-border-strong: #8c877d; // control edges that must be seen (3:1+)
 
-  --color-text: #1a1917;
-  --color-text-muted: #5f5b53;
-  --color-text-subtle: #6b665d; // ≥ 4.5:1 on the page and card backgrounds (was 4:1)
+  --color-text: #14161b; // ink
+  --color-text-muted: #4a4f59;
+  --color-text-subtle: #5b606a;
 
-  --color-accent: #2e3a8c;
-  --color-accent-hover: #232d70;
-  --color-accent-soft: #e9ebf7;
+  --color-accent: #0b6b6f; // peacock: the only action colour
+  --color-accent-hover: #08575a;
+  --color-accent-soft: #e3f1f1;
   --color-on-accent: #ffffff;
 
-  --color-success: #1f7a4d;
+  // Marigold: the signature (search button, pay-shown mark). Never text on light.
+  --color-signature: #f5b301;
+  --color-signature-soft: #fff3cc;
+  --color-signature-text: #5c4300;
+  --color-on-signature: #14161b;
+
+  --color-success: #1e7a4c;
   --color-success-soft: #e3f2ea;
   --color-warning: #8a5a00;
   --color-warning-soft: #fbf0d9;
   --color-danger: #b42318;
   --color-danger-soft: #fbe6e4;
 
-  --color-focus: #4c5bd4;
-  --shadow-color: 30 25 15;
+  --color-focus: #0b6b6f;
+  --shadow-color: 20 22 27;
 }
 
 @mixin dark-theme {
-  --color-bg: #121214;
-  --color-surface: #1a1a1d;
-  --color-surface-muted: #222226;
-  --color-border: #2c2c31;
-  --color-border-strong: #3a3a40;
+  --color-bg: #0f1114;
+  --color-surface: #171a1f;
+  --color-surface-muted: #1f232a;
+  --color-border: #2a2f37;
+  --color-border-strong: #6b727e;
 
-  --color-text: #f2f0ec;
-  --color-text-muted: #a9a59d;
-  --color-text-subtle: #8d897f;
+  --color-text: #eef0f2;
+  --color-text-muted: #aeb4be;
+  --color-text-subtle: #9aa1ac;
 
-  --color-accent: #8fb0ff; // ink blue, readable on the dark ramp
-  --color-accent-hover: #a9c3ff;
-  --color-accent-soft: rgb(143 176 255 / 14%);
-  --color-on-accent: #101225;
+  --color-accent: #5cc3c3;
+  --color-accent-hover: #7fd3d3;
+  --color-accent-soft: rgb(92 195 195 / 14%);
+  --color-on-accent: #0f1114;
+
+  --color-signature: #f5b301;
+  --color-signature-soft: rgb(245 179 1 / 16%);
+  --color-signature-text: #f5c94a;
+  --color-on-signature: #14161b;
 
   --color-success: #5cc48f;
   --color-success-soft: rgb(92 196 143 / 14%);
@@ -54,7 +66,7 @@
   --color-danger: #f08a80;
   --color-danger-soft: rgb(240 138 128 / 14%);
 
-  --color-focus: #a9c3ff;
+  --color-focus: #5cc3c3;
   --shadow-color: 0 0 0;
 }
 
@@ -63,28 +75,27 @@
 
   color-scheme: light;
 
-  // Typography
-  // Figtree for all reading (large x-height, open shapes, distinct l/I/1);
-  // Bricolage Grotesque only for headings and salary figures.
-  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Bricolage Grotesque Variable', 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+  // Typography (spec §5.2): Mukta for reading, Anek Latin for headings and pay.
+  --font-sans: 'Mukta', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Anek Latin Variable', 'Mukta', ui-sans-serif, system-ui, sans-serif;
   // System monospace (no download); not used for reading text.
   --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
 
-  // Display weight for headings and the salary figure.
-  --weight-display: 600;
+  // Display weight for headings and pay figures.
+  --weight-display: 800;
 
-  // Modular type scale (ratio 1.25)
+  // Type scale (spec §5.2): 13 / 14 / 16 / 18 / 20 / 24 / 30 / 38 / display
   --text-xs: 0.8125rem; // 13px: the smallest text anywhere, for readability
-  --text-sm: 0.875rem;
-  --text-md: 1rem;
-  --text-lg: 1.25rem;
-  --text-xl: 1.5625rem;
-  --text-2xl: 1.953rem;
-  --text-3xl: 2.441rem;
-  --text-4xl: clamp(2.441rem, 1.6rem + 3.5vw, 3.815rem);
+  --text-sm: 0.875rem; // 14
+  --text-md: 1rem; // 16, body
+  --text-lg: 1.125rem; // 18
+  --text-xl: 1.25rem; // 20
+  --text-2xl: 1.5rem; // 24
+  --text-3xl: 1.875rem; // 30
+  --text-3xl-plus: 2.375rem; // 38
+  --text-4xl: clamp(2.375rem, 5vw, 3.5rem); // display
 
-  --leading-tight: 1.15;
+  --leading-tight: 1.1;
   --leading-snug: 1.35;
   --leading-normal: 1.6;
 
@@ -100,19 +111,21 @@
   --space-9: 6rem;
 
   // Shape
-  --radius-sm: 8px; // controls: buttons, inputs, rows
-  --radius-md: 12px;
+  --radius-sm: 10px; // controls: buttons, inputs, rows
+  --radius-md: 14px; // cards, panes
   --radius-pill: 999px;
   --border-hairline: 1px solid var(--color-border);
 
-  // Elevation (3 levels)
-  --shadow-1: 0 1px 2px rgb(var(--shadow-color) / 6%);
-  --shadow-2: 0 2px 4px rgb(var(--shadow-color) / 4%), 0 8px 24px rgb(var(--shadow-color) / 8%);
-  --shadow-3: 0 4px 8px rgb(var(--shadow-color) / 6%), 0 24px 48px rgb(var(--shadow-color) / 14%);
+  // Depth: borders, not shadows. One shadow for overlays (menus, sheets, dialogs, toasts);
+  // --shadow-1/2 stay as aliases for components still being migrated.
+  --shadow-overlay: 0 4px 8px rgb(var(--shadow-color) / 6%), 0 16px 40px rgb(var(--shadow-color) / 16%);
+  --shadow-1: none;
+  --shadow-2: var(--shadow-overlay);
+  --shadow-3: var(--shadow-overlay);
 
   // Motion
   --duration-fast: 150ms;
-  --duration-base: 250ms;
+  --duration-base: 200ms;
   --ease-standard: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   // Layout
