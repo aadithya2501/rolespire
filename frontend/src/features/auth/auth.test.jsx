@@ -40,7 +40,7 @@ describe('route guards', () => {
     const router = renderApp('/employer');
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/seeker'));
-    expect(await screen.findByRole('heading', { level: 1, name: 'Overview' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: /^Good (morning|afternoon|evening), Asha$/ })).toBeInTheDocument();
   });
 
   it('keeps signed-in users away from the login page', async () => {

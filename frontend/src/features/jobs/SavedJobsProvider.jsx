@@ -83,7 +83,7 @@ export function SavedJobsProvider({ children }) {
   const unsave = useCallback((jobId) => change(jobId, false, ids.has(jobId)), [change, ids]);
 
   const value = useMemo(
-    () => ({ enabled: seekerId !== null, isSaved: (id) => ids.has(id), toggle, unsave }),
+    () => ({ enabled: seekerId !== null, isSaved: (id) => ids.has(id), count: ids.size, toggle, unsave }),
     [seekerId, ids, toggle, unsave],
   );
 

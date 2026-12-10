@@ -109,8 +109,27 @@ a.title:hover {
 }
 
 .when {
+  align-self: flex-start;
   font-size: var(--text-xs);
   color: var(--color-text-muted);
+}
+
+// The four-step bar under an application row, and on its page.
+.steps {
+  max-width: 28rem;
+  margin-top: var(--space-3);
+}
+
+.ended {
+  margin-top: var(--space-2);
+}
+
+.progress {
+  max-width: 36rem;
+
+  &:empty {
+    display: none;
+  }
 }
 
 .fileIcon {

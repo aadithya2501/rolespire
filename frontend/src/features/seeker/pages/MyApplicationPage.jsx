@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { fetchMyApplication, withdrawApplication } from '@/api/seeker';
-import { Alert, Button, ConfirmDialog, Icon, Skeleton, useToast } from '@/components';
+import { Alert, Button, ConfirmDialog, Icon, ProgressSteps, Skeleton, useToast } from '@/components';
 import { ApplicationStatusBadge } from '@/components/Badge/ApplicationStatusBadge';
 import { Timeline } from '@/components/Timeline/Timeline';
 import { useFetch } from '@/hooks/useFetch';
@@ -79,6 +79,11 @@ export function MyApplicationPage() {
         </div>
         <ApplicationStatusBadge status={application.status} label={application.status_label} />
       </header>
+
+      {/* Where it is on the four steps (nothing once it has ended: the badge says how). */}
+      <div className={styles.progress}>
+        <ProgressSteps status={application.status} />
+      </div>
 
       <div className={styles.detailGrid}>
         <section className={styles.card} aria-labelledby="progress-title">

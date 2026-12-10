@@ -19,9 +19,10 @@ export function isNewToday(job, now = Date.now()) {
  * card is one link. With `onSelect` (the desktop split view) a plain click
  * selects the job instead of leaving the list; modified clicks still open it.
  *
- * @param {{ job: object, headingLevel?: number, selected?: boolean, onSelect?: (job: object) => void }} props
+ * @param {{ job: object, headingLevel?: number, selected?: boolean, onSelect?: (job: object) => void,
+ *   extraTag?: string }} props  extraTag: one more tag, e.g. "Matches React" on the seeker home
  */
-export function JobCard({ job, headingLevel = 3, selected = false, onSelect }) {
+export function JobCard({ job, headingLevel = 3, selected = false, onSelect, extraTag }) {
   const Heading = `h${headingLevel}`;
   // jobPlace already says "Remote" for remote jobs.
   const meta = [job.company.name, jobPlace(job), job.work_mode !== 'remote' ? job.work_mode_label : null]
@@ -52,6 +53,7 @@ export function JobCard({ job, headingLevel = 3, selected = false, onSelect }) {
       <ul className={styles.tags} role="list">
         {isNewToday(job) && <li className={styles.new}>New today</li>}
         {job.employment_type_label && <li>{job.employment_type_label}</li>}
+        {extraTag && <li>{extraTag}</li>}
       </ul>
       {/* Above the card-wide link overlay, so it stays clickable. */}
       <div className={styles.save}>

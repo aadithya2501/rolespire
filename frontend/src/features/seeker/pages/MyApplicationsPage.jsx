@@ -1,18 +1,19 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { fetchMyApplications } from '@/api/seeker';
-import { Alert, Button, Skeleton, Tabs } from '@/components';
+import { Alert, Button, ProgressSteps, Skeleton, stageIndex, Tabs } from '@/components';
 import { ApplicationStatusBadge } from '@/components/Badge/ApplicationStatusBadge';
 import { useFetch } from '@/hooks/useFetch';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { formatRelativeTime } from '@/lib/format';
 import styles from '../Seeker.module.scss';
 
-const CLOSED = new Set(['hired', 'rejected', 'withdrawn']);
+// Ended: hired, not selected or withdrawn (no step on the four-step bar).
+const isClosed = (application) => stageIndex(application.status) < 0;
 
 const FILTERS = [
-  { value: 'active', label: 'Active', test: (application) => !CLOSED.has(application.status) },
-  { value: 'closed', label: 'Closed', test: (application) => CLOSED.has(application.status) },
+  { value: 'active', label: 'Active', test: (application) => !isClosed(application) },
+  { value: 'closed', label: 'Closed', test: isClosed },
   { value: 'all', label: 'All', test: () => true },
 ];
 
@@ -73,11 +74,18 @@ export function MyApplicationsPage() {
                   {application.job.title}
                 </Link>
                 <p className={styles.meta}>{application.job.company_name}</p>
+                {/* Active: where it is on the four steps. Closed: how it ended. */}
+                {isClosed(application) ? (
+                  <p className={styles.ended}>
+                    <ApplicationStatusBadge status={application.status} label={application.status_label} />
+                  </p>
+                ) : (
+                  <div className={styles.steps}>
+                    <ProgressSteps status={application.status} />
+                  </div>
+                )}
               </div>
-              <div className={styles.status}>
-                <ApplicationStatusBadge status={application.status} label={application.status_label} />
-                <span className={styles.when}>Updated {formatRelativeTime(application.updated_at)}</span>
-              </div>
+              <span className={styles.when}>Updated {formatRelativeTime(application.updated_at)}</span>
             </li>
           ))}
         </ul>

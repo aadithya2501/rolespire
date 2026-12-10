@@ -25,7 +25,7 @@ const EMPTY_PROFILE = {
 };
 
 describe('job seeker overview', () => {
-  it('shows counts, employer updates, what to finish and matching jobs', async () => {
+  it('shows your applications, employer updates, the next profile step and matching jobs', async () => {
     mockApi({
       ...asSeeker,
       'GET seeker/overview': [200, { data: {
@@ -37,15 +37,39 @@ describe('job seeker overview', () => {
     });
     renderApp('/seeker');
 
-    expect(await screen.findByRole('link', { name: /Interviews/ })).toHaveTextContent('1');
+    expect(await screen.findByRole('heading', { level: 1, name: /^Good (morning|afternoon|evening), Asha$/ })).toBeInTheDocument();
+    expect(screen.getByRole('search')).toBeInTheDocument();
+    expect(within(await screen.findByRole('region', { name: /Your applications/ })).getByText('3 active')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Senior React Developer.*Panel on 12 Dec/ })).toHaveAttribute('href', '/seeker/applications/501');
     expect(screen.getByRole('progressbar', { name: 'Profile completeness' })).toHaveAttribute('aria-valuenow', '40');
     expect(screen.getByRole('link', { name: /Add skills/ })).toHaveAttribute('href', '/seeker/profile');
     expect(screen.queryByRole('link', { name: /Add resume/ })).not.toBeInTheDocument(); // done
-    expect(screen.getByRole('link', { name: /Frontend Engineer.*Matches React/ })).toHaveAttribute('href', '/jobs/frontend-7');
+    const match = screen.getByRole('link', { name: 'Frontend Engineer' });
+    expect(match).toHaveAttribute('href', '/jobs/frontend-7');
+    expect(within(match.closest('article')).getByText('Matches React')).toBeInTheDocument();
 
     const sections = screen.getByRole('navigation', { name: 'Main' });
     expect(within(sections).getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+  });
+});
+
+describe('job seeker home: your applications', () => {
+  it('shows active applications with their progress, Interview current', async () => {
+    mockApi({
+      ...asSeeker,
+      'GET seeker/overview': [200, { data: { counts: { active: 1, interview: 1, offered: 0, closed: 0 }, recent_updates: [], checklist: checklist(['headline', 'skills', 'location', 'bio', 'resume']), jobs_for_you: [] } }],
+      'GET seeker/applications': [200, { data: [
+        { id: 501, status: 'interview', status_label: 'Interview', job: { id: 1, slug: 'a', title: 'Senior React Developer', company_name: 'Kaveri Labs' }, applied_at: '2026-12-01T10:00:00Z', updated_at: '2026-12-05T10:00:00Z' },
+        { id: 502, status: 'rejected', status_label: 'Not selected', job: { id: 2, slug: 'b', title: 'Data Analyst', company_name: 'Kaveri Labs' }, applied_at: '2026-12-01T10:00:00Z', updated_at: '2026-12-05T10:00:00Z' },
+      ] }],
+    });
+    renderApp('/seeker');
+
+    const tile = await screen.findByRole('region', { name: /Your applications/ });
+    expect(await within(tile).findByRole('link', { name: 'Senior React Developer' })).toHaveAttribute('href', '/seeker/applications/501');
+    const progress = within(tile).getByRole('list', { name: 'Application progress' });
+    expect(within(progress).getByText('Interview').closest('li')).toHaveAttribute('aria-current', 'step');
+    expect(within(tile).queryByText('Data Analyst')).not.toBeInTheDocument(); // closed ones stay on the list page
   });
 });
 

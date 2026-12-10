@@ -133,11 +133,18 @@ describe('job seeker area', () => {
     const user = userEvent.setup();
     renderApp('/seeker/applications');
 
-    expect(await screen.findByRole('link', { name: 'Senior React Developer' })).toHaveAttribute('href', '/seeker/applications/501');
+    const active = await screen.findByRole('link', { name: 'Senior React Developer' });
+    expect(active).toHaveAttribute('href', '/seeker/applications/501');
     expect(screen.queryByText('Data Analyst')).not.toBeInTheDocument();
+    // Active rows show the four-step bar.
+    const row = active.closest('li');
+    expect(within(within(row).getByRole('list', { name: 'Application progress' })).getByText('Interview').closest('li')).toHaveAttribute('aria-current', 'step');
 
     await user.click(screen.getByRole('tab', { name: /Closed/ }));
-    expect(screen.getByRole('link', { name: 'Data Analyst' })).toBeInTheDocument();
+    const closed = screen.getByRole('link', { name: 'Data Analyst' }).closest('li');
+    // Closed rows show where it ended instead.
+    expect(within(closed).getByText('Not selected')).toBeInTheDocument();
+    expect(within(closed).queryByRole('list', { name: 'Application progress' })).not.toBeInTheDocument();
   });
 
   it('shows the timeline with employer messages and withdraws after confirming', async () => {
@@ -151,6 +158,9 @@ describe('job seeker area', () => {
     renderApp('/seeker/applications/501');
 
     const timeline = await screen.findByRole('list', { name: 'Application history' });
+    // The four-step bar sits above the history.
+    const progress = screen.getByRole('list', { name: 'Application progress' });
+    expect(progress.compareDocumentPosition(timeline) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // The detail page belongs to the Applications section, for screen readers too.
     const sections = screen.getByRole('navigation', { name: 'Main' });
     expect(within(sections).getByRole('link', { name: 'Applications' })).toHaveAttribute('aria-current', 'page');
