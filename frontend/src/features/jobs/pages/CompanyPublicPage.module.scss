@@ -43,9 +43,17 @@
     font-size: var(--text-xl);
   }
 
-  ul {
+  // Only the list itself: the cards have lists of their own (tags).
+  > ul {
     display: grid;
     gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @include from(md) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 }
 

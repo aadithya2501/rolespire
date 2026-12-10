@@ -1,76 +1,10 @@
+@use 'abstracts' as *;
+
 // =============================================================================
 // Design tokens — exposed as CSS custom properties so themes switch at runtime.
 // Light theme is the default. Dark theme applies when the OS prefers dark and
 // the user has not chosen light, or when <html data-theme="dark"> is set.
-// =============================================================================
-
-@mixin light-theme {
-  // Pay-first palette (spec §5.1). Contrast is checked by styles/tokens.contrast.test.js.
-  --color-bg: #faf9f6; // paper
-  --color-surface: #ffffff;
-  --color-surface-muted: #f2f0eb;
-  --color-border: #e4e1da; // decorative card edges
-  --color-border-strong: #8c877d; // control edges that must be seen (3:1+)
-
-  --color-text: #14161b; // ink
-  --color-text-muted: #4a4f59;
-  --color-text-subtle: #5b606a;
-
-  --color-accent: #0b6b6f; // peacock: the only action colour
-  --color-accent-hover: #08575a;
-  --color-accent-soft: #e3f1f1;
-  --color-on-accent: #ffffff;
-
-  // Marigold: the signature (search button, pay-shown mark). Never text on light.
-  --color-signature: #f5b301;
-  --color-signature-soft: #fff3cc;
-  --color-signature-text: #5c4300;
-  --color-on-signature: #14161b;
-
-  --color-success: #1e7a4c;
-  --color-success-soft: #e3f2ea;
-  --color-warning: #8a5a00;
-  --color-warning-soft: #fbf0d9;
-  --color-danger: #b42318;
-  --color-danger-soft: #fbe6e4;
-  --color-on-danger: #ffffff;
-
-  --color-focus: #0b6b6f;
-  --shadow-color: 20 22 27;
-}
-
-@mixin dark-theme {
-  --color-bg: #0f1114;
-  --color-surface: #171a1f;
-  --color-surface-muted: #1f232a;
-  --color-border: #2a2f37;
-  --color-border-strong: #6b727e;
-
-  --color-text: #eef0f2;
-  --color-text-muted: #aeb4be;
-  --color-text-subtle: #9aa1ac;
-
-  --color-accent: #5cc3c3;
-  --color-accent-hover: #7fd3d3;
-  --color-accent-soft: rgb(92 195 195 / 14%);
-  --color-on-accent: #0f1114;
-
-  --color-signature: #f5b301;
-  --color-signature-soft: rgb(245 179 1 / 16%);
-  --color-signature-text: #f5c94a;
-  --color-on-signature: #14161b;
-
-  --color-success: #5cc48f;
-  --color-success-soft: rgb(92 196 143 / 14%);
-  --color-warning: #e6b450;
-  --color-warning-soft: rgb(230 180 80 / 14%);
-  --color-danger: #f08a80;
-  --color-danger-soft: rgb(240 138 128 / 14%);
-  --color-on-danger: #0f1114; // dark text: white on light red is 2.4:1
-
-  --color-focus: #5cc3c3;
-  --shadow-color: 0 0 0;
-}
+// =
 
 :root {
   @include light-theme;

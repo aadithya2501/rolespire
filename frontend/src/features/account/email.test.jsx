@@ -83,6 +83,17 @@ describe('confirming your email', () => {
   });
 });
 
+describe('an incomplete confirmation link', () => {
+  it('says so in plain words and sends nothing', async () => {
+    const api = mockApi({ 'GET auth/me': UNAUTHENTICATED });
+    renderApp('/verify-email');
+
+    expect(await screen.findByText(/This link is incomplete/)).toBeInTheDocument();
+    expect(screen.queryByText(/could not be found/)).not.toBeInTheDocument();
+    expect(api.mock.calls.some(([url]) => String(url).includes('email/verify'))).toBe(false);
+  });
+});
+
 describe('email settings', () => {
   it('switches an email on and off, and keeps account emails always on', async () => {
     const api = mockApi({

@@ -1,12 +1,25 @@
-import { Link, Outlet } from 'react-router';
+import { Outlet } from 'react-router';
+import { Logo } from '@/app/layouts/SiteHeader';
+import { PayLine } from '@/components';
 import { APP_NAME } from '@/config';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import styles from './AuthLayout.module.scss';
 
+/** A job as the cards show it, for the side panel (decorative, not a link). */
+const EXAMPLE = {
+  title: 'Senior React Developer',
+  meta: 'Kaveri Labs · Bengaluru · Hybrid',
+  salary: { min: 1800000, max: 2800000, currency: 'INR', period: 'year' },
+};
+
 /**
- * Split-screen shell for sign-in flows: form on the left, editorial panel
- * (pure CSS, no images) on the right from the `lg` breakpoint.
+ * Sign-in flows (spec 6.2, sample 03): the form on the left and, from 1024px,
+ * a peacock panel with the product's promise and an example card. Phones get
+ * the form alone.
  */
 export function AuthLayout() {
+  const isDesktop = useMediaQuery('(min-width: 64rem)');
+
   return (
     <div className={styles.layout}>
       <a href="#auth-main" className="skip-link">
@@ -14,12 +27,7 @@ export function AuthLayout() {
       </a>
 
       <div className={styles.formSide}>
-        <Link to="/" className={styles.brand}>
-          <span className={styles.mark} aria-hidden="true">
-            H
-          </span>
-          {APP_NAME}
-        </Link>
+        <Logo className={styles.brand} />
 
         <main id="auth-main" className={styles.main}>
           <Outlet />
@@ -28,25 +36,19 @@ export function AuthLayout() {
         <p className={styles.legal}>© {new Date().getFullYear()} {APP_NAME}</p>
       </div>
 
-      <aside className={styles.panel} aria-hidden="true">
-        <div className={styles.panelContent}>
-          <p className={styles.statement}>Jobs across India, by city, pay and how you work</p>
-          <ul className={styles.stats} role="list">
-            <li>
-              <strong>Any currency</strong>
-              <span>Salaries in rupees or what the job pays in</span>
-            </li>
-            <li>
-              <strong>One profile</strong>
-              <span>Upload your resume once</span>
-            </li>
-            <li>
-              <strong>Clear status</strong>
-              <span>From applied to offer</span>
-            </li>
-          </ul>
-        </div>
-      </aside>
+      {isDesktop && (
+        <aside className={styles.panel} aria-hidden="true">
+          <div className={styles.panelContent}>
+            <p className={styles.statement}>The salary is on the card, not hidden in an interview.</p>
+            <div className={styles.card}>
+              <PayLine job={EXAMPLE} />
+              <p className={styles.cardTitle}>{EXAMPLE.title}</p>
+              <p className={styles.cardMeta}>{EXAMPLE.meta}</p>
+              <span className={styles.badge}>Pay shown by employer</span>
+            </div>
+          </div>
+        </aside>
+      )}
     </div>
   );
 }

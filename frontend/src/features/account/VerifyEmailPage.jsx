@@ -15,8 +15,12 @@ export function VerifyEmailPage() {
   const toast = useToast();
   const [result, setResult] = useState({ key: null, status: 'pending', message: null, confirmed: null });
   const key = params.toString();
+  // A link cut short (copied in part, or opened without its details) can't be
+  // confirmed; say so instead of asking the server.
+  const incomplete = !params.get('id') || !params.get('hash');
 
   useEffect(() => {
+    if (incomplete) return undefined;
     let cancelled = false;
     const link = new URLSearchParams(key);
     verifyEmail({
@@ -31,7 +35,7 @@ export function VerifyEmailPage() {
     return () => {
       cancelled = true;
     };
-  }, [key]);
+  }, [key, incomplete]);
 
   // Signed in as the confirmed person: drop the reminder straight away. The
   // account often loads after the confirmation (this page is a fresh load).
@@ -48,7 +52,10 @@ export function VerifyEmailPage() {
     }
   }
 
-  const status = result.key === key ? result.status : 'pending';
+  const status = incomplete ? 'failed' : result.key === key ? result.status : 'pending';
+  const message = incomplete
+    ? 'This link is incomplete. Open the newest confirmation email we sent, or ask for a new link.'
+    : result.message;
 
   return (
     <div className={`container ${styles.page}`}>
@@ -69,7 +76,7 @@ export function VerifyEmailPage() {
       {status === 'failed' && (
         <>
           <Alert tone="danger" title="We couldn’t confirm your email">
-            {result.message}
+            {message}
           </Alert>
           {user && !user.email_verified ? (
             <Button onClick={resend}>Send a new link</Button>

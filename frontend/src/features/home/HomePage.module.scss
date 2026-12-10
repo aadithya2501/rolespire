@@ -164,7 +164,7 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  li {
+  > li {
     display: grid; // cards fill the row height
   }
 }

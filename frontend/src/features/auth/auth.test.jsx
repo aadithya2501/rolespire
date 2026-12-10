@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { EMPLOYER, mockApi, SEEKER, sentBody, UNAUTHENTICATED } from '@/test/http';
 import { renderApp } from '@/test/renderApp';
+import { DESKTOP, PHONE, setViewport } from '@/test/viewport';
 
 describe('session restore', () => {
   it('shows the account menu when a session exists', async () => {
@@ -248,5 +249,25 @@ describe('user menu', () => {
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
     expect(trigger).toHaveFocus();
+  });
+});
+
+describe('sign-in layout', () => {
+  it('shows the pay promise beside the form on desktop', async () => {
+    setViewport(DESKTOP);
+    mockApi({ 'GET auth/me': UNAUTHENTICATED });
+    renderApp('/login');
+
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
+    expect(screen.getByText(/The salary is on the card/)).toBeInTheDocument();
+  });
+
+  it('shows only the form on phones', async () => {
+    setViewport(PHONE);
+    mockApi({ 'GET auth/me': UNAUTHENTICATED });
+    renderApp('/login');
+
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
+    expect(screen.queryByText(/The salary is on the card/)).not.toBeInTheDocument();
   });
 });

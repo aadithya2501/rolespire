@@ -10,7 +10,7 @@ import { contrastRatio, flatten, parseThemeTokens } from '@/lib/contrast';
  * tokens (dark-mode tints) are measured as they appear over a surface.
  */
 // Tests run from the frontend folder (jsdom has no file: module URLs).
-const scss = readFileSync(resolve(process.cwd(), 'src/styles/base/_tokens.scss'), 'utf8');
+const scss = readFileSync(resolve(process.cwd(), 'src/styles/abstracts/_themes.scss'), 'utf8');
 const themes = parseThemeTokens(scss);
 
 // [foreground token, background token, minimum ratio, background drawn over]
@@ -40,6 +40,8 @@ const PAIRS = [
   ['on-danger', 'danger', 4.5],
   ['success', 'success-soft', 4.5, 'surface'],
   ['accent', 'accent-soft', 4.5, 'bg'],
+  // The sign-in panel's text.
+  ['on-panel', 'panel', 4.5],
 ];
 
 it('refuses to measure a see-through colour without knowing what is behind it', () => {
