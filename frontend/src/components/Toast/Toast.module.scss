@@ -3,7 +3,8 @@
 .region {
   position: fixed;
   right: var(--space-4);
-  bottom: var(--space-4);
+  // Above any bottom bar (phone tabs, the job page's Apply bar).
+  bottom: calc(var(--space-4) + var(--bottom-bar, 0px));
   left: var(--space-4);
   z-index: 100;
   display: grid;

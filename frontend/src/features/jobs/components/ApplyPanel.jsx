@@ -130,9 +130,12 @@ function ApplyForm({ job, onApplied, onCancel }) {
 /**
  * Apply area on the job page. What it shows depends on who is looking:
  * visitors are asked to sign in, employers see nothing to do, job seekers
- * apply (or see where their application stands).
+ * apply (or see where their application stands). `compact` is the phone's
+ * bottom bar: the one action, without the notes.
+ *
+ * @param {{ job: object, viewerApplication: object|null, compact?: boolean }} props
  */
-export function ApplyPanel({ job, viewerApplication }) {
+export function ApplyPanel({ job, viewerApplication, compact = false }) {
   const { status, user } = useAuth();
   const location = useLocation();
   const [open, setOpen] = useState(false);
@@ -140,10 +143,22 @@ export function ApplyPanel({ job, viewerApplication }) {
   const application = applied ?? viewerApplication;
 
   if (!job.is_open && !application) {
+    if (compact) return <p className={styles.barNote}>This job is no longer accepting applications.</p>;
     return <Alert tone="warning">This job is no longer accepting applications.</Alert>;
   }
 
   if (application) {
+    if (compact) {
+      // Where it stands, and the way to it, in one tap.
+      return (
+        <div className={styles.barApplied}>
+          <ApplicationStatusBadge status={application.status} label={application.status_label} />
+          <Button to={`/seeker/applications/${application.id}`} variant="secondary" size="sm">
+            View your application
+          </Button>
+        </div>
+      );
+    }
     return (
       <div className={styles.panel}>
         <div className={styles.appliedRow}>
@@ -159,6 +174,13 @@ export function ApplyPanel({ job, viewerApplication }) {
 
   if (status !== 'authenticated') {
     const next = encodeURIComponent(location.pathname);
+    if (compact) {
+      return (
+        <Button to={`/login?next=${next}`} block isLoading={status === 'loading'}>
+          Sign in to apply
+        </Button>
+      );
+    }
     return (
       <div className={styles.panel}>
         <Button to={`/login?next=${next}`} block isLoading={status === 'loading'}>
@@ -172,10 +194,11 @@ export function ApplyPanel({ job, viewerApplication }) {
   }
 
   if (user.role !== ROLES.SEEKER) {
-    return <p className={styles.note}>Applications are open to job seeker accounts.</p>;
+    return <p className={compact ? styles.barNote : styles.note}>Applications are open to job seeker accounts.</p>;
   }
 
   if (!user.email_verified) {
+    if (compact) return <p className={styles.barNote}>Confirm your email to apply. We sent a link to {user.email}.</p>;
     return (
       <p className={styles.note}>
         Confirm your email to apply. We sent a link to {user.email}; the banner at the top of the page can send it again.
@@ -186,9 +209,9 @@ export function ApplyPanel({ job, viewerApplication }) {
   return (
     <div className={styles.panel}>
       <Button block onClick={() => setOpen(true)}>
-        Apply now
+        Apply in 1 minute
       </Button>
-      <p className={styles.note}>Takes a minute. Your saved resume is ready to send.</p>
+      {!compact && <p className={styles.note}>Your saved resume is ready to send.</p>}
 
       <Sheet open={open} title={`Apply to ${job.company.name}`} onClose={() => setOpen(false)}>
         {open && (

@@ -175,6 +175,8 @@ $tab-bar-height: 3.75rem; // 60px: 46px+ tabs plus breathing room
 
 // Focused elements must never hide behind the tab bar (WCAG 2.4.11).
 :global(html):has(.withTabs) {
+  --bottom-bar: calc(#{$tab-bar-height} + env(safe-area-inset-bottom)); // toasts sit above the tabs
+
   scroll-padding-bottom: calc(#{$tab-bar-height} + env(safe-area-inset-bottom) + var(--space-4));
 }
 

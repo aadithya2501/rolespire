@@ -79,7 +79,7 @@ describe('confirming your email', () => {
     renderApp(`/jobs/${job.slug}`);
 
     expect(await screen.findByText(/Confirm your email to apply\. We sent a link/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Apply now' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Apply in 1 minute' })).not.toBeInTheDocument();
   });
 });
 

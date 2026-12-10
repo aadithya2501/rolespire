@@ -1,76 +1,31 @@
-import { useMemo } from 'react';
 import { Link, useParams } from 'react-router';
 import { fetchJob } from '@/api/jobs';
 import { Button, Icon, Skeleton } from '@/components';
 import { useFetch } from '@/hooks/useFetch';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { usePageTitle } from '@/hooks/usePageTitle';
-import { formatDateline } from '@/lib/format';
-import { jobPlace } from '@/lib/locations';
-import { sanitizeHtml } from '@/lib/sanitizeHtml';
-import { ApplyPanel } from '../components/ApplyPanel';
-import { SaveJobButton } from '../components/SaveJobButton';
-import { CompanyMark } from '../components/CompanyMark';
-import { jobSalary } from '@/lib/pay';
+import { JobActionsBar } from '../components/JobActionsBar';
 import { JobCard } from '../components/JobCard';
+import { JobDetails } from '../components/JobDetails';
 import styles from './JobDetailPage.module.scss';
 
-const SALARY_PERIODS = { year: 'per year', month: 'per month', hour: 'per hour' };
-
-function FactSheet({ job, viewerApplication }) {
-  const salary = jobSalary(job);
-  const facts = [
-    ['Job type', job.employment_type_label],
-    ['Work mode', job.work_mode_label],
-    ['Experience', job.experience_level_label],
-    ['Location', jobPlace(job)],
-    ['Industry', job.industry?.name],
-  ].filter(([, value]) => value);
-
-  return (
-    <aside className={styles.facts} aria-label="Job summary">
-      <div className={styles.salaryBlock}>
-        <p className={styles.factLabel}>Salary</p>
-        {salary ? (
-          <>
-            <p className={styles.salary}>{salary}</p>
-            {/* "LPA" already says per year; other formats carry a short suffix. */}
-            {job.salary.currency !== 'INR' && <p className={styles.salaryNote}>{SALARY_PERIODS[job.salary.period]}</p>}
-          </>
-        ) : (
-          <p className={styles.noSalary}>Not disclosed</p>
-        )}
-      </div>
-
-      <dl className={styles.factList}>
-        {facts.map(([label, value]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <ApplyPanel key={job.id} job={job} viewerApplication={viewerApplication} />
-      <SaveJobButton job={job} variant="full" />
-    </aside>
-  );
-}
-
+/**
+ * One job (spec 6.2, sample 02). On phones and tablets Save and Apply sit in
+ * a bar at the bottom (the route hides the shell's tabs for it); on desktop
+ * they sit under the pay.
+ */
 export function JobDetailPage() {
   const { slug } = useParams();
+  const isDesktop = useMediaQuery('(min-width: 64rem)');
   const { data, error } = useFetch((signal) => fetchJob(slug, { signal }), slug);
   // useFetch keeps the previous result while the next slug loads; showing it
   // under the new URL would display the wrong job, so treat it as loading.
   const isCurrent = data?.data?.slug === slug;
   const job = isCurrent ? data.data : null;
   const related = isCurrent ? (data.more_from_company ?? []) : [];
+  const viewerApplication = isCurrent ? (data.viewer_application ?? null) : null;
 
   usePageTitle(job ? `${job.title} at ${job.company.name}` : error?.status === 404 ? 'Job not found' : 'Job');
-
-  // The server already sanitised this; cleaning it again here means a bug in
-  // one place can't turn into script injection on its own.
-  const rawDescription = job?.description ?? '';
-  const description = useMemo(() => (rawDescription ? sanitizeHtml(rawDescription) : ''), [rawDescription]);
 
   if (error) {
     return (
@@ -87,11 +42,10 @@ export function JobDetailPage() {
   if (!job) {
     return (
       <div className={`container ${styles.page}`} aria-busy="true">
-        <Skeleton height="2.5rem" width="60%" />
-        <div className={styles.layout}>
-          <Skeleton height="24rem" radius="12px" />
-          <Skeleton height="18rem" radius="12px" />
-        </div>
+        <Skeleton height="1.25rem" width="30%" />
+        <Skeleton height="2.5rem" width="70%" />
+        <Skeleton height="2.25rem" width="45%" />
+        <Skeleton height="18rem" radius="var(--radius-md)" />
       </div>
     );
   }
@@ -102,39 +56,7 @@ export function JobDetailPage() {
         <Icon name="arrowRight" size={16} /> All jobs
       </Link>
 
-      <div className={styles.layout}>
-        <article className={styles.main}>
-          <header className={styles.header}>
-            <CompanyMark company={job.company} size="lg" />
-            <div>
-              <h1>{job.title}</h1>
-              <p className={styles.company}>
-                <Link to={`/companies/${job.company.slug}`}>{job.company.name}</Link> · {jobPlace(job)}
-              </p>
-              <p className={styles.dateline}>{formatDateline(job)}</p>
-            </div>
-          </header>
-
-          {description ? (
-            <div className={styles.prose} dangerouslySetInnerHTML={{ __html: description }} />
-          ) : (
-            <p className={styles.muted}>No description provided.</p>
-          )}
-
-          {job.skills?.length > 0 && (
-            <section aria-labelledby="skills-title" className={styles.skills}>
-              <h2 id="skills-title">Skills</h2>
-              <ul role="list">
-                {job.skills.map((skill) => (
-                  <li key={skill}>{skill}</li>
-                ))}
-              </ul>
-            </section>
-          )}
-        </article>
-
-        <FactSheet job={job} viewerApplication={isCurrent ? data.viewer_application : null} />
-      </div>
+      <JobDetails job={job} viewerApplication={viewerApplication} variant="page" showActions={isDesktop} />
 
       {related.length > 0 && (
         <section aria-labelledby="related-title" className={styles.related}>
@@ -148,6 +70,8 @@ export function JobDetailPage() {
           </ul>
         </section>
       )}
+
+      {!isDesktop && <JobActionsBar job={job} viewerApplication={viewerApplication} />}
     </div>
   );
 }

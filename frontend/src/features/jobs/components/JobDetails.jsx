@@ -14,9 +14,12 @@ import styles from './JobDetails.module.scss';
  * "Pay shown by employer", Apply + Save, key facts, the description and skills.
  * The job page (variant "page") uses an h1; the search pane ("pane") an h2.
  *
- * @param {{ job: object, viewerApplication?: object|null, variant?: 'page'|'pane' }} props
+ * On phones the job page leaves the actions out (`showActions` false) and
+ * shows them in a bar at the bottom instead.
+ *
+ * @param {{ job: object, viewerApplication?: object|null, variant?: 'page'|'pane', showActions?: boolean }} props
  */
-export function JobDetails({ job, viewerApplication = null, variant = 'page' }) {
+export function JobDetails({ job, viewerApplication = null, variant = 'page', showActions = true }) {
   const Title = variant === 'page' ? 'h1' : 'h2';
   const Section = variant === 'page' ? 'h2' : 'h3';
 
@@ -52,10 +55,12 @@ export function JobDetails({ job, viewerApplication = null, variant = 'page' }) 
         </div>
       </header>
 
-      <div className={styles.actions} data-job-actions="">
-        <ApplyPanel key={job.id} job={job} viewerApplication={viewerApplication} />
-        <SaveJobButton job={job} variant="full" />
-      </div>
+      {showActions && (
+        <div className={styles.actions}>
+          <ApplyPanel key={job.id} job={job} viewerApplication={viewerApplication} />
+          <SaveJobButton job={job} variant="full" />
+        </div>
+      )}
 
       <dl className={styles.facts}>
         {facts.map(([label, value]) => (

@@ -50,7 +50,7 @@ describe('applying from the job page', () => {
     const user = userEvent.setup();
     renderApp(`/jobs/${job.slug}`);
 
-    await user.click(await screen.findByRole('button', { name: 'Apply now' }));
+    await user.click(await screen.findByRole('button', { name: 'Apply in 1 minute' }));
     const dialog = await screen.findByRole('dialog', { name: 'Apply to Kaveri Labs' });
     expect(await within(dialog).findByRole('radio', { name: /Frontend CV/ })).toBeChecked();
     await user.type(within(dialog).getByLabelText(/Cover letter/), 'I build dashboards.');
@@ -71,7 +71,7 @@ describe('applying from the job page', () => {
     const user = userEvent.setup();
     renderApp(`/jobs/${job.slug}`);
 
-    await user.click(await screen.findByRole('button', { name: 'Apply now' }));
+    await user.click(await screen.findByRole('button', { name: 'Apply in 1 minute' }));
     const dialog = await screen.findByRole('dialog');
     await user.click(await within(dialog).findByRole('button', { name: 'Send application' }));
     expect(await within(dialog).findByText('Choose a resume file to send.')).toBeInTheDocument();
@@ -94,7 +94,7 @@ describe('applying from the job page', () => {
 
     expect(await screen.findByText('Interview')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'View your application' })).toHaveAttribute('href', '/seeker/applications/501');
-    expect(screen.queryByRole('button', { name: 'Apply now' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Apply in 1 minute' })).not.toBeInTheDocument();
   });
 
   it('points to the existing application when the seeker already applied elsewhere', async () => {
@@ -107,7 +107,7 @@ describe('applying from the job page', () => {
     const user = userEvent.setup();
     renderApp(`/jobs/${job.slug}`);
 
-    await user.click(await screen.findByRole('button', { name: 'Apply now' }));
+    await user.click(await screen.findByRole('button', { name: 'Apply in 1 minute' }));
     const dialog = await screen.findByRole('dialog');
     await user.click(await within(dialog).findByRole('button', { name: 'Send application' }));
 
@@ -120,7 +120,7 @@ describe('applying from the job page', () => {
     renderApp(`/jobs/${job.slug}`);
 
     expect(await screen.findByText('Applications are open to job seeker accounts.')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Apply now' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Apply in 1 minute' })).not.toBeInTheDocument();
   });
 });
 

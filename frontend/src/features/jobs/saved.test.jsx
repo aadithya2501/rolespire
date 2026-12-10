@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { COMPANY, makePublicJob, REFERENCE_DATA, searchPage } from '@/test/fixtures';
 import { EMPLOYER, mockApi, requestsTo, SEEKER, UNAUTHENTICATED } from '@/test/http';
 import { renderApp } from '@/test/renderApp';
+import { DESKTOP, setViewport } from '@/test/viewport';
 
 const reference = { 'GET reference-data': [200, { data: REFERENCE_DATA }] };
 const JOB = makePublicJob();
@@ -50,6 +51,7 @@ describe('saving jobs', () => {
       [`PUT seeker/saved-jobs/${JOB.id}`]: [422, { message: 'You can save up to 200 jobs.', errors: { job: ['You can save up to 200 jobs.'] } }],
     });
     const user = userEvent.setup();
+    setViewport(DESKTOP); // the full 'Save job' button (phones show the icon in the action bar)
     renderApp(`/jobs/${JOB.slug}`);
 
     const button = await screen.findByRole('button', { name: 'Save job' });

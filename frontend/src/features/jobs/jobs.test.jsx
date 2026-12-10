@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { makePublicJob, REFERENCE_DATA, searchPage } from '@/test/fixtures';
-import { mockApi, requestsTo, UNAUTHENTICATED } from '@/test/http';
+import { mockApi, requestsTo, SEEKER, UNAUTHENTICATED } from '@/test/http';
 import { renderApp } from '@/test/renderApp';
 import { DESKTOP, PHONE, setViewport } from '@/test/viewport';
 
@@ -322,6 +322,37 @@ describe('search chips and the job beside the list', () => {
 describe('job page', () => {
   const detail = (job, related = []) => [200, { data: job, more_from_company: related }];
 
+  it('keeps Save and Apply in a bar at the bottom on phones', async () => {
+    setViewport(PHONE);
+    const job = makePublicJob();
+    mockApi({
+      'GET auth/me': [200, { data: SEEKER }],
+      'GET reference-data': [200, { data: REFERENCE_DATA }],
+      [`GET jobs/${job.slug}`]: detail(job),
+      'GET jobs': [200, searchPage([])],
+    });
+    const router = renderApp(`/jobs/${job.slug}`);
+
+    const actions = await screen.findByRole('region', { name: 'Job actions' });
+    expect(await within(actions).findByRole('button', { name: /^Save/ })).toBeInTheDocument();
+    expect(within(actions).getByRole('button', { name: 'Apply in 1 minute' })).toBeInTheDocument();
+    // Focused elements must not hide behind the bar (WCAG 2.4.11).
+    expect(document.documentElement.style.scrollPaddingBottom).not.toBe('');
+
+    await router.navigate('/jobs');
+    await waitFor(() => expect(document.documentElement.style.scrollPaddingBottom).toBe(''));
+  });
+
+  it('shows Save and Apply under the pay on desktop, with no bar', async () => {
+    setViewport(DESKTOP);
+    const job = makePublicJob();
+    mockApi({ ...base, [`GET jobs/${job.slug}`]: detail(job) });
+    renderApp(`/jobs/${job.slug}`);
+
+    expect(await screen.findByRole('link', { name: 'Sign in to apply' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Job actions' })).not.toBeInTheDocument();
+  });
+
   it('shows the job with a cleaned description and a fact sheet', async () => {
     const job = makePublicJob({
       description: '<h3>About the role</h3><p onclick="steal()">Build things</p><script>alert(1)</script>',
@@ -335,11 +366,12 @@ describe('job page', () => {
     expect(screen.getByText('Build things')).not.toHaveAttribute('onclick');
     expect(document.querySelector('main script')).toBeNull();
 
-    const facts = screen.getByRole('complementary', { name: 'Job summary' });
-    expect(within(facts).getByText('₹18–28 LPA')).toBeInTheDocument();
-    expect(within(facts).getByText('Hybrid')).toBeInTheDocument();
-    // Visitors are asked to sign in, and come back to this job afterwards.
-    expect(within(facts).getByRole('link', { name: 'Sign in to apply' })).toHaveAttribute('href', `/login?next=%2Fjobs%2F${job.slug}`);
+    expect(screen.getByText('₹18–28 LPA')).toBeInTheDocument();
+    expect(screen.getByText('Pay shown by employer')).toBeInTheDocument();
+    expect(screen.getByText('Work mode').closest('div')).toHaveTextContent('Hybrid');
+    // Visitors are asked to sign in, and come back to this job afterwards (phone: in the action bar).
+    const actions = screen.getByRole('region', { name: 'Job actions' });
+    expect(within(actions).getByRole('link', { name: 'Sign in to apply' })).toHaveAttribute('href', `/login?next=%2Fjobs%2F${job.slug}`);
 
     expect(screen.getByRole('link', { name: 'Kaveri Labs' })).toHaveAttribute('href', '/companies/kaveri-labs');
     expect(screen.getByRole('heading', { name: 'More from Kaveri Labs' })).toBeInTheDocument();
@@ -354,8 +386,9 @@ describe('job page', () => {
 
     renderApp(`/jobs/${job.slug}`);
 
-    expect(await screen.findByText('Not disclosed')).toBeInTheDocument();
-    expect(screen.getByText('This job is no longer accepting applications.')).toBeInTheDocument();
+    expect(await screen.findByText('Pay not shown')).toBeInTheDocument();
+    expect(screen.queryByText('Pay shown by employer')).not.toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Job actions' })).getByText(/no longer accepting applications/)).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Sign in to apply' })).not.toBeInTheDocument();
     expect(screen.getByText(/Posted 3 days ago · Closed/)).toBeInTheDocument();
   });
