@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { mockApi, requestsTo, UNAUTHENTICATED } from '@/test/http';
@@ -11,9 +11,7 @@ describe('App shell', () => {
     renderApp('/');
 
     // '/' waits for the session check (signed-in people are sent to their home).
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(
-      'Jobs across India, by city, pay and how you work',
-    );
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Every job, with the pay up front.');
     expect(await screen.findByText('API online')).toBeInTheDocument();
   });
 
@@ -30,9 +28,9 @@ describe('App shell', () => {
     const user = userEvent.setup();
     const router = renderApp('/');
 
-    await user.type(await screen.findByLabelText('Job title or keyword'), 'React developer');
+    await user.type(await screen.findByLabelText('Job title, skill or company'), 'React developer');
     await user.type(screen.getByLabelText('Location'), 'Pune');
-    await user.click(screen.getByRole('button', { name: 'Search jobs' }));
+    await user.click(within(screen.getByRole('search')).getByRole('button', { name: 'Search' }));
 
     expect(router.state.location.pathname).toBe('/jobs');
     expect(router.state.location.search).toBe('?q=React+developer&location=Pune');

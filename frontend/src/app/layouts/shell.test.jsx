@@ -193,7 +193,7 @@ describe('Which shell each page uses', () => {
     mockApi({ 'GET auth/me': UNAUTHENTICATED });
     renderApp('/');
 
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Jobs across India');
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Every job, with the pay up front.');
   });
 
   it('opens job search inside the signed-in shell', async () => {

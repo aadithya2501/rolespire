@@ -66,6 +66,7 @@ Status codes: `200/201` success, `204` no content, `401` unauthenticated, `403` 
 | `pay_shown` | boolean: only jobs whose employer shows an amount | `1` |
 | `sort` | `relevance` (default with `q`) \| `newest` (default) \| `salary` | `newest` |
 | `page` | int, 20 per page | `2` |
+| `per_page` | int 1–20 (default 20); smaller pages only, e.g. `1` to read `meta.total` | `1` |
 
 Rules: only **open** jobs (published and not past `expires_at`). Keywords use MySQL FULLTEXT on
 title + description (LIKE fallback for words under 3 characters) and also match company names.

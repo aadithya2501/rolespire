@@ -23,8 +23,16 @@
 }
 
 .icon {
+  position: relative;
   width: 2.25rem;
   height: 2.25rem;
+
+  // A 44px hit area round the 36px button.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -5px;
+  }
 }
 
 .full {

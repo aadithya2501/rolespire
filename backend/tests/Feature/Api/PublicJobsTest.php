@@ -136,6 +136,17 @@ final class PublicJobsTest extends TestCase
         $this->getJson('/api/v1/jobs?pay_shown=maybe')->assertUnprocessable()->assertJsonValidationErrors('pay_shown');
     }
 
+    public function test_search_can_ask_for_a_smaller_page_to_read_a_total(): void
+    {
+        JobListing::factory()->count(3)->for($this->company)->published()->create();
+
+        $this->getJson('/api/v1/jobs?per_page=1')->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('meta.total', 3);
+        // Pages can only shrink: the default (20) is also the most.
+        $this->getJson('/api/v1/jobs?per_page=21')->assertUnprocessable()->assertJsonValidationErrors('per_page');
+    }
+
     public function test_sorting(): void
     {
         $this->job(['title' => 'Old, well paid', 'published_at' => now()->subDays(5), 'salary_max_annual' => 5_000_000]);

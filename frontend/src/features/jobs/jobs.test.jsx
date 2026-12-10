@@ -24,7 +24,7 @@ const JOBS = [
 ];
 
 describe('job search page', () => {
-  it('shows results with salary as the main figure and a dateline', async () => {
+  it('shows results with the pay first', async () => {
     mockApi({ ...base, 'GET jobs': [200, searchPage(JOBS, { total: 3 })] });
 
     renderApp('/jobs');
@@ -34,12 +34,49 @@ describe('job search page', () => {
       'href',
       '/jobs/senior-react-developer-bengaluru-abc123',
     );
-    expect(screen.getByText('₹18–28 LPA')).toBeInTheDocument();
-    expect(screen.getByText('AED 14,000 – AED 18,000 /mo')).toBeInTheDocument();
-    expect(screen.getByText('Salary not disclosed')).toBeInTheDocument();
-    expect(screen.getByText(/Kaveri Labs · Dubai, United Arab Emirates/)).toBeInTheDocument();
-    expect(screen.getAllByText(/^Posted 3 days ago · Closes in/)).toHaveLength(3);
+    expect(screen.getByText('₹18–28 L')).toBeInTheDocument();
+    expect(screen.getByText(/AED\s?14,000 – AED\s?18,000/)).toBeInTheDocument();
+    expect(screen.getByText('a month')).toBeInTheDocument();
+    expect(screen.getByText('Pay not shown')).toBeInTheDocument();
+    expect(screen.getByText('Kaveri Labs · Dubai, United Arab Emirates · On-site')).toBeInTheDocument();
     expect(document.title).toBe('Find jobs · Hireline');
+  });
+
+  it('puts the pay before the title on each card', async () => {
+    mockApi({ ...base, 'GET jobs': [200, searchPage([JOBS[0]])] });
+    renderApp('/jobs');
+
+    const title = await screen.findByRole('heading', { name: 'Senior React Developer' });
+    const pay = screen.getByText('₹18–28 L');
+    expect(pay.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(title.closest('article')).getByText('Full-time')).toBeInTheDocument();
+  });
+
+  it('marks jobs published in the last day as New today', async () => {
+    const fresh = makePublicJob({ id: 104, slug: 'fresh', title: 'Fresh Role', published_at: new Date(Date.now() - 2 * 3600000).toISOString() });
+    mockApi({ ...base, 'GET jobs': [200, searchPage([fresh, JOBS[0]])] });
+    renderApp('/jobs');
+
+    const freshCard = (await screen.findByRole('heading', { name: 'Fresh Role' })).closest('article');
+    expect(within(freshCard).getByText('New today')).toBeInTheDocument();
+    const olderCard = screen.getByRole('heading', { name: 'Senior React Developer' }).closest('article');
+    expect(within(olderCard).queryByText('New today')).not.toBeInTheDocument();
+  });
+
+  it('keeps long titles, company names and pay ranges whole', async () => {
+    const long = makePublicJob({
+      id: 105,
+      slug: 'long',
+      title: 'Principal Distributed Systems Reliability Engineer, Payments Infrastructure',
+      company: { name: 'Kaveri Labs International Private Limited', slug: 'kaveri', logo_url: null },
+      salary: { min: 140000, max: 180000, currency: 'AED', period: 'year' },
+    });
+    mockApi({ ...base, 'GET jobs': [200, searchPage([long])] });
+    renderApp('/jobs');
+
+    expect(await screen.findByRole('heading', { name: long.title })).toBeInTheDocument();
+    expect(screen.getByText(/Kaveri Labs International Private Limited/)).toBeInTheDocument();
+    expect(screen.getByText(/AED\s?140,000 – AED\s?180,000/)).toBeInTheDocument();
   });
 
   it('turns filter choices into the URL and the API query', async () => {
@@ -290,10 +327,10 @@ describe('home page', () => {
     renderApp('/');
 
     const preview = await screen.findByRole('region', { name: 'Latest jobs' });
-    expect(await within(preview).findByRole('link', { name: /Senior React Developer/ })).toHaveAttribute(
+    expect(await within(preview).findByRole('link', { name: 'Senior React Developer' })).toHaveAttribute(
       'href',
       '/jobs/senior-react-developer-bengaluru-abc123',
     );
-    expect(within(preview).getByText('₹18–28 LPA')).toBeInTheDocument();
+    expect(within(preview).getByText('₹18–28 L')).toBeInTheDocument(); // card form (job page says LPA)
   });
 });

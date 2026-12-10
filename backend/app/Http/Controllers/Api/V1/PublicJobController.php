@@ -24,7 +24,7 @@ final class PublicJobController extends Controller
     public function index(SearchJobsRequest $request, JobSearch $search): AnonymousResourceCollection
     {
         $jobs = $search->query($request->validated())
-            ->paginate(self::PER_PAGE)
+            ->paginate((int) $request->validated('per_page', self::PER_PAGE))
             ->withQueryString();
 
         return PublicJobResource::collection($jobs);

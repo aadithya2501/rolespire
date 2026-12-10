@@ -51,6 +51,8 @@ final class SearchJobsRequest extends FormRequest
             'pay_shown' => ['nullable', 'boolean'],
             'sort' => ['nullable', Rule::in(JobSearch::SORTS)],
             'page' => ['nullable', 'integer', 'min:1', 'max:1000'],
+            // Smaller pages only (e.g. per_page=1 to read a total for the home page).
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:20'],
         ];
     }
 }
