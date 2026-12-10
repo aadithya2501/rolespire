@@ -223,7 +223,8 @@ describe('user menu', () => {
       'POST auth/logout': [204, null],
     });
     const user = userEvent.setup();
-    const router = renderApp('/seeker');
+    // The avatar menu is in the public header (signed-in pages use the shell's own Sign out).
+    const router = renderApp('/employers');
 
     await user.click(await screen.findByRole('button', { name: 'Account menu for Asha Verma' }));
     const menu = screen.getByRole('menu');
@@ -238,7 +239,7 @@ describe('user menu', () => {
   it('closes with Escape and returns focus to the trigger', async () => {
     mockApi({ 'GET auth/me': [200, { data: SEEKER }] });
     const user = userEvent.setup();
-    renderApp('/');
+    renderApp('/employers');
 
     const trigger = await screen.findByRole('button', { name: 'Account menu for Asha Verma' });
     await user.click(trigger);

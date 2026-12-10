@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { COMPANY, makePublicJob, REFERENCE_DATA } from '@/test/fixtures';
 import { EMPLOYER, mockApi, requestsTo, SEEKER, sentBody } from '@/test/http';
 import { renderApp } from '@/test/renderApp';
+import { DESKTOP, setViewport } from '@/test/viewport';
 
 const asSeeker = { 'GET auth/me': [200, { data: SEEKER }], 'GET reference-data': [200, { data: REFERENCE_DATA }] };
 const asEmployer = {
@@ -146,11 +147,12 @@ describe('job seeker area', () => {
       'PATCH seeker/applications/501/withdraw': [200, { data: makeApplication({ status: 'withdrawn', status_label: 'Withdrawn', can_withdraw: false, events: [event(4, 'withdrawn', 'Withdrawn'), ...makeApplication().events] }) }],
     });
     const user = userEvent.setup();
+    setViewport(DESKTOP); // Applications is in the rail on desktop (under Me on phones)
     renderApp('/seeker/applications/501');
 
     const timeline = await screen.findByRole('list', { name: 'Application history' });
     // The detail page belongs to the Applications section, for screen readers too.
-    const sections = screen.getByRole('navigation', { name: 'Job seeker sections' });
+    const sections = screen.getByRole('navigation', { name: 'Main' });
     expect(within(sections).getByRole('link', { name: 'Applications' })).toHaveAttribute('aria-current', 'page');
     expect(within(timeline).getByText('Panel on 12 Dec')).toBeInTheDocument();
     expect(within(timeline).getAllByRole('listitem')[0]).toHaveAttribute('aria-current', 'step');

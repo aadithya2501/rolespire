@@ -43,8 +43,8 @@ describe('job seeker overview', () => {
     expect(screen.queryByRole('link', { name: /Add resume/ })).not.toBeInTheDocument(); // done
     expect(screen.getByRole('link', { name: /Frontend Engineer.*Matches React/ })).toHaveAttribute('href', '/jobs/frontend-7');
 
-    const sections = screen.getByRole('navigation', { name: 'Job seeker sections' });
-    expect(within(sections).getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page');
+    const sections = screen.getByRole('navigation', { name: 'Main' });
+    expect(within(sections).getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
   });
 });
 
@@ -193,7 +193,7 @@ describe('employer applicants across jobs', () => {
       expect([last.get('status'), last.get('job'), last.get('q')]).toEqual(['submitted', '41', 'asha']);
     });
 
-    const sections = screen.getByRole('navigation', { name: 'Employer sections' });
+    const sections = screen.getByRole('navigation', { name: 'Main' });
     expect(within(sections).getByRole('link', { name: 'Applicants' })).toHaveAttribute('aria-current', 'page');
   });
 
@@ -246,7 +246,7 @@ describe('phase 5 review fixes', () => {
     renderApp('/employer/applicants?q=asha');
 
     expect(await screen.findByRole('searchbox', { name: 'Search applicants' })).toHaveValue('asha');
-    await user.click(within(screen.getByRole('navigation', { name: 'Employer sections' })).getByRole('link', { name: 'Applicants' }));
+    await user.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Applicants' }));
 
     await waitFor(() => expect(screen.getByRole('searchbox', { name: 'Search applicants' })).toHaveValue(''));
     await waitFor(() => expect(requestsTo(api, 'GET', 'employer/applications').at(-1).searchParams.has('q')).toBe(false));

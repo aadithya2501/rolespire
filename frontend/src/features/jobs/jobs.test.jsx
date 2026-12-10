@@ -193,7 +193,8 @@ describe('job page', () => {
     expect(screen.getByRole('link', { name: 'Kaveri Labs' })).toHaveAttribute('href', '/companies/kaveri-labs');
     expect(screen.getByRole('heading', { name: 'More from Kaveri Labs' })).toBeInTheDocument();
     expect(screen.getByText('TypeScript')).toBeInTheDocument();
-    expect(document.title).toBe('Senior React Developer at Kaveri Labs · Hireline');
+    // The title is set in an effect after the heading renders.
+    await waitFor(() => expect(document.title).toBe('Senior React Developer at Kaveri Labs · Hireline'));
   });
 
   it('says when a salary is hidden and when a job has closed', async () => {

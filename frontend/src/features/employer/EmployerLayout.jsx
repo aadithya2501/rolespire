@@ -1,20 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Outlet } from 'react-router';
 import { fetchCompany } from '@/api/employer';
-import { Alert, Button } from '@/components';
-import { SectionBar } from '@/components/SectionBar/SectionBar';
+import { AppShell } from '@/app/layouts/AppShell';
+import { Alert } from '@/components';
 import { useFetch } from '@/hooks/useFetch';
 import { EmployerContext } from './EmployerContext';
 import styles from './EmployerLayout.module.scss';
 
-const SECTIONS = [
-  { to: '/employer', label: 'Overview', end: true },
-  { to: '/employer/jobs', label: 'Jobs' },
-  { to: '/employer/applicants', label: 'Applicants' },
-  { to: '/employer/company', label: 'Company' },
-];
-
-/** Shell for every employer page: section navigation + shared company state. */
+/** Every employer page: the signed-in shell + shared company state. */
 export function EmployerLayout() {
   const { data, error, isLoading, reload } = useFetch((signal) => fetchCompany({ signal }), 'employer-company');
   const [override, setOverride] = useState(undefined);
@@ -29,21 +22,8 @@ export function EmployerLayout() {
 
   return (
     <EmployerContext.Provider value={value}>
-      <SectionBar
-        kicker="Hiring"
-        title={company?.name ?? 'Your company'}
-        label="Employer sections"
-        links={SECTIONS}
-        action={
-          company && (
-            <Button to="/employer/jobs/new" size="sm" iconStart="plus">
-              Post a job
-            </Button>
-          )
-        }
-      />
-
-      <div className={`container ${styles.content}`}>
+      <AppShell subtitle={company?.name} showAction={Boolean(company)}>
+        <div className={`container ${styles.content}`}>
         {error ? (
           <Alert tone="danger" title="We couldn’t load your company">
             {error.message}{' '}
@@ -54,7 +34,8 @@ export function EmployerLayout() {
         ) : (
           <Outlet />
         )}
-      </div>
+        </div>
+      </AppShell>
     </EmployerContext.Provider>
   );
 }

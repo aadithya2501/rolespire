@@ -1,9 +1,11 @@
-import { act, renderHook, screen, within } from '@testing-library/react';
+import { act, renderHook, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { mockApi, UNAUTHENTICATED } from '@/test/http';
+import { COMPANY, jobsPage, REFERENCE_DATA } from '@/test/fixtures';
+import { EMPLOYER, mockApi, SEEKER, UNAUTHENTICATED } from '@/test/http';
 import { renderApp } from '@/test/renderApp';
+import { DESKTOP, PHONE, setViewport } from '@/test/viewport';
 
 describe('Public header', () => {
   it('shows the guest links, and no Companies link (there is no company directory)', async () => {
@@ -75,5 +77,103 @@ describe('useMediaQuery', () => {
       notify();
     });
     expect(result.current).toBe(false);
+  });
+});
+
+describe('Signed-in shell', () => {
+  const asSeeker = (user = SEEKER) => ({
+    'GET auth/me': [200, { data: user }],
+    'GET reference-data': [200, { data: REFERENCE_DATA }],
+  });
+  const asEmployer = {
+    'GET auth/me': [200, { data: EMPLOYER }],
+    'GET reference-data': [200, { data: REFERENCE_DATA }],
+    'GET employer/company': [200, { data: COMPANY }],
+    'GET employer/jobs': [200, jobsPage([])],
+  };
+
+  it('shows the job seeker rail on desktop, with Home current', async () => {
+    setViewport(DESKTOP);
+    mockApi(asSeeker());
+    renderApp('/seeker');
+
+    const nav = await screen.findByRole('navigation', { name: 'Main' });
+    expect(within(nav).getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'Home', 'Jobs', 'Saved', 'Applications', 'Resumes', 'Profile',
+    ]);
+    expect(within(nav).getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getAllByRole('navigation', { name: 'Main' })).toHaveLength(1);
+    expect(screen.getByRole('link', { name: 'Account' })).toHaveAttribute('href', '/account');
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
+    // The public header is gone inside the shell.
+    expect(screen.queryByRole('navigation', { name: 'Primary' })).not.toBeInTheDocument();
+  });
+
+  it('shows bottom tabs on phones, with the rest under Me', async () => {
+    setViewport(PHONE);
+    mockApi(asSeeker());
+    const user = userEvent.setup();
+    renderApp('/seeker');
+
+    const nav = await screen.findByRole('navigation', { name: 'Main' });
+    expect(within(nav).getAllByRole('link').map((link) => link.textContent)).toEqual(['Home', 'Jobs', 'Saved']);
+    await user.click(within(nav).getByRole('button', { name: 'Me' }));
+
+    const sheet = screen.getByRole('dialog');
+    for (const name of ['Applications', 'Resumes', 'Profile', 'Account']) {
+      expect(within(sheet).getByRole('link', { name })).toBeInTheDocument();
+    }
+    expect(within(sheet).getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
+  });
+
+  it('shows the employer rail with Jobs current and Post a job', async () => {
+    setViewport(DESKTOP);
+    mockApi(asEmployer);
+    renderApp('/employer/jobs');
+
+    const nav = await screen.findByRole('navigation', { name: 'Main' });
+    expect(within(nav).getAllByRole('link').map((link) => link.textContent)).toEqual(['Overview', 'Jobs', 'Applicants', 'Company']);
+    expect(within(nav).getByRole('link', { name: 'Jobs' })).toHaveAttribute('aria-current', 'page');
+    const rail = screen.getByRole('complementary');
+    expect(await within(rail).findByRole('link', { name: 'Post a job' })).toHaveAttribute('href', '/employer/jobs/new');
+  });
+
+  it('puts the employer overflow (Company, Account) under More on phones', async () => {
+    setViewport(PHONE);
+    mockApi(asEmployer);
+    const user = userEvent.setup();
+    renderApp('/employer/jobs');
+
+    const nav = await screen.findByRole('navigation', { name: 'Main' });
+    expect(within(nav).getAllByRole('link').map((link) => link.textContent)).toEqual(['Overview', 'Jobs', 'Applicants']);
+    await user.click(within(nav).getByRole('button', { name: 'More' }));
+    const sheet = screen.getByRole('dialog');
+    expect(within(sheet).getByRole('link', { name: 'Company' })).toHaveAttribute('href', '/employer/company');
+    expect(within(sheet).getByRole('link', { name: 'Account' })).toHaveAttribute('href', '/account');
+  });
+
+  it('signs out from the Me sheet on phones', async () => {
+    setViewport(PHONE);
+    mockApi({ ...asSeeker(), 'POST auth/logout': [204, null] });
+    const user = userEvent.setup();
+    const router = renderApp('/seeker');
+
+    await user.click(within(await screen.findByRole('navigation', { name: 'Main' })).getByRole('button', { name: 'Me' }));
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Sign out' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+    expect(await screen.findByRole('link', { name: 'Get started' })).toBeInTheDocument();
+  });
+
+  it('puts the confirm-email banner inside main, above the page heading', async () => {
+    setViewport(PHONE);
+    mockApi({ ...asSeeker({ ...SEEKER, email_verified: false }), 'GET seeker/saved-jobs': [200, { data: [] }] });
+    renderApp('/seeker/saved');
+
+    const heading = await screen.findByRole('heading', { level: 1 });
+    const banner = screen.getByText(/Confirm your email/);
+    const main = screen.getByRole('main');
+    expect(main).toContainElement(banner);
+    expect(banner.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
