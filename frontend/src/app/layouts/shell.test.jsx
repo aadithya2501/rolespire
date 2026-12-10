@@ -5,6 +5,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { COMPANY, jobsPage, makePublicJob, REFERENCE_DATA, searchPage } from '@/test/fixtures';
 import { EMPLOYER, mockApi, SEEKER, UNAUTHENTICATED } from '@/test/http';
 import { renderApp } from '@/test/renderApp';
+import { styleBlock } from '@/test/styles';
 import { DESKTOP, PHONE, setViewport } from '@/test/viewport';
 
 describe('Public header', () => {
@@ -234,5 +235,69 @@ describe('Which shell each page uses', () => {
     expect(screen.queryByRole('navigation', { name: 'Primary' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Hireline home' })).toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument();
+  });
+});
+
+// Phase 2 review fixes.
+describe('Phase 2 review fixes', () => {
+  const seeker = { 'GET auth/me': [200, { data: SEEKER }], 'GET reference-data': [200, { data: REFERENCE_DATA }] };
+  const employer = (company) => ({
+    'GET auth/me': [200, { data: EMPLOYER }],
+    'GET reference-data': [200, { data: REFERENCE_DATA }],
+    'GET employer/company': [200, { data: company }],
+    'GET jobs': [200, searchPage([])],
+  });
+
+  it('hides the avatar menu and the loading placeholder in the phone header (they overflow at 320px)', () => {
+    const block = styleBlock('../app/layouts/SiteHeader.module.scss', '.account');
+    expect(block).toMatch(/display:\s*none/);
+    expect(block).toMatch(/@include from\(md\)/);
+  });
+
+  it('puts Dashboard, Account and Sign out in the phone menu when signed in', async () => {
+    mockApi(seeker);
+    const user = userEvent.setup();
+    renderApp('/employers');
+
+    await screen.findByRole('button', { name: 'Account menu for Asha Verma' });
+    await user.click(screen.getByRole('button', { name: 'Menu' }));
+    const menu = screen.getByRole('dialog', { name: 'Menu' });
+    expect(within(menu).getByRole('link', { name: 'Dashboard' })).toHaveAttribute('href', '/seeker');
+    expect(within(menu).getByRole('link', { name: 'Account' })).toHaveAttribute('href', '/account');
+    expect(within(menu).getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
+  });
+
+  it('keeps one shell while moving between the seeker area and job search', async () => {
+    setViewport(DESKTOP);
+    mockApi({ ...seeker, 'GET jobs': [200, searchPage([])] });
+    const user = userEvent.setup();
+    const router = renderApp('/seeker');
+
+    const nav = await screen.findByRole('navigation', { name: 'Main' });
+    await user.click(within(nav).getByRole('link', { name: 'Jobs' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/jobs'));
+    expect(screen.getByRole('navigation', { name: 'Main' })).toBe(nav); // not rebuilt, so focus stays put
+  });
+
+  it('shows the company in the rail on shared pages too', async () => {
+    setViewport(DESKTOP);
+    mockApi(employer(COMPANY));
+    renderApp('/jobs');
+
+    // The search page has its own <aside> (filters), so find the rail through its navigation.
+    const rail = (await screen.findByRole('navigation', { name: 'Main' })).closest('aside');
+    expect(await within(rail).findByText(COMPANY.name)).toBeInTheDocument();
+    expect(within(rail).getByRole('link', { name: 'Post a job' })).toHaveAttribute('href', '/employer/jobs/new');
+  });
+
+  it('hides Post a job on every page until the employer has a company', async () => {
+    setViewport(DESKTOP);
+    mockApi(employer(null));
+    renderApp('/jobs');
+
+    const rail = (await screen.findByRole('navigation', { name: 'Main' })).closest('aside');
+    await waitFor(() => expect(within(rail).getByText('Employer')).toBeInTheDocument());
+    expect(within(rail).queryByRole('link', { name: 'Post a job' })).not.toBeInTheDocument();
   });
 });

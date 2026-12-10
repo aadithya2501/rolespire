@@ -53,7 +53,8 @@ export const routes = [
           { path: '*', element: <NotFoundPage /> },
         ],
       },
-      // Open to everyone; inside the signed-in shell when signed in.
+      // Everything a signed-in person opens sits in one signed-in shell (ShellSwitch);
+      // the public pages here show the public layout to guests.
       {
         element: <ShellSwitch />,
         children: [
@@ -66,41 +67,41 @@ export const routes = [
             element: <RequireAuth />,
             children: [{ path: 'account', lazy: load(account, 'AccountPage') }],
           },
-        ],
-      },
-      // The signed-in areas bring their own shell (AppShell), so they sit outside AppLayout.
-      {
-        element: <RequireAuth roles={[ROLES.SEEKER]} />,
-        children: [
+          // The signed-in areas share the same shell, so moving between them keeps it.
           {
-            path: 'seeker',
-            lazy: load(seeker, 'SeekerLayout'),
+            element: <RequireAuth roles={[ROLES.SEEKER]} />,
             children: [
-              { index: true, lazy: load(seeker, 'SeekerOverviewPage') },
-              { path: 'applications', lazy: load(seeker, 'MyApplicationsPage') },
-              { path: 'applications/:applicationId', lazy: load(seeker, 'MyApplicationPage') },
-              { path: 'saved', lazy: load(seeker, 'SavedJobsPage') },
-              { path: 'resumes', lazy: load(seeker, 'ResumesPage') },
-              { path: 'profile', lazy: load(seeker, 'ProfilePage') },
+              {
+                path: 'seeker',
+                lazy: load(seeker, 'SeekerLayout'),
+                children: [
+                  { index: true, lazy: load(seeker, 'SeekerOverviewPage') },
+                  { path: 'applications', lazy: load(seeker, 'MyApplicationsPage') },
+                  { path: 'applications/:applicationId', lazy: load(seeker, 'MyApplicationPage') },
+                  { path: 'saved', lazy: load(seeker, 'SavedJobsPage') },
+                  { path: 'resumes', lazy: load(seeker, 'ResumesPage') },
+                  { path: 'profile', lazy: load(seeker, 'ProfilePage') },
+                ],
+              },
             ],
           },
-        ],
-      },
-      {
-        element: <RequireAuth roles={[ROLES.EMPLOYER]} />,
-        children: [
           {
-            path: 'employer',
-            lazy: load(employer, 'EmployerLayout'),
+            element: <RequireAuth roles={[ROLES.EMPLOYER]} />,
             children: [
-              { index: true, lazy: load(employer, 'EmployerOverviewPage') },
-              { path: 'company', lazy: load(employer, 'CompanyPage') },
-              { path: 'jobs', lazy: load(employer, 'EmployerJobsPage') },
-              { path: 'jobs/new', lazy: load(employer, 'JobEditorPage') },
-              { path: 'jobs/:jobId/edit', lazy: load(employer, 'JobEditorPage') },
-              { path: 'jobs/:jobId/applicants', lazy: load(employer, 'ApplicantsPage') },
-              { path: 'applicants', lazy: load(employer, 'AllApplicantsPage') },
-              { path: 'applicants/:applicationId', lazy: load(employer, 'ApplicantPage') },
+              {
+                path: 'employer',
+                lazy: load(employer, 'EmployerLayout'),
+                children: [
+                  { index: true, lazy: load(employer, 'EmployerOverviewPage') },
+                  { path: 'company', lazy: load(employer, 'CompanyPage') },
+                  { path: 'jobs', lazy: load(employer, 'EmployerJobsPage') },
+                  { path: 'jobs/new', lazy: load(employer, 'JobEditorPage') },
+                  { path: 'jobs/:jobId/edit', lazy: load(employer, 'JobEditorPage') },
+                  { path: 'jobs/:jobId/applicants', lazy: load(employer, 'ApplicantsPage') },
+                  { path: 'applicants', lazy: load(employer, 'AllApplicantsPage') },
+                  { path: 'applicants/:applicationId', lazy: load(employer, 'ApplicantPage') },
+                ],
+              },
             ],
           },
         ],

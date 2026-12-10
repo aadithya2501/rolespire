@@ -4,6 +4,8 @@ import { Button, Icon, Sheet, Skeleton } from '@/components';
 import { APP_NAME } from '@/config';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { UserMenu } from '@/features/auth/components/UserMenu';
+import { dashboardPath } from '@/features/auth/roles';
+import { useSignOut } from '@/features/auth/useSignOut';
 import { useTheme } from '@/hooks/useTheme';
 import styles from './SiteHeader.module.scss';
 
@@ -47,12 +49,14 @@ function AccountActions() {
 
 /**
  * Public top bar (spec 6.1). Desktop: logo, links, theme, Sign in + Get started.
- * Phones: logo, search, theme, and a menu sheet with the links. Which set shows
- * is decided in CSS, so there is no flash on load.
+ * Phones: logo, search, theme, and a menu sheet with the links (and, signed in,
+ * Dashboard, Account, Sign out). Which set shows is decided in CSS, so there
+ * is no flash on load.
  */
 export function SiteHeader() {
   const { theme, toggleTheme } = useTheme();
-  const { status } = useAuth();
+  const { status, user } = useAuth();
+  const signOut = useSignOut();
   const [menuOpen, setMenuOpen] = useState(false);
   const nextTheme = theme === 'dark' ? 'light' : 'dark';
   const closeMenu = () => setMenuOpen(false);
@@ -82,7 +86,10 @@ export function SiteHeader() {
           >
             <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
           </button>
-          <AccountActions />
+          {/* Desktop only: on phones the account links live in the menu (the bar must fit 320px). */}
+          <span className={styles.account}>
+            <AccountActions />
+          </span>
           <button
             type="button"
             className={`${styles.iconButton} ${styles.phoneOnly}`}
@@ -107,6 +114,35 @@ export function SiteHeader() {
             </li>
           ))}
         </ul>
+        {status === 'authenticated' && (
+          <ul className={styles.menuList}>
+            <li>
+              <Link to={dashboardPath(user.role)} className={styles.menuLink} onClick={closeMenu}>
+                Dashboard
+                <Icon name="arrowRight" size={18} />
+              </Link>
+            </li>
+            <li>
+              <Link to="/account" className={styles.menuLink} onClick={closeMenu}>
+                Account
+                <Icon name="arrowRight" size={18} />
+              </Link>
+            </li>
+            <li>
+              <button
+                type="button"
+                className={styles.menuLink}
+                onClick={() => {
+                  closeMenu();
+                  signOut();
+                }}
+              >
+                Sign out
+                <Icon name="logOut" size={18} />
+              </button>
+            </li>
+          </ul>
+        )}
         {status === 'guest' && (
           <div className={styles.menuActions}>
             <Button to="/login" variant="secondary" block onClick={closeMenu}>

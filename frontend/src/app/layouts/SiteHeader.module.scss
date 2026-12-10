@@ -84,15 +84,22 @@
   margin-left: auto;
 }
 
-.guestActions {
+// Sign in + Get started, the account menu or the loading placeholder:
+// desktop only. On phones they don't fit beside three icons at 320px.
+.account {
   display: none;
 
   @include from(md) {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
     margin-left: var(--space-2);
   }
+}
+
+.guestActions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .iconButton {
@@ -129,6 +136,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  width: 100%;
+  text-align: left;
   min-height: 3.25rem;
   padding: 0 var(--space-1);
   border-bottom: var(--border-hairline);
