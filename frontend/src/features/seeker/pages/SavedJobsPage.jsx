@@ -4,7 +4,7 @@ import { fetchSavedJobs } from '@/api/seeker';
 import { Alert, Badge, Button, Skeleton, useToast } from '@/components';
 import { ApplicationStatusBadge } from '@/components/Badge/ApplicationStatusBadge';
 import { useSavedJobs } from '@/features/jobs/SavedJobsProvider';
-import { jobSalary } from '@/features/jobs/components/JobCard';
+import { jobSalary } from '@/lib/pay';
 import { useFetch } from '@/hooks/useFetch';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { formatDateline, formatRelativeTime } from '@/lib/format';

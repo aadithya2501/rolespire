@@ -45,9 +45,10 @@ export function toLakhs(amount) {
  * Human-friendly salary range.
  *   INR yearly → "₹6–12 LPA", "From ₹8 LPA"
  *   Others     → "$80,000 – $120,000 /yr"
+ * @param {{ withPeriod?: boolean }} [options] withPeriod: false drops the "/yr" suffix (for layouts that say the period in words)
  * @returns {string|null} null when no salary information is provided
  */
-export function formatSalaryRange({ min = null, max = null, currency = DEFAULT_CURRENCY, period = 'year' } = {}) {
+export function formatSalaryRange({ min = null, max = null, currency = DEFAULT_CURRENCY, period = 'year' } = {}, { withPeriod = true } = {}) {
   if (min === null && max === null) return null;
 
   if (currency === 'INR' && period === 'year') {
@@ -57,13 +58,13 @@ export function formatSalaryRange({ min = null, max = null, currency = DEFAULT_C
     return min !== null ? `From ₹${toLakhs(min)} LPA` : `Up to ₹${toLakhs(max)} LPA`;
   }
 
-  const suffix = PERIOD_SUFFIX[period] ?? '';
+  const suffix = withPeriod ? ` ${PERIOD_SUFFIX[period] ?? ''}` : '';
   const fmt = (n) => formatMoney(n, currency);
 
   if (min !== null && max !== null) {
-    return min === max ? `${fmt(min)} ${suffix}` : `${fmt(min)} – ${fmt(max)} ${suffix}`;
+    return (min === max ? `${fmt(min)}${suffix}` : `${fmt(min)} – ${fmt(max)}${suffix}`).trimEnd();
   }
-  return min !== null ? `From ${fmt(min)} ${suffix}` : `Up to ${fmt(max)} ${suffix}`;
+  return (min !== null ? `From ${fmt(min)}${suffix}` : `Up to ${fmt(max)}${suffix}`).trimEnd();
 }
 
 /** Compact salary for slider labels: "₹12 LPA", "$85K". */

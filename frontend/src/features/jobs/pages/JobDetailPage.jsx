@@ -10,7 +10,8 @@ import { sanitizeHtml } from '@/lib/sanitizeHtml';
 import { ApplyPanel } from '../components/ApplyPanel';
 import { SaveJobButton } from '../components/SaveJobButton';
 import { CompanyMark } from '../components/CompanyMark';
-import { JobCard, jobSalary } from '../components/JobCard';
+import { jobSalary } from '@/lib/pay';
+import { JobCard } from '../components/JobCard';
 import styles from './JobDetailPage.module.scss';
 
 const SALARY_PERIODS = { year: 'per year', month: 'per month', hour: 'per hour' };

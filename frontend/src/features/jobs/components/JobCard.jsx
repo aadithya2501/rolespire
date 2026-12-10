@@ -1,14 +1,10 @@
 import { Link } from 'react-router';
-import { formatDateline, formatSalaryRange } from '@/lib/format';
+import { formatDateline } from '@/lib/format';
 import { jobPlace } from '@/lib/locations';
+import { jobSalary } from '@/lib/pay';
 import { CompanyMark } from './CompanyMark';
 import { SaveJobButton } from './SaveJobButton';
 import styles from './JobCard.module.scss';
-
-/** Salary text for a public job, or null when hidden or not given. */
-export function jobSalary(job) {
-  return job.salary ? formatSalaryRange(job.salary) : null;
-}
 
 /**
  * One search result. The salary is the figure people scan for, so it is set

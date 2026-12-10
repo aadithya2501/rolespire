@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { searchJobs } from '@/api/jobs';
 import { Button, Icon, Skeleton, TextField } from '@/components';
-import { jobSalary } from '@/features/jobs/components/JobCard';
+import { jobSalary } from '@/lib/pay';
 import { useFetch } from '@/hooks/useFetch';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { formatRelativeTime } from '@/lib/format';

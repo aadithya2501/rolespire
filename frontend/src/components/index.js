@@ -20,3 +20,5 @@ export { Tabs } from './Tabs/Tabs';
 export { TagInput } from './TagInput/TagInput';
 export { ToastProvider, useToast } from './Toast/ToastProvider';
 export { Switch } from './Switch/Switch';
+export { PayLine } from './PayLine/PayLine';
+export { ProgressSteps, stageIndex } from './ProgressSteps/ProgressSteps';

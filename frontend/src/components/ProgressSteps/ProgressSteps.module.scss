@@ -1,0 +1,42 @@
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+
+  // The segment.
+  &::before {
+    content: '';
+    height: 7px;
+    border-radius: var(--radius-pill);
+    background: var(--color-border);
+  }
+
+  &[data-reached]::before {
+    background: var(--color-accent);
+  }
+
+  &[aria-current='step'] {
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+}
+
+// Labels stay for screen readers when hidden.
+.compact .label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
