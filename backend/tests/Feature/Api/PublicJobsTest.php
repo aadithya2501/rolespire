@@ -125,6 +125,17 @@ final class PublicJobsTest extends TestCase
         $this->assertSame(['USD role'], $this->search(['currency' => 'usd', 'salary_min' => 1]));
     }
 
+    public function test_pay_shown_only_lists_jobs_that_show_their_pay(): void
+    {
+        $this->job(['title' => 'Shows pay']);
+        $this->job(['title' => 'Hides pay', 'salary_visible' => false]);
+        $this->job(['title' => 'No amounts', 'salary_min' => null, 'salary_max' => null, 'salary_min_annual' => null, 'salary_max_annual' => null]);
+
+        $this->assertSame(['Shows pay'], $this->search(['pay_shown' => 1]));
+        $this->assertCount(3, $this->search(['pay_shown' => 0]));
+        $this->getJson('/api/v1/jobs?pay_shown=maybe')->assertUnprocessable()->assertJsonValidationErrors('pay_shown');
+    }
+
     public function test_sorting(): void
     {
         $this->job(['title' => 'Old, well paid', 'published_at' => now()->subDays(5), 'salary_max_annual' => 5_000_000]);

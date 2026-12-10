@@ -48,6 +48,7 @@ final class SearchJobsRequest extends FormRequest
             'currency' => ['nullable', 'string', Rule::in(config('jobportal.currencies'))],
             'salary_min' => ['nullable', 'integer', 'min:0', 'max:'.self::MAX_SALARY],
             'salary_max' => ['nullable', 'integer', 'min:0', 'max:'.self::MAX_SALARY, 'gte:salary_min'],
+            'pay_shown' => ['nullable', 'boolean'],
             'sort' => ['nullable', Rule::in(JobSearch::SORTS)],
             'page' => ['nullable', 'integer', 'min:1', 'max:1000'],
         ];

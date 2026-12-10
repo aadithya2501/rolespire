@@ -49,6 +49,7 @@ final class JobSearch
         $this->applyLocation($query, $filters);
         $this->applyEnumFilters($query, $filters);
         $this->applySalary($query, $filters);
+        $this->applyPayShown($query, $filters);
         $this->applySort(
             $query,
             $filters['sort'] ?? null,
@@ -129,6 +130,20 @@ final class JobSearch
         if (! empty($filters['industry'])) {
             $query->whereHas('industry', fn (Builder $q) => $q->whereIn('slug', $filters['industry']));
         }
+    }
+
+    /**
+     * "Pay shown only": jobs whose employer shows an amount. A job with the
+     * visible flag but no figures doesn't count; people want a number.
+     */
+    private function applyPayShown(Builder $query, array $filters): void
+    {
+        if (! filter_var($filters['pay_shown'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+            return;
+        }
+
+        $query->where('salary_visible', true)
+            ->where(fn (Builder $q) => $q->whereNotNull('salary_min')->orWhereNotNull('salary_max'));
     }
 
     private function applySalary(Builder $query, array $filters): void

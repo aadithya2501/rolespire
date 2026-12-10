@@ -63,6 +63,7 @@ Status codes: `200/201` success, `204` no content, `401` unauthenticated, `403` 
 | `experience_level[]` | enum | `mid` |
 | `currency` | ISO 4217 (default `INR`) | `INR` |
 | `salary_min`, `salary_max` | int, annual, in `currency` | `600000` |
+| `pay_shown` | boolean: only jobs whose employer shows an amount | `1` |
 | `sort` | `relevance` (default with `q`) \| `newest` (default) \| `salary` | `newest` |
 | `page` | int, 20 per page | `2` |
 
