@@ -79,7 +79,7 @@
 .danger {
   --btn-bg: var(--color-danger);
   --btn-border: var(--color-danger);
-  --btn-fg: #ffffff;
+  --btn-fg: var(--color-on-danger);
   --btn-bg-hover: color-mix(in srgb, var(--color-danger) 88%, black);
 }
 

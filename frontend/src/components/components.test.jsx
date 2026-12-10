@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { Alert, Badge, Button, Checkbox, Icon, PasswordField, TextField } from '.';
-import { readStyles } from '@/test/styles';
+import { readStyles, styleBlock } from '@/test/styles';
 
 describe('Button', () => {
   it('renders a button with type="button" by default', () => {
@@ -122,5 +122,32 @@ describe('Badge', () => {
   it('renders its content', () => {
     render(<Badge tone="success">Hired</Badge>);
     expect(screen.getByText('Hired')).toBeInTheDocument();
+  });
+});
+
+// Phase 1 review fixes: style contracts (CSS modules are not compiled in tests).
+describe('Pay-first review fixes', () => {
+  it('lets confirm-dialog buttons wrap on narrow phones instead of clipping', () => {
+    expect(styleBlock('ConfirmDialog/ConfirmDialog.module.scss', '.actions')).toMatch(/flex-wrap:\s*wrap/);
+  });
+
+  it('draws danger-button text in the on-danger colour (dark mode is light red)', () => {
+    const block = styleBlock('Button/Button.module.scss', '.danger');
+    expect(block).toContain('var(--color-on-danger)');
+    expect(block).not.toMatch(/#fff/i);
+  });
+
+  it('shows a visible focus ring on a field with an error', () => {
+    const block = styleBlock('Field/Field.module.scss', '.hasError .input');
+    expect(block).toContain('0 0 0 4px var(--color-danger)');
+    expect(block).not.toContain('--color-danger-soft');
+  });
+
+  it('marks the keyboard-focused menu item with an accent ring', () => {
+    expect(styleBlock('DropdownMenu/DropdownMenu.module.scss', '.item')).toContain('inset 0 0 0 2px var(--color-accent)');
+  });
+
+  it('marks the active tag suggestion with an accent ring', () => {
+    expect(styleBlock('TagInput/TagInput.module.scss', '.option')).toContain('inset 0 0 0 2px var(--color-accent)');
   });
 });

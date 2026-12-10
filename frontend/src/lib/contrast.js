@@ -35,7 +35,9 @@ export function flatten(color, over) {
 }
 
 function luminance(color) {
-  const [r, g, b] = parse(color);
+  const [r, g, b, a] = parse(color);
+  // A see-through colour has no contrast of its own: flatten() it over its background first.
+  if (a < 1) throw new Error(`Cannot measure translucent colour ${color}; flatten it first.`);
   return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
 }
 

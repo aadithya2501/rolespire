@@ -169,7 +169,8 @@
 .hasError .input {
   border-color: var(--color-danger);
 
+  // Same gapped ring as other fields, in red, so focus is still visible.
   &:focus {
-    box-shadow: 0 0 0 3px var(--color-danger-soft);
+    box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-danger);
   }
 }

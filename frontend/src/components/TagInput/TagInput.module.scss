@@ -99,9 +99,14 @@
   font-size: var(--text-sm);
   cursor: pointer;
 
-  &:hover,
-  &[aria-selected='true'] {
+  &:hover {
     background: var(--color-surface-muted);
+  }
+
+  // The suggestion the arrow keys are on: accent tint plus a 2px ring.
+  &[aria-selected='true'] {
+    background: var(--color-accent-soft);
+    box-shadow: inset 0 0 0 2px var(--color-accent);
   }
 }
 

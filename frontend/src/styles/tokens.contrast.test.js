@@ -32,8 +32,20 @@ const PAIRS = [
   ['warning', 'warning-soft', 4.5, 'surface'],
   ['danger', 'danger-soft', 4.5, 'surface'],
   ['border-strong', 'surface', 3],
+  ['border-strong', 'bg', 3],
+  ['border-strong', 'surface-muted', 3],
   ['focus', 'bg', 3],
+  ['focus', 'surface', 3],
+  // Pairs components use (Phase 1 review): danger buttons, Hired/Offered badges, accent chips on the page.
+  ['on-danger', 'danger', 4.5],
+  ['success', 'success-soft', 4.5, 'surface'],
+  ['accent', 'accent-soft', 4.5, 'bg'],
 ];
+
+it('refuses to measure a see-through colour without knowing what is behind it', () => {
+  expect(() => contrastRatio('rgb(0 0 0 / 50%)', '#ffffff')).toThrow(/translucent/);
+  expect(() => contrastRatio('#000000', 'rgb(255 255 255 / 14%)')).toThrow(/translucent/);
+});
 
 describe.each(['light', 'dark'])('%s theme contrast (WCAG 2.2 AA)', (theme) => {
   const token = (name) => themes[theme][`--color-${name}`];

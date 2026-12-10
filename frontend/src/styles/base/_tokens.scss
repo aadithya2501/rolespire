@@ -33,6 +33,7 @@
   --color-warning-soft: #fbf0d9;
   --color-danger: #b42318;
   --color-danger-soft: #fbe6e4;
+  --color-on-danger: #ffffff;
 
   --color-focus: #0b6b6f;
   --shadow-color: 20 22 27;
@@ -65,6 +66,7 @@
   --color-warning-soft: rgb(230 180 80 / 14%);
   --color-danger: #f08a80;
   --color-danger-soft: rgb(240 138 128 / 14%);
+  --color-on-danger: #0f1114; // dark text: white on light red is 2.4:1
 
   --color-focus: #5cc3c3;
   --shadow-color: 0 0 0;
