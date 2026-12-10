@@ -3,11 +3,24 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { Alert, Badge, Button, Checkbox, Icon, PasswordField, TextField } from '.';
+import { readStyles } from '@/test/styles';
 
 describe('Button', () => {
   it('renders a button with type="button" by default', () => {
     render(<Button>Save</Button>);
     expect(screen.getByRole('button', { name: 'Save' })).toHaveAttribute('type', 'button');
+  });
+
+  // CSS modules aren't compiled in tests (any class name "exists"), so the
+  // style contract is checked against the stylesheet itself.
+  it.each(['primary', 'secondary', 'ghost', 'danger', 'signature'])('has styles for the %s variant', (variant) => {
+    expect(readStyles('Button/Button.module.scss')).toMatch(new RegExp(`^\\.${variant}\\s*\\{`, 'm'));
+  });
+
+  it('draws the signature variant in marigold with ink text', () => {
+    const block = /^\.signature\s*\{([\s\S]*?)^\}/m.exec(readStyles('Button/Button.module.scss'))?.[1] ?? '';
+    expect(block).toContain('var(--color-signature)');
+    expect(block).toContain('var(--color-on-signature)');
   });
 
   it('is disabled and busy while loading', () => {

@@ -6,7 +6,7 @@ import styles from './Button.module.scss';
  * Primary action control.
  *
  * @param {object} props
- * @param {'primary'|'secondary'|'ghost'|'danger'} [props.variant]
+ * @param {'primary'|'secondary'|'ghost'|'danger'|'signature'} [props.variant] signature = marigold, for search submit only
  * @param {'sm'|'md'|'lg'} [props.size]
  * @param {string} [props.to] Renders a router <Link> instead of a <button>
  * @param {string} [props.href] Renders a plain <a> (downloads, other sites)

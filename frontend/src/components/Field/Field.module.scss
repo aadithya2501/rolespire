@@ -31,9 +31,9 @@
 
 .input {
   width: 100%;
-  min-height: 2.875rem;
+  min-height: 2.75rem; // 44px target
   padding: 0 var(--space-4);
-  border: 1px solid var(--color-border-strong);
+  border: 1.5px solid var(--color-border-strong); // 3:1+ against the surface
   border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-text);
@@ -45,13 +45,14 @@
   }
 
   &:hover {
-    border-color: var(--color-text-subtle);
+    border-color: var(--color-text-muted);
   }
 
+  // Focus: peacock edge plus a 2px ring outside a 2px gap (spec 5.3 / WCAG 2.4.11).
   &:focus {
     outline: none;
     border-color: var(--color-accent);
-    box-shadow: 0 0 0 3px var(--color-accent-soft);
+    box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-accent);
   }
 
   &:disabled {
