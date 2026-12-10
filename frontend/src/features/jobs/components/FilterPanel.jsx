@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CheckboxGroup, RangeSlider, SelectField, Skeleton } from '@/components';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { formatSalaryShort } from '@/lib/format';
@@ -44,6 +44,20 @@ function SalaryFilter({ currency, currencies, min, max, onChange }) {
     const ours = toLimits(committed, range, min, max);
     if (ours.salary_min !== min || ours.salary_max !== max) setValue(toSlider(min, max, range));
   }
+
+  // Closing the sheet unmounts the slider: keep a change still inside the pause.
+  const latest = useRef(null);
+  useEffect(() => {
+    latest.current = { value, range, min, max, onChange };
+  });
+  useEffect(
+    () => () => {
+      const { value: last, range: lastRange, min: lastMin, max: lastMax, onChange: apply } = latest.current;
+      const next = toLimits(last, lastRange, lastMin, lastMax);
+      if (next.salary_min !== lastMin || next.salary_max !== lastMax) apply(next);
+    },
+    [],
+  );
 
   // Runs only when the debounced slider value changes, never because the URL
   // changed (that would push the old position back over a cleared filter).

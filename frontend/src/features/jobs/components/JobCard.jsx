@@ -35,14 +35,16 @@ export function JobCard({ job, headingLevel = 3, selected = false, onSelect }) {
   }
 
   return (
-    <article
-      className={[styles.card, selected && styles.selected].filter(Boolean).join(' ')}
-      aria-current={selected ? 'true' : undefined}
-    >
+    <article className={[styles.card, selected && styles.selected].filter(Boolean).join(' ')}>
       <PayLine job={job} className={styles.pay} />
       <Heading className={styles.title}>
         {/* The whole card is clickable through this link's ::after overlay. */}
-        <Link to={`/jobs/${job.slug}`} className={styles.link} onClick={handleClick}>
+        <Link
+          to={`/jobs/${job.slug}`}
+          className={styles.link}
+          onClick={handleClick}
+          aria-current={selected ? 'true' : undefined}
+        >
           {job.title}
         </Link>
       </Heading>

@@ -173,7 +173,8 @@ export function ApplyPanel({ job, viewerApplication, compact = false }) {
   }
 
   if (status !== 'authenticated') {
-    const next = encodeURIComponent(location.pathname);
+    // Back to exactly here after signing in: the search and the open job included.
+    const next = encodeURIComponent(location.pathname + location.search);
     if (compact) {
       return (
         <Button to={`/login?next=${next}`} block isLoading={status === 'loading'}>

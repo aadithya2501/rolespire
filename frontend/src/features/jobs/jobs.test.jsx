@@ -2,8 +2,9 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { makePublicJob, REFERENCE_DATA, searchPage } from '@/test/fixtures';
-import { mockApi, requestsTo, SEEKER, UNAUTHENTICATED } from '@/test/http';
+import { EMPLOYER, mockApi, requestsTo, SEEKER, UNAUTHENTICATED } from '@/test/http';
 import { renderApp } from '@/test/renderApp';
+import { readStyles, styleBlock } from '@/test/styles';
 import { DESKTOP, PHONE, setViewport } from '@/test/viewport';
 
 const base = { 'GET auth/me': UNAUTHENTICATED, 'GET reference-data': [200, { data: REFERENCE_DATA }] };
@@ -241,7 +242,7 @@ describe('search chips and the job beside the list', () => {
 
     await waitFor(() => expect(router.state.location.search).toBe('?work_mode=hybrid'));
     await user.click(within(sheet).getByRole('button', { name: /^Show/ }));
-    expect(screen.getByRole('button', { name: 'Hybrid' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Work mode: Hybrid' })).toBeInTheDocument();
   });
 
   it('opens the job beside the list on desktop', async () => {
@@ -255,7 +256,7 @@ describe('search chips and the job beside the list', () => {
     expect(router.state.location.pathname).toBe('/jobs');
     await waitFor(() => expect(router.state.location.search).toBe(`?job=${JOBS[1].slug}`));
     expect(await screen.findByRole('heading', { level: 2, name: 'Data Analyst' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Data Analyst' }).closest('article')).toHaveAttribute('aria-current', 'true');
+    expect(screen.getByRole('link', { name: 'Data Analyst' })).toHaveAttribute('aria-current', 'true');
   });
 
   it('moves through the list with the arrow keys', async () => {
@@ -308,6 +309,65 @@ describe('search chips and the job beside the list', () => {
     expect(screen.queryByRole('heading', { level: 2, name: 'Data Analyst' })).not.toBeInTheDocument();
   });
 
+  it('opens a shared ?job= link as the job page on phones', async () => {
+    setViewport(PHONE);
+    mockApi(withDetails);
+    const router = renderApp(`/jobs?job=${JOBS[1].slug}`);
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/jobs/${JOBS[1].slug}`));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Data Analyst' })).toBeInTheDocument();
+  });
+
+  it('brings a guest back to the open job after signing in from the pane', async () => {
+    setViewport(DESKTOP);
+    mockApi(withDetails);
+    renderApp(`/jobs?q=data&job=${JOBS[1].slug}`);
+
+    const pane = await screen.findByRole('region', { name: 'Selected job' });
+    const signIn = await within(pane).findByRole('link', { name: 'Sign in to apply' });
+    expect(signIn).toHaveAttribute('href', `/login?next=${encodeURIComponent(`/jobs?q=data&job=${JOBS[1].slug}`)}`);
+  });
+
+  it('returns focus to the job card when the pane closes', async () => {
+    setViewport(DESKTOP);
+    mockApi(withDetails);
+    const user = userEvent.setup();
+    renderApp('/jobs');
+
+    await user.click(await screen.findByRole('link', { name: 'Data Analyst' }));
+    await screen.findByRole('heading', { level: 2, name: 'Data Analyst' });
+    await user.click(screen.getByRole('button', { name: 'Close the job' }));
+
+    await waitFor(() => expect(screen.getByRole('link', { name: 'Data Analyst' })).toHaveFocus());
+  });
+
+  it('moves into the pane when the open job is chosen again, without a new history entry', async () => {
+    setViewport(DESKTOP);
+    mockApi(withDetails);
+    const user = userEvent.setup();
+    const router = renderApp('/jobs');
+
+    await user.click(await screen.findByRole('link', { name: 'Data Analyst' }));
+    const heading = await screen.findByRole('heading', { level: 2, name: 'Data Analyst' });
+    const entry = router.state.location.key;
+    await user.keyboard('{Enter}');
+
+    await waitFor(() => expect(heading).toHaveFocus());
+    expect(router.state.location.key).toBe(entry);
+  });
+
+  it('keeps a pay change made just before the sheet closes', async () => {
+    mockApi({ ...base, 'GET jobs': [200, searchPage(JOBS)] });
+    const router = renderApp('/jobs');
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Pay' }));
+    const sheet = screen.getByRole('dialog', { name: 'Pay' });
+    fireEvent.change(await within(sheet).findByRole('slider', { name: 'Minimum salary per year' }), { target: { value: '1200000' } });
+    fireEvent.click(within(sheet).getByRole('button', { name: /^Show/ })); // well inside the 400ms pause
+
+    await waitFor(() => expect(router.state.location.search).toBe('?salary_min=1200000'));
+  });
+
   it('opens the job page on phones', async () => {
     setViewport(PHONE);
     mockApi(withDetails);
@@ -341,6 +401,23 @@ describe('job page', () => {
 
     await router.navigate('/jobs');
     await waitFor(() => expect(document.documentElement.style.scrollPaddingBottom).toBe(''));
+  });
+
+  it('keeps the bar whole for employers (no save button there)', async () => {
+    setViewport(PHONE);
+    const job = makePublicJob();
+    mockApi({ 'GET auth/me': [200, { data: EMPLOYER }], [`GET jobs/${job.slug}`]: detail(job), 'GET employer/company': [200, { data: null }] });
+    renderApp(`/jobs/${job.slug}`);
+
+    const actions = await screen.findByRole('region', { name: 'Job actions' });
+    const note = await within(actions).findByText('Applications are open to job seeker accounts.');
+    // The message sits in the main slot, not the 46px save slot.
+    expect(note.parentElement).toHaveClass('main');
+    expect(readStyles('../features/jobs/components/JobActionsBar.module.scss')).not.toMatch(/:first-child/);
+  });
+
+  it('lets the applied state wrap in the phone bar (no overflow at 320px)', () => {
+    expect(styleBlock('../features/jobs/components/ApplyPanel.module.scss', '.barApplied')).toMatch(/flex-wrap:\s*wrap/);
   });
 
   it('shows Save and Apply under the pay on desktop, with no bar', async () => {

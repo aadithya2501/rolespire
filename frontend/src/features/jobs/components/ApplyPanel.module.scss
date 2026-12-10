@@ -89,6 +89,7 @@
 
 .barApplied {
   display: flex;
+  flex-wrap: wrap; // badge above the button when 320px is too narrow for both
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);

@@ -69,19 +69,24 @@ export function FilterChips({ filters, reference, countLabel, onChange, onClear 
             Pay shown only
           </button>
         </li>
-        {GROUPS.map((item) => (
+        {GROUPS.map((item) => {
+          const label = chipLabel(item, filters, reference);
+          return (
           <li key={item.key}>
             <button
               type="button"
+              // Name the group too: "Work mode: Hybrid", not just "Hybrid".
+              aria-label={label === item.title ? undefined : `${item.title}: ${label}`}
               className={[styles.chip, isActive(item, filters) && styles.on].filter(Boolean).join(' ')}
               aria-haspopup="dialog"
               onClick={() => setOpen(item.key)}
             >
-              {chipLabel(item, filters, reference)}
+              {label}
               <Icon name="chevronDown" size={16} />
             </button>
           </li>
-        ))}
+          );
+        })}
         <li>
           <button type="button" className={styles.chip} aria-haspopup="dialog" onClick={() => setOpen('all')}>
             <Icon name="filter" size={16} />

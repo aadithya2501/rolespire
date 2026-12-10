@@ -9,27 +9,27 @@ import styles from './JobPreviewPane.module.scss';
  * The selected job beside the search results (desktop, `?job=<slug>`).
  * A job that has gone (404) says so; the list beside it is unaffected.
  *
- * @param {{ slug: string|null, onClose: () => void }} props
+ * @param {{ slug: string|null, onClose: () => void, ref?: React.Ref<HTMLElement> }} props
  */
-export function JobPreviewPane({ slug, onClose }) {
+export function JobPreviewPane({ slug, onClose, ref }) {
   if (!slug) {
     return (
-      <div className={`${styles.pane} ${styles.hint}`}>
+      <div ref={ref} className={`${styles.pane} ${styles.hint}`}>
         <Icon name="briefcase" size={28} />
         <p>Choose a job to see the details here.</p>
       </div>
     );
   }
 
-  return <SelectedJob key={slug} slug={slug} onClose={onClose} />;
+  return <SelectedJob key={slug} slug={slug} onClose={onClose} paneRef={ref} />;
 }
 
-function SelectedJob({ slug, onClose }) {
+function SelectedJob({ slug, onClose, paneRef }) {
   const { data, error } = useFetch((signal) => fetchJob(slug, { signal }), slug);
   const job = data?.data?.slug === slug ? data.data : null;
 
   return (
-    <section className={styles.pane} aria-label="Selected job">
+    <section ref={paneRef} className={styles.pane} aria-label="Selected job">
       <div className={styles.bar}>
         <Link to={`/jobs/${slug}`} className={styles.open}>
           Open the job page <Icon name="arrowRight" size={16} />

@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo } from 'react';
-import { useSearchParams } from 'react-router';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { Navigate, useSearchParams } from 'react-router';
 import { searchJobs } from '@/api/jobs';
 import { Alert, Button, Icon, Pagination, SelectField, Skeleton } from '@/components';
 import { useFetch } from '@/hooks/useFetch';
@@ -30,8 +30,12 @@ export function JobSearchPage() {
   const filters = useMemo(() => filtersFromParams(params), [params]);
   const { data: reference } = useReferenceData();
   const splitView = useMediaQuery('(min-width: 64rem)');
-  const selectedSlug = splitView ? params.get('job') : null;
+  const openSlug = params.get('job');
+  const selectedSlug = splitView ? openSlug : null;
   const hasJob = params.has('job');
+  const listRef = useRef(null);
+  const paneRef = useRef(null);
+  const returnFocusTo = useRef(null); // the job whose card gets focus back when the pane closes
 
   usePageTitle(filters.q ? `${filters.q} jobs` : 'Find jobs');
 
@@ -57,7 +61,12 @@ export function JobSearchPage() {
   );
 
   const selectJob = useCallback(
-    (job, { replace = false } = {}) =>
+    (job, { replace = false } = {}) => {
+      // Choosing the open job again (Enter on its card) moves into the pane.
+      if (job.slug === selectedSlug) {
+        paneRef.current?.querySelector('h2')?.focus();
+        return;
+      }
       setParams(
         (current) => {
           const next = new URLSearchParams(current);
@@ -65,19 +74,27 @@ export function JobSearchPage() {
           return next;
         },
         { replace },
-      ),
-    [setParams],
+      );
+    },
+    [setParams, selectedSlug],
   );
 
-  const closeJob = useCallback(
-    () =>
-      setParams((current) => {
+  const closeJob = useCallback(() => {
+    returnFocusTo.current = selectedSlug;
+    setParams((current) => {
         const next = new URLSearchParams(current);
         next.delete('job');
         return next;
-      }),
-    [setParams],
-  );
+    });
+  }, [setParams, selectedSlug]);
+
+  // Closing the pane removes what had focus; give it back to the job's card.
+  useEffect(() => {
+    if (selectedSlug || !returnFocusTo.current) return;
+    const slug = returnFocusTo.current;
+    returnFocusTo.current = null;
+    listRef.current?.querySelector(`a[href="/jobs/${CSS.escape(slug)}"]`)?.focus();
+  }, [selectedSlug]);
 
   // Escape closes the open job (unless a dialog is open: Escape is theirs).
   useEffect(() => {
@@ -113,6 +130,9 @@ export function JobSearchPage() {
     if (splitView) selectJob(jobs[links.indexOf(next)], { replace: true });
   }
 
+  // A shared link to a job beside the list, opened on a phone: show that job.
+  if (!splitView && openSlug) return <Navigate to={`/jobs/${encodeURIComponent(openSlug)}`} replace />;
+
   let results;
   if (!data && !error) {
     results = (
@@ -136,7 +156,7 @@ export function JobSearchPage() {
     );
   } else {
     results = (
-      <ul className={styles.list} role="list" aria-busy={isLoading || undefined} onKeyDown={handleListKeyDown}>
+      <ul ref={listRef} className={styles.list} role="list" aria-busy={isLoading || undefined} onKeyDown={handleListKeyDown}>
         {jobs.map((job) => (
           <li key={job.id}>
             <JobCard
@@ -208,7 +228,7 @@ export function JobSearchPage() {
           />
         </section>
 
-        {splitView && <JobPreviewPane slug={selectedSlug} onClose={closeJob} />}
+        {splitView && <JobPreviewPane ref={paneRef} slug={selectedSlug} onClose={closeJob} />}
       </div>
     </div>
   );

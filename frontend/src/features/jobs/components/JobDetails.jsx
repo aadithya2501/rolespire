@@ -48,7 +48,10 @@ export function JobDetails({ job, viewerApplication = null, variant = 'page', sh
             <p className={styles.dateline}>{formatDateline(job)}</p>
           </div>
         </div>
-        <Title className={styles.title}>{job.title}</Title>
+        {/* In the pane, focus can be moved here (choosing the open job again). */}
+        <Title className={styles.title} tabIndex={variant === 'pane' ? -1 : undefined}>
+          {job.title}
+        </Title>
         <div className={styles.payline}>
           <PayLine job={job} size="lg" />
           {job.salary && <Badge tone="signature">Pay shown by employer</Badge>}

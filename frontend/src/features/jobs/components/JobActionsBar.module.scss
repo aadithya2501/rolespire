@@ -11,9 +11,17 @@
   border-top: var(--border-hairline);
   background: var(--color-surface);
 
-  // The save button: 46px square, as in the sample.
-  > :first-child {
-    flex: none;
+}
+
+// The save button: 46px square, as in the sample.
+.save {
+  flex: none;
+
+  &:empty {
+    display: none;
+  }
+
+  > * {
     width: 2.875rem;
     height: 2.875rem;
   }

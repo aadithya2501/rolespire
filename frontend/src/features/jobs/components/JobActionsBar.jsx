@@ -26,7 +26,10 @@ export function JobActionsBar({ job, viewerApplication }) {
 
   return (
     <div role="region" aria-label="Job actions" className={styles.bar}>
-      <SaveJobButton job={job} />
+      {/* Always rendered: the save button is absent for employers and while the session loads. */}
+      <div className={styles.save}>
+        <SaveJobButton job={job} />
+      </div>
       <div className={styles.main}>
         <ApplyPanel key={job.id} job={job} viewerApplication={viewerApplication} compact />
       </div>
