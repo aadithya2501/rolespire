@@ -180,7 +180,13 @@ export function ApplicantsPage() {
         isLoading ? (
           <Skeleton height="18rem" radius="var(--radius-md)" />
         ) : (
-          <ApplicantBoard key={jobId} applications={data.data} statuses={data.meta.statuses} total={data.meta.total ?? data.data.length} />
+          <ApplicantBoard
+            key={jobId}
+            applications={data.data}
+            statuses={data.meta.statuses}
+            total={data.meta.total ?? data.data.length}
+            counts={data.meta.counts}
+          />
         )
       ) : data.data.length === 0 ? (
         <div className={styles.empty}>

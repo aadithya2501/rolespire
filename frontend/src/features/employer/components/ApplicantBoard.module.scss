@@ -12,16 +12,17 @@
 }
 
 .board {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(14rem, 1fr);
+  display: flex;
   gap: var(--space-3);
   padding-bottom: var(--space-2);
   overflow-x: auto;
   overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
 }
 
 .column {
+  flex: 1 0 13rem;
+  scroll-snap-align: start;
   display: grid;
   align-content: start;
   gap: var(--space-2);
@@ -39,9 +40,9 @@
   background: var(--color-accent-soft);
 }
 
+// Folded, Closed is a narrow strip (sample 04); open, a full column.
 .closed:not(.open) {
-  grid-column: span 1;
-  min-width: 0;
+  flex: 0 0 7rem;
 }
 
 .columnHead {
@@ -81,6 +82,11 @@
 
 .card {
   display: grid;
+
+  &[aria-busy] {
+    opacity: 0.7;
+  }
+
   gap: 2px;
   padding: var(--space-3);
   border: var(--border-hairline);
@@ -121,7 +127,7 @@
   justify-self: start;
   width: auto;
   height: auto;
-  min-height: 2.25rem;
+  min-height: 2.75rem; // 44px: this is the touch and keyboard path
   margin-top: var(--space-2);
   padding: 0 var(--space-3);
   border: 1px solid var(--color-border-strong);

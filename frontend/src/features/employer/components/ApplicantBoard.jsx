@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { changeApplicantStatus } from '@/api/employer';
 import { DropdownMenu, Icon, useToast } from '@/components';
+import { ApplicationStatusBadge } from '@/components/Badge/ApplicationStatusBadge';
 import { formatRelativeTime } from '@/lib/format';
 import { MoveConfirm } from './MoveConfirm';
 import styles from './ApplicantBoard.module.scss';
@@ -11,16 +12,21 @@ const STAGES = ['submitted', 'reviewing', 'shortlisted', 'interview', 'offered',
 const CLOSED = ['rejected', 'withdrawn'];
 /** Dropping on "Closed" means not selected; nobody can be moved to withdrawn. */
 const CLOSED_TARGET = 'rejected';
+/** What a dragged card carries (so dragged text or files are ignored). */
+const DRAG_TYPE = 'application/x-hireline-application';
 
-function Card({ application, moves, onMove, onDragStart }) {
+function Card({ application, moves, isSaving, onMove, onDragStart }) {
   const { applicant } = application;
   const canMove = application.can_change_status && application.status !== 'withdrawn';
+  const isClosed = CLOSED.includes(application.status);
 
   return (
     <li
       className={styles.card}
-      draggable={canMove}
-      onDragStart={canMove ? (event) => onDragStart(event, application) : undefined}
+      data-application={application.id}
+      aria-busy={isSaving || undefined}
+      draggable={canMove && !isSaving}
+      onDragStart={canMove && !isSaving ? (event) => onDragStart(event, application) : undefined}
     >
       <Link to={`/employer/applicants/${application.id}`} className={styles.name}>
         {applicant.name}
@@ -31,13 +37,20 @@ function Card({ application, moves, onMove, onDragStart }) {
           <Icon name="file" size={14} /> Cover letter
         </p>
       )}
+      {/* In Closed, say how it ended. */}
+      {isClosed && (
+        <p>
+          <ApplicationStatusBadge status={application.status} label={application.status_label} />
+        </p>
+      )}
       {canMove && (
         <DropdownMenu
+          floating
           label={`Move ${applicant.name} to…`}
           triggerClassName={styles.move}
           trigger={
             <>
-              Move to… <Icon name="chevronDown" size={14} />
+              {isSaving ? 'Saving…' : 'Move to…'} <Icon name="chevronDown" size={14} />
             </>
           }
           items={moves
@@ -52,69 +65,112 @@ function Card({ application, moves, onMove, onDragStart }) {
 /**
  * One job's applicants by stage (spec 6.4, sample 04). Moving — by the card's
  * "Move to…" menu (keyboard and touch) or by dragging — always asks first;
- * the card moves when confirmed and comes back if the server says no.
+ * the card moves when confirmed and comes back if the server says no. One
+ * save at a time per card. Column counts come from the server's totals, so
+ * they stay right when the board shows only the newest 100.
  *
- * @param {{ applications: object[], statuses: { value: string, label: string }[], total: number }} props
+ * @param {{ applications: object[], statuses: { value: string, label: string }[], total: number,
+ *   counts: Record<string, number> }} props
  */
-export function ApplicantBoard({ applications, statuses, total }) {
+export function ApplicantBoard({ applications, statuses, total, counts: initialCounts }) {
   const toast = useToast();
   const [items, setItems] = useState(applications);
+  const [counts, setCounts] = useState(initialCounts);
+  const [saving, setSaving] = useState(() => new Set());
   const [pending, setPending] = useState(null); // { application, to }
   const [closedOpen, setClosedOpen] = useState(false);
   const [dropTarget, setDropTarget] = useState(null);
   const boardRef = useRef(null);
-  const focusAfterMove = useRef(null); // the moved applicant's name
+  const focusAfter = useRef(null); // application id whose card gets focus after the next render
 
-  // The card re-renders in its new column; keep keyboard focus on it.
+  // Keep keyboard focus with the card: after a move, a refusal or a cancel.
+  // A card folded away in Closed hands focus to the Closed toggle.
   useEffect(() => {
-    const name = focusAfterMove.current;
-    if (!name) return;
-    focusAfterMove.current = null;
-    boardRef.current?.querySelector(`[aria-label="Move ${CSS.escape(name)} to…"]`)?.focus();
-  }, [items]);
+    const id = focusAfter.current;
+    if (id === null) return;
+    focusAfter.current = null;
+    const button = boardRef.current?.querySelector(`[data-application="${id}"] button[aria-haspopup="menu"]`);
+    (button ?? boardRef.current?.querySelector('[data-closed-toggle]'))?.focus();
+  });
 
   const labelOf = (value) => statuses.find((status) => status.value === value)?.label ?? value;
   const moves = [...STAGES, CLOSED_TARGET].map((value) => ({ value, label: labelOf(value) }));
+  const countOf = (values) => values.reduce((sum, value) => sum + (counts?.[value] ?? 0), 0);
+
+  function shift(from, to) {
+    if (from === to) return;
+    setCounts((current) => ({ ...current, [from]: Math.max((current?.[from] ?? 1) - 1, 0), [to]: (current?.[to] ?? 0) + 1 }));
+  }
+
+  function setStatus(id, status, extra = {}) {
+    setItems((current) => current.map((item) => (item.id === id ? { ...item, status, status_label: labelOf(status), ...extra } : item)));
+  }
 
   function requestMove(application, to) {
     if (application.status === to) return;
+    if (saving.has(application.id)) {
+      toast.info(`Still saving ${application.applicant.name}’s last move. Try again in a moment.`);
+      return;
+    }
     setPending({ application, to });
+  }
+
+  function cancelMove() {
+    focusAfter.current = pending?.application.id ?? null;
+    setPending(null);
   }
 
   async function confirmMove(note) {
     const { application, to } = pending;
+    const from = application.status;
     setPending(null);
-    const before = application;
+    setSaving((current) => new Set(current).add(application.id));
     // Move it now; put it back if the server refuses.
-    setItems((current) => current.map((item) => (item.id === application.id ? { ...item, status: to, status_label: labelOf(to) } : item)));
-    focusAfterMove.current = application.applicant.name;
+    setStatus(application.id, to);
+    shift(from, to);
+    focusAfter.current = application.id;
     try {
       const updated = await changeApplicantStatus(application.id, to, note);
-      setItems((current) => current.map((item) => (item.id === application.id ? { ...item, ...updated } : item)));
+      setStatus(application.id, updated.status ?? to, updated);
+      if (updated.status && updated.status !== to) shift(to, updated.status);
       toast.success(`${application.applicant.name}: ${updated.status_label ?? labelOf(to)}`);
     } catch (error) {
-      setItems((current) => current.map((item) => (item.id === application.id ? before : item)));
+      setStatus(application.id, from, { status_label: application.status_label });
+      shift(to, from);
+      focusAfter.current = application.id;
       toast.error(error.message);
+    } finally {
+      setSaving((current) => {
+        const next = new Set(current);
+        next.delete(application.id);
+        return next;
+      });
     }
   }
 
   function handleDragStart(event, application) {
-    event.dataTransfer.setData('text/plain', String(application.id));
+    event.dataTransfer.setData(DRAG_TYPE, String(application.id));
+    event.dataTransfer.setData('text/plain', application.applicant.name);
     event.dataTransfer.effectAllowed = 'move';
   }
+
+  /** Only our cards are accepted: text or files dragged in are ignored. */
+  const carriesCard = (event) => [...(event.dataTransfer?.types ?? [])].includes(DRAG_TYPE);
 
   function dropProps(target) {
     return {
       onDragOver: (event) => {
+        if (!carriesCard(event)) return;
         event.preventDefault(); // allow the drop
         event.dataTransfer.dropEffect = 'move';
         setDropTarget(target);
       },
       onDragLeave: () => setDropTarget((current) => (current === target ? null : current)),
       onDrop: (event) => {
-        event.preventDefault();
         setDropTarget(null);
-        const id = Number(event.dataTransfer.getData('text/plain'));
+        if (!carriesCard(event)) return;
+        event.preventDefault();
+        const id = Number(event.dataTransfer.getData(DRAG_TYPE));
         const application = items.find((item) => item.id === id);
         if (application) requestMove(application, target);
       },
@@ -132,7 +188,7 @@ export function ApplicantBoard({ applications, statuses, total }) {
         </p>
       )}
 
-      <div ref={boardRef} className={styles.board}>
+      <div ref={boardRef} className={styles.board} onDragEnd={() => setDropTarget(null)}>
         {STAGES.map((stage) => {
           const cards = inStage([stage]);
           return (
@@ -143,11 +199,18 @@ export function ApplicantBoard({ applications, statuses, total }) {
               {...dropProps(stage)}
             >
               <h2 id={`stage-${stage}`} className={styles.columnHead}>
-                {labelOf(stage)} <span className={styles.count}>{cards.length}</span>
+                {labelOf(stage)} <span className={styles.count}>{countOf([stage])}</span>
               </h2>
               <ul role="list" className={styles.cards}>
                 {cards.map((application) => (
-                  <Card key={application.id} application={application} moves={moves} onMove={requestMove} onDragStart={handleDragStart} />
+                  <Card
+                    key={application.id}
+                    application={application}
+                    moves={moves}
+                    isSaving={saving.has(application.id)}
+                    onMove={requestMove}
+                    onDragStart={handleDragStart}
+                  />
                 ))}
               </ul>
             </section>
@@ -162,14 +225,27 @@ export function ApplicantBoard({ applications, statuses, total }) {
           {...dropProps(CLOSED_TARGET)}
         >
           <h2 id="stage-closed" className={styles.columnHead}>
-            <button type="button" className={styles.toggle} aria-expanded={closedOpen} onClick={() => setClosedOpen((open) => !open)}>
-              Closed <span className={styles.count}>{closed.length}</span>
+            <button
+              type="button"
+              className={styles.toggle}
+              aria-expanded={closedOpen}
+              data-closed-toggle=""
+              onClick={() => setClosedOpen((open) => !open)}
+            >
+              Closed <span className={styles.count}>{countOf(CLOSED)}</span>
             </button>
           </h2>
           {closedOpen && (
             <ul role="list" className={styles.cards}>
               {closed.map((application) => (
-                <Card key={application.id} application={application} moves={moves} onMove={requestMove} onDragStart={handleDragStart} />
+                <Card
+                  key={application.id}
+                  application={application}
+                  moves={moves}
+                  isSaving={saving.has(application.id)}
+                  onMove={requestMove}
+                  onDragStart={handleDragStart}
+                />
               ))}
             </ul>
           )}
@@ -179,7 +255,7 @@ export function ApplicantBoard({ applications, statuses, total }) {
       <MoveConfirm
         move={pending && { name: pending.application.applicant.name, toLabel: labelOf(pending.to) }}
         onConfirm={confirmMove}
-        onCancel={() => setPending(null)}
+        onCancel={cancelMove}
       />
     </>
   );
