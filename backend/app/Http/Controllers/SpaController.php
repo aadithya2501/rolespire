@@ -127,11 +127,11 @@ final class SpaController extends Controller
             $html,
         ) ?? $html;
 
-        // The page's own scripts get this request's CSP nonce (see SecurityHeaders).
-        // Done before the page tags go in, so only the build's scripts are stamped.
+        // The page's own scripts and inline style get this request's CSP nonce (see
+        // SecurityHeaders). Done before the page tags go in, so only the build's are stamped.
         $nonce = app()->bound(SecurityHeaders::NONCE) ? app(SecurityHeaders::NONCE) : null;
         if ($nonce !== null) {
-            $html = str_replace('<script', '<script nonce="'.$nonce.'"', $html);
+            $html = str_replace(['<script', '<style'], ['<script nonce="'.$nonce.'"', '<style nonce="'.$nonce.'"'], $html);
         }
 
         // Plain string insertion: preg_replace() would treat "$1" or "\" in job

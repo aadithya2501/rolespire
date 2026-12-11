@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { COMPANY, makePublicJob, REFERENCE_DATA } from '@/test/fixtures';
-import { EMPLOYER, mockApi, requestsTo, SEEKER, sentBody } from '@/test/http';
+import { failOnce, EMPLOYER, mockApi, requestsTo, SEEKER, sentBody } from '@/test/http';
 import { renderApp } from '@/test/renderApp';
 import { DESKTOP, setViewport } from '@/test/viewport';
 
@@ -220,6 +220,17 @@ describe('job seeker area', () => {
   });
 });
 
+describe('loading errors offer a retry (applications)', () => {
+  it('on a job seeker application', async () => {
+    mockApi({ ...asSeeker, 'GET seeker/applications/501': failOnce([200, { data: makeApplication() }]) });
+    const user = userEvent.setup();
+    renderApp('/seeker/applications/501');
+
+    await user.click(await screen.findByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Senior React Developer' })).toBeInTheDocument();
+  });
+});
+
 describe('employer applicant screens', () => {
   const applicant = (overrides = {}) => ({
     id: 501,
@@ -268,6 +279,15 @@ describe('employer applicant screens', () => {
     await user.click(screen.getByRole('button', { name: 'Move Asha Verma to Under review' }));
     await waitFor(() => expect(sentBody(api, 'PATCH', 'employer/applications/501/status')).toEqual({ status: 'reviewing', note: null }));
     expect(await screen.findByText('Asha Verma: Under review')).toBeInTheDocument();
+  });
+
+  it('offers a retry when an applicant fails to load', async () => {
+    mockApi({ ...asEmployer, 'GET employer/applications/501': failOnce([200, { data: applicant() }]) });
+    const user = userEvent.setup();
+    renderApp('/employer/applicants/501');
+
+    await user.click(await screen.findByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Asha Verma' })).toBeInTheDocument();
   });
 
   it('shows the application with a message on stage change and private notes', async () => {

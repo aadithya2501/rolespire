@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { COMPANY, makePublicJob, REFERENCE_DATA } from '@/test/fixtures';
-import { EMPLOYER, mockApi, requestsTo, SEEKER, sentBody } from '@/test/http';
+import { failOnce, EMPLOYER, mockApi, requestsTo, SEEKER, sentBody } from '@/test/http';
 import { renderApp } from '@/test/renderApp';
 import { styleBlock } from '@/test/styles';
 import { DESKTOP, setViewport } from '@/test/viewport';
@@ -125,6 +125,17 @@ describe('job seeker home: review fixes', () => {
   it('lets long notes and links wrap in the updates list (phones)', () => {
     expect(styleBlock('../features/seeker/pages/SeekerHome.module.scss', '.note')).toMatch(/overflow-wrap:\s*anywhere/);
     expect(styleBlock('../features/seeker/pages/SeekerHome.module.scss', '.update')).toMatch(/flex-wrap:\s*wrap/);
+  });
+});
+
+describe('loading errors offer a retry (profile)', () => {
+  it('on the profile page', async () => {
+    mockApi({ ...asSeeker, 'GET seeker/profile': failOnce([200, { data: EMPTY_PROFILE, meta: { checklist: checklist([]), max_skills: 20 } }]), 'GET skills': [200, { data: [] }] });
+    const user = userEvent.setup();
+    renderApp('/seeker/profile');
+
+    await user.click(await screen.findByRole('button', { name: 'Try again' }));
+    expect(await screen.findByLabelText('Headline')).toBeInTheDocument();
   });
 });
 

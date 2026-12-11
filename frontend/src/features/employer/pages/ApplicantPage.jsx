@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { applicantResumeUrl, changeApplicantStatus, fetchApplicant, saveApplicantNotes } from '@/api/employer';
-import { Alert, Button, Icon, SelectField, Skeleton, TextareaField, TextField, useToast } from '@/components';
+import { Alert, Button, Icon, SelectField, Skeleton, TextareaField, TextField, useToast, RetryButton } from '@/components';
 import { ApplicationStatusBadge } from '@/components/Badge/ApplicationStatusBadge';
 import { Timeline } from '@/components/Timeline/Timeline';
 import { useDownload } from '@/hooks/useDownload';
@@ -144,7 +144,7 @@ function ApplicantProfile({ profile }) {
 
 export function ApplicantPage() {
   const { applicationId } = useParams();
-  const { data, error } = useFetch((signal) => fetchApplicant(applicationId, { signal }), applicationId);
+  const { data, error, reload } = useFetch((signal) => fetchApplicant(applicationId, { signal }), applicationId);
   const [override, setOverride] = useState(null);
   const { download, isDownloading } = useDownload();
 
@@ -154,9 +154,12 @@ export function ApplicantPage() {
 
   if (error) {
     return (
-      <Alert tone="danger" title={error.status === 404 || error.status === 403 ? 'Application not found' : 'Something went wrong'}>
-        {error.message}
-      </Alert>
+      <div className={styles.page}>
+        <Alert tone="danger" title={error.status === 404 || error.status === 403 ? 'Application not found' : 'Something went wrong'}>
+          {error.message}
+        </Alert>
+        {error.status !== 404 && error.status !== 403 && <RetryButton onRetry={reload} className={styles.retryButton} />}
+      </div>
     );
   }
 

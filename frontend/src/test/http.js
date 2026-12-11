@@ -78,3 +78,9 @@ export const EMPLOYER = {
 };
 
 export const UNAUTHENTICATED = [401, { message: 'Unauthenticated.' }];
+
+/** A handler that fails the first time (500) and answers `response` after that: for retry tests. */
+export function failOnce(response) {
+  let calls = 0;
+  return () => (++calls === 1 ? [500, { message: 'Server error' }] : response);
+}

@@ -1,12 +1,11 @@
-import { Outlet } from 'react-router';
 import { AppLayout } from './layouts/AppLayout';
+import { RootLayout } from './layouts/RootLayout';
 import { ShellSwitch } from './layouts/ShellSwitch';
 import { lazyRoute } from './lazyRoute';
 import { RouteError } from './RouteError';
 import { GuestOnly, RequireAuth } from '@/features/auth/guards';
 import { ROLES } from '@/features/auth/roles';
 import { HomeGate } from '@/features/home/HomeGate';
-import { SavedJobsProvider } from '@/features/jobs/SavedJobsProvider';
 import { CompanyPublicPage } from '@/features/jobs/pages/CompanyPublicPage';
 import { JobDetailPage } from '@/features/jobs/pages/JobDetailPage';
 import { JobSearchPage } from '@/features/jobs/pages/JobSearchPage';
@@ -33,12 +32,8 @@ const load = (chunk, name) => lazyRoute(chunk, name);
 export const routes = [
   {
     errorElement: <RouteError />,
-    // Saved-job state is shared by the public pages and the signed-in shell.
-    element: (
-      <SavedJobsProvider>
-        <Outlet />
-      </SavedJobsProvider>
-    ),
+    // Saved-job state, the page-change bar, offline notice, scroll and announcements.
+    element: <RootLayout />,
     // Shown while a lazy chunk loads on the very first page view.
     hydrateFallbackElement: null,
     children: [

@@ -22,3 +22,4 @@ export { ToastProvider, useToast } from './Toast/ToastProvider';
 export { Switch } from './Switch/Switch';
 export { PayLine } from './PayLine/PayLine';
 export { ProgressSteps, stageIndex } from './ProgressSteps/ProgressSteps';
+export { RetryButton } from './RetryButton/RetryButton';

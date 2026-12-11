@@ -53,7 +53,8 @@ final class SecurityHeaders
         return implode('; ', [
             "default-src 'self'",
             "script-src 'self' 'nonce-{$nonce}'",
-            "style-src 'self'",
+            // The page shell's one inline <style> (the first-load preloader) carries the nonce.
+            "style-src 'self' 'nonce-{$nonce}'",
             // React's style={{ ... }} (progress bars, pipeline widths) sets style attributes.
             "style-src-attr 'unsafe-inline'",
             "img-src 'self' data: blob:",

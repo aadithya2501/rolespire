@@ -1,6 +1,6 @@
 import { useParams } from 'react-router';
 import { fetchPublicCompany } from '@/api/jobs';
-import { Button, Skeleton } from '@/components';
+import { Button, Skeleton, RetryButton } from '@/components';
 import { useFetch } from '@/hooks/useFetch';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { formatLocation } from '@/lib/locations';
@@ -11,7 +11,7 @@ import styles from './CompanyPublicPage.module.scss';
 /** /companies/:slug — a company's public profile and its open jobs. */
 export function CompanyPublicPage() {
   const { slug } = useParams();
-  const { data, error } = useFetch((signal) => fetchPublicCompany(slug, { signal }), slug);
+  const { data, error, reload } = useFetch((signal) => fetchPublicCompany(slug, { signal }), slug);
   const company = data?.data;
   const jobs = data?.jobs ?? [];
 
@@ -22,9 +22,12 @@ export function CompanyPublicPage() {
       <div className={`container ${styles.message}`}>
         <h1>{error.status === 404 ? 'Company not found' : 'Something went wrong'}</h1>
         <p>{error.status === 404 ? 'This company does not exist or is no longer listed.' : error.message}</p>
-        <Button to="/jobs" iconEnd="arrowRight">
-          Browse jobs
-        </Button>
+        <div className={styles.actions}>
+          {error.status !== 404 && <RetryButton onRetry={reload} />}
+          <Button to="/jobs" iconEnd="arrowRight">
+            Browse jobs
+          </Button>
+        </div>
       </div>
     );
   }

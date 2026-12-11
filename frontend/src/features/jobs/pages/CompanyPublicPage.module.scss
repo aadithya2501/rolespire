@@ -81,3 +81,10 @@
     color: var(--color-text-muted);
   }
 }
+
+// Try again beside Browse jobs.
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

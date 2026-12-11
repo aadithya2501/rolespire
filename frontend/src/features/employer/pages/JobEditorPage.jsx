@@ -15,6 +15,7 @@ import {
   TagInput,
   TextField,
   useToast,
+  RetryButton,
 } from '@/components';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useReferenceData } from '@/hooks/useReferenceData';
@@ -469,6 +470,7 @@ export function JobEditorPage() {
   const { data: reference, error: referenceError } = useReferenceData();
   const [job, setJob] = useState(null);
   const [loadError, setLoadError] = useState(null);
+  const [attempt, setAttempt] = useState(0); // bumped by Try again
   const isNew = !jobId;
   usePageTitle(isNew ? 'Post a job' : 'Edit job');
 
@@ -483,7 +485,7 @@ export function JobEditorPage() {
       (error) => error?.name !== 'AbortError' && setLoadError(error),
     );
     return () => controller.abort();
-  }, [jobId, isNew]);
+  }, [jobId, isNew, attempt]);
 
   const header = (
     <header className={styles.header}>
@@ -512,7 +514,21 @@ export function JobEditorPage() {
     <div className={styles.page}>
       {header}
       {error ? (
-        <Alert tone="danger">{error.status === 404 || error.status === 403 ? 'This job could not be found.' : error.message}</Alert>
+        <Alert tone="danger">
+          {error.status === 404 || error.status === 403 ? 'This job could not be found.' : error.message}{' '}
+          {error.status !== 404 && error.status !== 403 && (
+            <RetryButton
+              onRetry={() => {
+                // Reference data has no reload of its own: a fresh page fetches it again.
+                if (referenceError) window.location.reload();
+                else {
+                  setLoadError(null);
+                  setAttempt((count) => count + 1);
+                }
+              }}
+            />
+          )}
+        </Alert>
       ) : isReady ? (
         <JobEditor key={job?.id ?? 'new'} job={job} reference={reference} defaultIndustryId={company?.industry_id} />
       ) : (

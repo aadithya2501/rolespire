@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { COMPANY, jobsPage, makeJob, REFERENCE_DATA } from '@/test/fixtures';
-import { EMPLOYER, mockApi, requestsTo, sentBody } from '@/test/http';
+import { failOnce, EMPLOYER, mockApi, requestsTo, sentBody } from '@/test/http';
 import { renderApp } from '@/test/renderApp';
 
 const signedIn = { 'GET auth/me': [200, { data: EMPLOYER }], 'GET reference-data': [200, { data: REFERENCE_DATA }] };
@@ -203,6 +203,15 @@ describe('job editor', () => {
     'GET employer/company': [200, { data: COMPANY }],
     'GET skills': [200, { data: [] }],
     ...extra,
+  });
+
+  it('offers a retry when the job fails to load', async () => {
+    mockApi(editorApi({ 'GET employer/jobs/41': failOnce([200, { data: makeJob() }]) }));
+    const user = userEvent.setup();
+    renderApp('/employer/jobs/41/edit');
+
+    await user.click(await screen.findByRole('button', { name: 'Try again' }));
+    expect(await screen.findByLabelText('Job title')).toHaveValue(makeJob().title);
   });
 
   it('requires a title, then saves a new draft and switches to edit mode', async () => {

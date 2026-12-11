@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { fetchMyApplication, withdrawApplication } from '@/api/seeker';
-import { Alert, Button, ConfirmDialog, Icon, ProgressSteps, Skeleton, useToast } from '@/components';
+import { Alert, Button, ConfirmDialog, Icon, ProgressSteps, RetryButton, Skeleton, useToast } from '@/components';
 import { ApplicationStatusBadge } from '@/components/Badge/ApplicationStatusBadge';
 import { Timeline } from '@/components/Timeline/Timeline';
 import { useFetch } from '@/hooks/useFetch';
@@ -13,7 +13,7 @@ const dateFormat = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'lo
 export function MyApplicationPage() {
   const { applicationId } = useParams();
   const toast = useToast();
-  const { data, error } = useFetch((signal) => fetchMyApplication(applicationId, { signal }), applicationId);
+  const { data, error, reload } = useFetch((signal) => fetchMyApplication(applicationId, { signal }), applicationId);
   const [override, setOverride] = useState(null);
   const [confirming, setConfirming] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
@@ -40,6 +40,7 @@ export function MyApplicationPage() {
         <Alert tone="danger" title={error.status === 404 || error.status === 403 ? 'Application not found' : 'Something went wrong'}>
           {error.status === 404 || error.status === 403 ? 'This application doesn’t exist or isn’t yours.' : error.message}
         </Alert>
+        {error.status !== 404 && error.status !== 403 && <RetryButton onRetry={reload} className={styles.retryButton} />}
         <Link to="/seeker/applications" className={styles.back}>
           ← All applications
         </Link>

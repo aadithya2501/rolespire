@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { fetchProfile, saveProfile } from '@/api/seeker';
 import { searchSkills } from '@/api/reference';
-import { Alert, Button, Checkbox, SelectField, Skeleton, TagInput, TextareaField, TextField, useToast } from '@/components';
+import { Alert, Button, Checkbox, SelectField, Skeleton, TagInput, TextareaField, TextField, useToast, RetryButton } from '@/components';
 import { LocationFields } from '@/features/employer/components/LocationFields';
 import formStyles from '@/features/employer/pages/FormPage.module.scss';
 import { useFetch } from '@/hooks/useFetch';
@@ -184,7 +184,7 @@ function ProfileForm({ profile, maxSkills, reference, onSaved }) {
 
 export function ProfilePage() {
   usePageTitle('Your profile');
-  const { data, error } = useFetch((signal) => fetchProfile({ signal }), 'my-profile');
+  const { data, error, reload } = useFetch((signal) => fetchProfile({ signal }), 'my-profile');
   const [saved, setSaved] = useState(null);
   const profile = saved ?? data?.data;
   const { data: reference } = useReferenceData();
@@ -200,7 +200,7 @@ export function ProfilePage() {
 
       {error ? (
         <Alert tone="danger" title="We couldn’t load your profile">
-          {error.message}
+          {error.message} <RetryButton onRetry={reload} />
         </Alert>
       ) : !data || !reference ? (
         <Skeleton height="30rem" radius="12px" />

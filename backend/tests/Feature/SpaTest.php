@@ -140,7 +140,8 @@ final class SpaTest extends TestCase
         $this->get("/jobs/{$draft->slug}")->assertNotFound()->assertSee('noindex', false);
         $this->get('/jobs/does-not-exist')->assertNotFound();
         $this->get('/companies/does-not-exist')->assertNotFound();
-        $this->get('/no-such-page')->assertNotFound()->assertSee('<div id="root"></div>', false);
+        // Still the app shell (its root holds the first-load preloader).
+        $this->get('/no-such-page')->assertNotFound()->assertSee('<div id="root">', false);
     }
 
     public function test_private_areas_are_noindex_and_app_routes_resolve(): void

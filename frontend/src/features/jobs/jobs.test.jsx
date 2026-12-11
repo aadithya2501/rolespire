@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { makePublicJob, REFERENCE_DATA, searchPage } from '@/test/fixtures';
-import { EMPLOYER, mockApi, requestsTo, SEEKER, UNAUTHENTICATED } from '@/test/http';
+import { failOnce, EMPLOYER, mockApi, requestsTo, SEEKER, UNAUTHENTICATED } from '@/test/http';
 import { renderApp } from '@/test/renderApp';
 import { readStyles, styleBlock } from '@/test/styles';
 import { DESKTOP, PHONE, setViewport } from '@/test/viewport';
@@ -376,6 +376,28 @@ describe('search chips and the job beside the list', () => {
 
     await user.click(await screen.findByRole('link', { name: 'Data Analyst' }));
     await waitFor(() => expect(router.state.location.pathname).toBe(`/jobs/${JOBS[1].slug}`));
+  });
+});
+
+describe('loading errors offer a retry', () => {
+  it('on the job page', async () => {
+    const job = makePublicJob();
+    mockApi({ ...base, [`GET jobs/${job.slug}`]: failOnce([200, { data: job, more_from_company: [] }]) });
+    const user = userEvent.setup();
+    renderApp(`/jobs/${job.slug}`);
+
+    await user.click(await screen.findByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('heading', { level: 1, name: job.title })).toBeInTheDocument();
+  });
+
+  it('on a company page', async () => {
+    const company = { name: 'Kaveri Labs', slug: 'kaveri-labs', industry: null, size_label: null, website: null, logo_url: null, description: null, headquarters_city: null, headquarters_state: null, headquarters_country: 'IN' };
+    mockApi({ ...base, 'GET companies/kaveri-labs': failOnce([200, { data: company, jobs: [] }]) });
+    const user = userEvent.setup();
+    renderApp('/companies/kaveri-labs');
+
+    await user.click(await screen.findByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Kaveri Labs' })).toBeInTheDocument();
   });
 });
 

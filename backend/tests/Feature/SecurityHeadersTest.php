@@ -41,11 +41,25 @@ final class SecurityHeadersTest extends TestCase
 
         // Every script in the page carries this request's nonce.
         $html = $response->getContent();
-        $this->assertSame(substr_count($html, '<script'), substr_count($html, 'nonce="'.$nonce[1].'"'));
+        $this->assertSame(substr_count($html, '<script'), substr_count($html, '<script nonce="'.$nonce[1].'"'));
 
         // A fresh nonce per request.
         $again = $this->get('/jobs')->headers->get('Content-Security-Policy');
         $this->assertNotSame($csp, $again);
+    }
+
+    public function test_the_page_own_inline_style_is_allowed_by_its_nonce_only(): void
+    {
+        // The first-load preloader is styled inline in the page shell.
+        $response = $this->get('/jobs')->assertOk();
+        $csp = $response->headers->get('Content-Security-Policy');
+
+        $this->assertMatchesRegularExpression("#style-src 'self' 'nonce-([A-Za-z0-9+/=]{20,})'#", $csp);
+        preg_match("#style-src 'self' 'nonce-([^']+)'#", $csp, $nonce);
+
+        $html = $response->getContent();
+        $this->assertGreaterThan(0, substr_count($html, '<style'));
+        $this->assertSame(substr_count($html, '<style'), substr_count($html, '<style nonce="'.$nonce[1].'"'));
     }
 
     public function test_api_responses_forbid_rendering_as_a_page(): void

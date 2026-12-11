@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router';
 import { fetchJob } from '@/api/jobs';
-import { Button, Icon, Skeleton } from '@/components';
+import { Button, Icon, RetryButton, Skeleton } from '@/components';
 import { useFetch } from '@/hooks/useFetch';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { usePageTitle } from '@/hooks/usePageTitle';
@@ -17,7 +17,7 @@ import styles from './JobDetailPage.module.scss';
 export function JobDetailPage() {
   const { slug } = useParams();
   const isDesktop = useMediaQuery('(min-width: 64rem)');
-  const { data, error } = useFetch((signal) => fetchJob(slug, { signal }), slug);
+  const { data, error, reload } = useFetch((signal) => fetchJob(slug, { signal }), slug);
   // useFetch keeps the previous result while the next slug loads; showing it
   // under the new URL would display the wrong job, so treat it as loading.
   const isCurrent = data?.data?.slug === slug;
@@ -32,9 +32,12 @@ export function JobDetailPage() {
       <div className={`container ${styles.message}`}>
         <h1>{error.status === 404 ? 'Job not found' : 'Something went wrong'}</h1>
         <p>{error.status === 404 ? 'This job does not exist or is no longer listed.' : error.message}</p>
-        <Button to="/jobs" iconEnd="arrowRight">
-          Browse jobs
-        </Button>
+        <div className={styles.actions}>
+          {error.status !== 404 && <RetryButton onRetry={reload} />}
+          <Button to="/jobs" iconEnd="arrowRight">
+            Browse jobs
+          </Button>
+        </div>
       </div>
     );
   }
