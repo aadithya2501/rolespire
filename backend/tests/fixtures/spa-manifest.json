@@ -1,0 +1,34 @@
+{
+  "index.html": {
+    "file": "assets/index-Bk2x9.js",
+    "isEntry": true,
+    "css": ["assets/index-Cq81.css"],
+    "assets": [
+      "assets/anek-latin-latin-wght-normal-DZcssQ26.woff2",
+      "assets/anek-latin-latin-ext-wght-normal-Aa11.woff2",
+      "assets/mukta-latin-400-normal-DXND9OdD.woff2",
+      "assets/mukta-latin-400-normal-DWf8bB-R.woff",
+      "assets/mukta-latin-700-normal-Bb22.woff2"
+    ]
+  },
+  "node_modules/@fontsource-variable/anek-latin/files/anek-latin-latin-wght-normal.woff2": {
+    "file": "assets/anek-latin-latin-wght-normal-DZcssQ26.woff2",
+    "src": "node_modules/@fontsource-variable/anek-latin/files/anek-latin-latin-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/anek-latin/files/anek-latin-latin-ext-wght-normal.woff2": {
+    "file": "assets/anek-latin-latin-ext-wght-normal-Aa11.woff2",
+    "src": "node_modules/@fontsource-variable/anek-latin/files/anek-latin-latin-ext-wght-normal.woff2"
+  },
+  "node_modules/@fontsource/mukta/files/mukta-latin-400-normal.woff2": {
+    "file": "assets/mukta-latin-400-normal-DXND9OdD.woff2",
+    "src": "node_modules/@fontsource/mukta/files/mukta-latin-400-normal.woff2"
+  },
+  "node_modules/@fontsource/mukta/files/mukta-latin-400-normal.woff": {
+    "file": "assets/mukta-latin-400-normal-DWf8bB-R.woff",
+    "src": "node_modules/@fontsource/mukta/files/mukta-latin-400-normal.woff"
+  },
+  "node_modules/@fontsource/mukta/files/mukta-latin-700-normal.woff2": {
+    "file": "assets/mukta-latin-700-normal-Bb22.woff2",
+    "src": "node_modules/@fontsource/mukta/files/mukta-latin-700-normal.woff2"
+  }
+}

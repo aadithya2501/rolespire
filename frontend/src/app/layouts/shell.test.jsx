@@ -13,7 +13,7 @@ describe('Public header', () => {
     mockApi({ 'GET auth/me': UNAUTHENTICATED });
     renderApp('/employers');
 
-    const nav = screen.getByRole('navigation', { name: 'Primary' });
+    const nav = await screen.findByRole('navigation', { name: 'Primary' });
     expect(within(nav).getByRole('link', { name: 'Find jobs' })).toHaveAttribute('href', '/jobs');
     expect(within(nav).getByRole('link', { name: 'For employers' })).toHaveAttribute('href', '/employers');
     expect(await screen.findByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
@@ -21,11 +21,11 @@ describe('Public header', () => {
     expect(screen.queryByRole('link', { name: /companies/i })).not.toBeInTheDocument();
   });
 
-  it('has a search shortcut for phones', () => {
+  it('has a search shortcut for phones', async () => {
     mockApi({ 'GET auth/me': UNAUTHENTICATED });
     renderApp('/employers');
 
-    expect(screen.getByRole('link', { name: 'Search jobs' })).toHaveAttribute('href', '/jobs');
+    expect(await screen.findByRole('link', { name: 'Search jobs' })).toHaveAttribute('href', '/jobs');
   });
 
   it('opens a menu with the same links on phones', async () => {
@@ -33,7 +33,7 @@ describe('Public header', () => {
     const user = userEvent.setup();
     renderApp('/employers');
 
-    await user.click(screen.getByRole('button', { name: 'Menu' }));
+    await user.click(await screen.findByRole('button', { name: 'Menu' }));
 
     const menu = screen.getByRole('dialog', { name: 'Menu' });
     expect(within(menu).getByRole('link', { name: 'Find jobs' })).toHaveAttribute('href', '/jobs');
@@ -47,7 +47,7 @@ describe('Public header', () => {
     const user = userEvent.setup();
     const router = renderApp('/employers');
 
-    await user.click(screen.getByRole('button', { name: 'Menu' }));
+    await user.click(await screen.findByRole('button', { name: 'Menu' }));
     await user.click(within(screen.getByRole('dialog', { name: 'Menu' })).getByRole('link', { name: 'Find jobs' }));
 
     expect(router.state.location.pathname).toBe('/jobs');
@@ -260,7 +260,7 @@ describe('Phase 2 review fixes', () => {
     renderApp('/employers');
 
     await screen.findByRole('button', { name: 'Account menu for Asha Verma' });
-    await user.click(screen.getByRole('button', { name: 'Menu' }));
+    await user.click(await screen.findByRole('button', { name: 'Menu' }));
     const menu = screen.getByRole('dialog', { name: 'Menu' });
     expect(within(menu).getByRole('link', { name: 'Dashboard' })).toHaveAttribute('href', '/seeker');
     expect(within(menu).getByRole('link', { name: 'Account' })).toHaveAttribute('href', '/account');

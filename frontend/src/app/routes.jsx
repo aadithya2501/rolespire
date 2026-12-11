@@ -6,10 +6,8 @@ import { RouteError } from './RouteError';
 import { GuestOnly, RequireAuth } from '@/features/auth/guards';
 import { ROLES } from '@/features/auth/roles';
 import { HomeGate } from '@/features/home/HomeGate';
-import { CompanyPublicPage } from '@/features/jobs/pages/CompanyPublicPage';
 import { JobDetailPage } from '@/features/jobs/pages/JobDetailPage';
 import { JobSearchPage } from '@/features/jobs/pages/JobSearchPage';
-import { EmployersPage } from '@/features/home/EmployersPage';
 import { NotFoundPage } from '@/features/misc/NotFoundPage';
 
 /*
@@ -22,6 +20,9 @@ const employer = () => import('@/features/employer');
 const seeker = () => import('@/features/seeker');
 const account = () => import('@/features/account');
 const authScreens = () => import('@/features/auth/screens');
+// Public pages outside the first-visit path (home, search, a job): their own small chunks.
+const employersPage = () => import('@/features/home/EmployersPage');
+const companyPage = () => import('@/features/jobs/pages/CompanyPublicPage');
 
 const load = (chunk, name) => lazyRoute(chunk, name);
 
@@ -42,7 +43,7 @@ export const routes = [
         element: <AppLayout />,
         children: [
           { index: true, element: <HomeGate /> },
-          { path: 'employers', element: <EmployersPage /> },
+          { path: 'employers', lazy: load(employersPage, 'EmployersPage') },
           { path: 'verify-email', lazy: load(account, 'VerifyEmailPage') },
           { path: 'email/unsubscribe', lazy: load(account, 'UnsubscribePage') },
           { path: '*', element: <NotFoundPage /> },
@@ -57,7 +58,7 @@ export const routes = [
           { path: 'jobs', element: <JobSearchPage /> },
           // On phones the job page's Apply bar replaces the bottom tabs.
           { path: 'jobs/:slug', element: <JobDetailPage />, handle: { hideTabs: true } },
-          { path: 'companies/:slug', element: <CompanyPublicPage /> },
+          { path: 'companies/:slug', lazy: load(companyPage, 'CompanyPublicPage') },
           {
             element: <RequireAuth />,
             children: [{ path: 'account', lazy: load(account, 'AccountPage') }],

@@ -1,5 +1,38 @@
 @use '../abstracts' as *;
 
+// Stand-ins while the web fonts load: Arial resized to each font's width and line
+// metrics (measured in the browser against the shipped files), so the swap doesn't
+// move text. Anek is only used bold (headings, pay); Mukta has a regular and a bold.
+@font-face {
+  font-family: 'Anek Latin Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  font-weight: 100 900;
+  size-adjust: 93.1%;
+  ascent-override: 96.7%;
+  descent-override: 21.5%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Mukta Fallback';
+  src: local('Arial'), local('ArialMT');
+  font-weight: 100 500;
+  size-adjust: 91.7%;
+  ascent-override: 123.2%;
+  descent-override: 57.8%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Mukta Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  font-weight: 600 900;
+  size-adjust: 91.1%;
+  ascent-override: 124%;
+  descent-override: 58.2%;
+  line-gap-override: 0%;
+}
+
 html {
   background: var(--color-bg);
   scroll-padding-top: calc(var(--header-height) + var(--space-4));

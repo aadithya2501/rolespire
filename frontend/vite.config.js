@@ -12,6 +12,8 @@ export default defineConfig(({ command }) => ({
   build: {
     outDir: fileURLToPath(new URL('../backend/public/spa', import.meta.url)),
     emptyOutDir: true,
+    // Laravel reads .vite/manifest.json to preload the first-paint fonts (SpaController).
+    manifest: true,
   },
   resolve: {
     alias: { '@': src },
@@ -24,7 +26,9 @@ export default defineConfig(({ command }) => ({
       },
     },
     modules: {
-      generateScopedName: '[name]__[local]__[hash:base64:5]',
+      // Readable names while developing; short ones in the build (they ship in the JS too).
+      // The underscore keeps a name from starting with a digit, which CSS would not accept.
+      generateScopedName: command === 'build' ? '_[hash:base64:6]' : '[name]__[local]__[hash:base64:5]',
     },
   },
   server: {

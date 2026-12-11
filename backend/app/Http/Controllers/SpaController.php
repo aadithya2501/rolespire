@@ -138,9 +138,43 @@ final class SpaController extends Controller
         // text as backreferences and corrupt titles and the JSON-LD.
         $headEnd = stripos($html, '</head>');
         if ($headEnd !== false) {
-            $html = substr_replace($html, '    '.$meta->toHtml()."\n  ", $headEnd, 0);
+            $preloads = $this->fontPreloads();
+            $html = substr_replace($html, '    '.($preloads !== '' ? $preloads."\n    " : '').$meta->toHtml()."\n  ", $headEnd, 0);
         }
 
         return response($html, $status, ['Content-Type' => 'text/html; charset=UTF-8']);
+    }
+
+    /**
+     * Preload links for the fonts the first paint uses, found in the build's manifest
+     * by name (their file names carry a content hash). Empty without a manifest.
+     */
+    private function fontPreloads(): string
+    {
+        $path = config('spa.manifest_path');
+        if (! is_string($path) || ! is_file($path)) {
+            return '';
+        }
+
+        $manifest = json_decode((string) file_get_contents($path), true);
+        if (! is_array($manifest)) {
+            return '';
+        }
+
+        $links = [];
+        foreach ($manifest as $entry) {
+            $file = is_array($entry) ? ($entry['file'] ?? null) : null;
+            if (! is_string($file) || ! str_ends_with($file, '.woff2')) {
+                continue;
+            }
+
+            foreach (config('spa.preload_fonts') as $prefix) {
+                if (str_starts_with(basename($file), $prefix.'-')) {
+                    $links[$file] = '<link rel="preload" as="font" type="font/woff2" crossorigin href="'.e(config('spa.base_url').$file).'">';
+                }
+            }
+        }
+
+        return implode("\n    ", $links);
     }
 }

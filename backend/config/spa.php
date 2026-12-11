@@ -14,6 +14,15 @@ return [
 
     'index_path' => env('SPA_INDEX_PATH', public_path('spa/index.html')),
 
+    // The build's manifest (Vite `build.manifest`) and the URL its files are served under.
+    // Used to preload the fonts the first paint needs, so text doesn't reflow when they arrive.
+    'manifest_path' => env('SPA_MANIFEST_PATH', public_path('spa/.vite/manifest.json')),
+    'base_url' => '/spa/',
+
+    // Font files to preload, by the start of their built name: the Latin subset of
+    // Anek (headings, pay) and Mukta 400 (body text). Other weights load when used.
+    'preload_fonts' => ['anek-latin-latin-wght', 'mukta-latin-400'],
+
     // Top-level paths the React app knows. Anything else gets a real 404
     // status (the app still renders its own "Page not found" screen).
     'known_paths' => [

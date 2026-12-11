@@ -12,8 +12,8 @@
   color-scheme: light;
 
   // Typography (spec §5.2): Mukta for reading, Anek Latin for headings and pay.
-  --font-sans: 'Mukta', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Anek Latin Variable', 'Mukta', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Mukta', 'Mukta Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Anek Latin Variable', 'Anek Latin Fallback', 'Mukta', ui-sans-serif, system-ui, sans-serif;
   // System monospace (no download); not used for reading text.
   --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
 

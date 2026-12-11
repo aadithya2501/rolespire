@@ -422,6 +422,16 @@ describe('loading errors offer a retry', () => {
     await user.click(await screen.findByRole('button', { name: 'Try again' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Kaveri Labs' })).toBeInTheDocument();
   });
+
+  it('with no open roles, invites you to browse all jobs', async () => {
+    const company = { name: 'Kaveri Labs', slug: 'kaveri-labs', industry: null, size_label: null, website: null, logo_url: null, description: null, headquarters_city: null, headquarters_state: null, headquarters_country: 'IN' };
+    mockApi({ ...base, 'GET companies/kaveri-labs': [200, { data: company, jobs: [] }] });
+    renderApp('/companies/kaveri-labs');
+
+    const roles = await screen.findByRole('region', { name: /^Open roles/ });
+    expect(within(roles).getByText('No open roles right now.')).toBeInTheDocument();
+    expect(within(roles).getByRole('link', { name: 'Browse all jobs' })).toHaveAttribute('href', '/jobs');
+  });
 });
 
 describe('job page', () => {

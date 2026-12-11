@@ -159,6 +159,23 @@ final class SpaTest extends TestCase
         $this->get('/sanctum/csrf-cookie')->assertNoContent();
     }
 
+    public function test_pages_preload_the_two_first_paint_fonts(): void
+    {
+        config(['spa.manifest_path' => base_path('tests/fixtures/spa-manifest.json')]);
+        $html = (string) $this->get('/jobs')->assertOk()->getContent();
+
+        // Only the Latin Anek variable font and Mukta 400, as woff2; not the .woff copy,
+        // the extended-Latin subset or the other weights (they load when used).
+        $this->assertSame(2, substr_count($html, 'rel="preload"'));
+        $this->assertStringContainsString('<link rel="preload" as="font" type="font/woff2" crossorigin href="/spa/assets/anek-latin-latin-wght-normal-DZcssQ26.woff2">', $html);
+        $this->assertStringContainsString('<link rel="preload" as="font" type="font/woff2" crossorigin href="/spa/assets/mukta-latin-400-normal-DXND9OdD.woff2">', $html);
+        $this->assertLessThan(strpos($html, '</head>'), strpos($html, 'rel="preload"'));
+
+        // A build without a manifest (or the dev server) simply has no preloads.
+        config(['spa.manifest_path' => base_path('tests/fixtures/does-not-exist.json')]);
+        $this->assertStringNotContainsString('rel="preload"', (string) $this->get('/jobs')->assertOk()->getContent());
+    }
+
     public function test_missing_build_explains_itself(): void
     {
         config(['spa.index_path' => base_path('tests/fixtures/does-not-exist.html')]);

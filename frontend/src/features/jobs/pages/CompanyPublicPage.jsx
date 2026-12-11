@@ -1,4 +1,4 @@
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { fetchPublicCompany } from '@/api/jobs';
 import { Button, Skeleton, RetryButton } from '@/components';
 import { useFetch } from '@/hooks/useFetch';
@@ -73,7 +73,9 @@ export function CompanyPublicPage() {
           Open roles <span className={styles.count}>{jobs.length}</span>
         </h2>
         {jobs.length === 0 ? (
-          <p className={styles.muted}>No open roles right now.</p>
+          <p className={styles.muted}>
+            No open roles right now. <Link to="/jobs">Browse all jobs</Link>
+          </p>
         ) : (
           <ul role="list">
             {jobs.map((job) => (
