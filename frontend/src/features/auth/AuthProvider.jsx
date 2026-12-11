@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer } from 'react';
 import * as authApi from '@/api/auth';
 import { onUnauthenticated } from '@/api/client';
+import { rememberSession } from './sessionHint';
 
 /**
  * Session state for the whole app.
@@ -37,6 +38,11 @@ export function AuthProvider({ children }) {
 
     return () => controller.abort();
   }, []);
+
+  // Remember the outcome, so the next visit to "/" knows whether to wait for this check.
+  useEffect(() => {
+    if (state.status !== 'loading') rememberSession(state.status === 'authenticated');
+  }, [state.status]);
 
   // Any 401 from the API means the session ended (expired, signed out elsewhere).
   useEffect(() => onUnauthenticated(() => dispatch({ type: 'signedOut' })), []);

@@ -1,8 +1,8 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { makePublicJob, searchPage } from '@/test/fixtures';
-import { mockApi, requestsTo, UNAUTHENTICATED } from '@/test/http';
+import { mockApi, requestsTo, SEEKER, UNAUTHENTICATED } from '@/test/http';
 import { renderApp } from '@/test/renderApp';
 
 const TOTALS = { Bengaluru: 12, Mumbai: 7, Pune: 3, Remote: 20 };
@@ -85,6 +85,47 @@ describe('home page', () => {
     expect(within(latest).queryByText(/New jobs appear here/)).not.toBeInTheDocument();
     await user.click(within(latest).getByRole('button', { name: 'Try again' }));
     expect(await within(latest).findAllByRole('article')).toHaveLength(3);
+  });
+
+  it('shows the home page at once to a browser that was never signed in', () => {
+    mockApi({ 'GET auth/me': UNAUTHENTICATED, 'GET jobs': jobsHandler() });
+    renderApp('/');
+
+    // First render, before the session check answers: the headline is already there.
+    expect(screen.getByRole('heading', { level: 1, name: /pay up front/ })).toBeInTheDocument();
+  });
+
+  it('waits for the session check in a browser that was signed in, so the guest page never flashes', async () => {
+    localStorage.setItem('hireline.session', '1');
+    mockApi({ 'GET auth/me': [200, { data: SEEKER }], 'GET jobs': jobsHandler() });
+    const router = renderApp('/');
+
+    expect(screen.queryByRole('heading', { level: 1, name: /pay up front/ })).not.toBeInTheDocument();
+    await waitFor(() => expect(router.state.location.pathname).toBe('/seeker'));
+  });
+
+  it('remembers whether this browser is signed in', async () => {
+    mockApi({ 'GET auth/me': [200, { data: SEEKER }], 'GET jobs': jobsHandler() });
+    renderApp('/jobs');
+    await waitFor(() => expect(localStorage.getItem('hireline.session')).toBe('1'));
+  });
+
+  it('forgets it when the session check says signed out', async () => {
+    localStorage.setItem('hireline.session', '1');
+    mockApi({ 'GET auth/me': UNAUTHENTICATED, 'GET jobs': jobsHandler() });
+    renderApp('/');
+    await waitFor(() => expect(localStorage.getItem('hireline.session')).toBeNull());
+    expect(await screen.findByRole('heading', { level: 1, name: /pay up front/ })).toBeInTheDocument();
+  });
+
+  it('asks for just the three latest jobs it shows', async () => {
+    const api = mockApi({ 'GET auth/me': UNAUTHENTICATED, 'GET jobs': jobsHandler() });
+    renderApp('/');
+
+    const latest = await screen.findByRole('region', { name: 'Latest jobs' });
+    expect(await within(latest).findAllByRole('article')).toHaveLength(3);
+    const newest = requestsTo(api, 'GET', 'jobs').filter((url) => url.searchParams.get('sort') === 'newest');
+    expect(newest.map((url) => url.searchParams.get('per_page'))).toEqual(['3']);
   });
 
   it('sends the search to /jobs', async () => {

@@ -4,6 +4,10 @@
   min-height: 100vh;
 }
 
+// At least a screen of page above the footer: while a page is still loading it is
+// short, and a footer that showed and then jumped away would count as layout shift.
 .main {
   flex: 1;
+  min-height: 100vh;
+  min-height: 100dvh;
 }

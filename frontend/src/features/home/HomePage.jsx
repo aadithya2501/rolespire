@@ -39,7 +39,7 @@ function CityLink({ city }) {
 
 /** The newest listings, as the same cards the search shows. */
 function LatestJobs() {
-  const { data, error, reload } = useFetch((signal) => searchJobs({ sort: 'newest' }, { signal }), 'home-latest');
+  const { data, error, reload } = useFetch((signal) => searchJobs({ sort: 'newest', per_page: LATEST_COUNT }, { signal }), 'home-latest');
   const jobs = data?.data?.slice(0, LATEST_COUNT) ?? [];
 
   return (

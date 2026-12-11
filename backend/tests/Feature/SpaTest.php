@@ -123,6 +123,19 @@ final class SpaTest extends TestCase
         }
     }
 
+    public function test_job_pages_start_fetching_their_job_with_the_page(): void
+    {
+        $job = JobListing::factory()->published()->create();
+
+        // The app asks for this exact URL with cookies; the browser fetches it alongside the scripts.
+        $this->get("/jobs/{$job->slug}")->assertOk()->assertSee(
+            '<link rel="preload" as="fetch" crossorigin="use-credentials" href="/api/v1/jobs/'.$job->slug.'">',
+            false,
+        );
+        $this->assertStringNotContainsString('as="fetch"', (string) $this->get('/jobs/no-such-job')->getContent());
+        $this->assertStringNotContainsString('as="fetch"', (string) $this->get('/jobs')->getContent());
+    }
+
     public function test_closed_jobs_are_viewable_but_not_indexed(): void
     {
         $job = JobListing::factory()->closed()->create();

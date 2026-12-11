@@ -101,6 +101,14 @@ server {
     client_max_body_size 10m;    # resume uploads (5 MB) plus form fields
     server_tokens off;
 
+    # Compress pages, API replies, scripts and styles. The app's first-load JavaScript
+    # is ~127 kB gzipped and ~430 kB without it, so this matters on phones.
+    gzip on;
+    gzip_comp_level 5;
+    gzip_min_length 1024;
+    gzip_vary on;
+    gzip_types text/css text/javascript application/javascript application/json image/svg+xml;
+
     # Built app files have content hashes in their names: cache for a year.
     location /spa/assets/ {
         add_header Cache-Control "public, max-age=31536000, immutable";
@@ -130,8 +138,9 @@ server {
 
 ### Apache
 
-Point the virtual host at `backend/public` with `AllowOverride All`, and enable `mod_rewrite`
-and `mod_headers`. The `.htaccess` files in `public/` and `public/spa/` handle routing and
+Point the virtual host at `backend/public` with `AllowOverride All`, and enable `mod_rewrite`,
+`mod_headers` and `mod_deflate` (compression: the app's scripts are about a third of their size
+gzipped; also compress API replies with `AddOutputFilterByType DEFLATE application/json`). The `.htaccess` files in `public/` and `public/spa/` handle routing and
 asset caching. Set `LimitRequestBody 10485760` for uploads.
 
 Laravel adds the security headers itself (content security policy, frame blocking, `nosniff`,

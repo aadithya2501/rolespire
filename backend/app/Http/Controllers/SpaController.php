@@ -76,7 +76,11 @@ final class SpaController extends Controller
             noindex: ! $isOpen,
             image: $job->company->logoUrl(),
             structuredData: $isOpen ? JobPostingSchema::for($job) : null,
-        ));
+        ), preload: [
+            // The app's first request on this page: start it with the scripts, not after them.
+            // Same URL and credentials as the app's fetch, so the browser hands it the response.
+            '<link rel="preload" as="fetch" crossorigin="use-credentials" href="'.e('/api/v1/jobs/'.rawurlencode($job->slug)).'">',
+        ]);
     }
 
     /** /companies/{slug}: company name and description. */
@@ -101,7 +105,8 @@ final class SpaController extends Controller
         ));
     }
 
-    private function render(PageMeta $meta, int $status = 200): Response
+    /** @param list<string> $preload extra preload links for this page */
+    private function render(PageMeta $meta, int $status = 200, array $preload = []): Response
     {
         $path = config('spa.index_path');
 
@@ -138,7 +143,7 @@ final class SpaController extends Controller
         // text as backreferences and corrupt titles and the JSON-LD.
         $headEnd = stripos($html, '</head>');
         if ($headEnd !== false) {
-            $preloads = $this->fontPreloads();
+            $preloads = implode("\n    ", array_filter([$this->fontPreloads(), ...$preload]));
             $html = substr_replace($html, '    '.($preloads !== '' ? $preloads."\n    " : '').$meta->toHtml()."\n  ", $headEnd, 0);
         }
 

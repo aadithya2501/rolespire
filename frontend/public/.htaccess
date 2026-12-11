@@ -7,3 +7,14 @@
         Header set Cache-Control "public, max-age=31536000, immutable"
     </If>
 </IfModule>
+
+# Compress scripts, styles and icons: the app's first-load JavaScript is about 127 kB
+# gzipped and about 430 kB without it. (Fonts are woff2, already compressed.)
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/css text/javascript application/javascript image/svg+xml
+</IfModule>
+
+# The build manifest is for Laravel (it names the fonts to preload); not for visitors.
+<IfModule mod_alias.c>
+    RedirectMatch 404 ^/spa/\.vite/
+</IfModule>

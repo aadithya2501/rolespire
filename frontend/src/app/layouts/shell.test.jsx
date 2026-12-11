@@ -9,6 +9,14 @@ import { styleBlock } from '@/test/styles';
 import { DESKTOP, PHONE, setViewport } from '@/test/viewport';
 
 describe('Public header', () => {
+  it('keeps a screen of page above the footer, so the footer never jumps away as a page loads', () => {
+    mockApi({ 'GET auth/me': UNAUTHENTICATED });
+    renderApp('/jobs');
+
+    expect(screen.getByRole('main')).toHaveClass('main');
+    expect(styleBlock('../app/layouts/AppLayout.module.scss', '.main')).toMatch(/min-height:\s*100dvh/);
+  });
+
   it('shows the guest links, and no Companies link (there is no company directory)', async () => {
     mockApi({ 'GET auth/me': UNAUTHENTICATED });
     renderApp('/employers');
