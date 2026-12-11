@@ -248,6 +248,22 @@ feedback (toast). Offline/network errors use the existing client messages.
 Mail theme (`resources/views/vendor/mail/html/themes/hireline.css` + header) switches to
 peacock buttons, marigold header mark, ink text; contrast as in 5.1.
 
+### 6.7 Sharing a job (added 2026-12-11; owner approved samples A + P)
+
+- **Share button** next to Save: the job page (phone bar: Save · Share · Apply; computer side panel), the
+  job beside the search list, and each open job in the employer's job list. Not on search cards.
+- **Phones** (coarse pointer with the Web Share API): the phone's own share sheet. **Computers** (or no Web
+  Share): a menu of WhatsApp, LinkedIn, X, Email and Copy link; external targets open in a new tab;
+  Copy link confirms with a toast.
+- **Message**: "{title} at {company}", then "{pay} · {place} · {work mode}", then the link. Pay as on the
+  job page ("₹18–24 LPA", "AED 14,000 – AED 18,000 a month"); left out when the employer hides pay.
+- **Link previews** (job pages): the description leads with pay, place, work mode and job type; a
+  1200 × 630 PNG drawn on the server for each job (company, title, pay or "Pay not shown", place and type,
+  the Hireline mark) at `/jobs/{slug}/share.png`, cached until the job's shown details change, with
+  `og:image` size and alt tags and a large Twitter/X card. Picture text in Mukta (the server can only
+  draw TrueType; Anek ships as WOFF2 only).
+- Samples: `.superpowers/sdd/2026-12-12-payfirst-redesign/share-options/index.html` (not committed).
+
 ## 7. Accessibility and standards checklist (must pass)
 
 - WCAG 2.2 AA: 1.4.3 contrast 4.5:1 text / 3:1 large text; 1.4.11 non-text contrast 3:1 for

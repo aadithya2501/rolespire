@@ -21,6 +21,9 @@ final class PageMeta
         public readonly bool $noindex = false,
         public readonly ?string $image = null,
         public readonly ?array $structuredData = null,
+        public readonly ?string $imageAlt = null,
+        // A 1200 × 630 picture made for sharing (see ShareImage): size tags and a large card.
+        public readonly bool $shareImage = false,
     ) {}
 
     public static function defaults(string $path, bool $noindex = false): self
@@ -57,11 +60,19 @@ final class PageMeta
             "<meta property=\"og:description\" content=\"{$e($this->description)}\" />",
             "<meta property=\"og:url\" content=\"{$e($this->url)}\" />",
             '<meta property="og:locale" content="en_IN" />',
-            '<meta name="twitter:card" content="summary" />',
+            '<meta name="twitter:card" content="'.($this->image && $this->shareImage ? 'summary_large_image' : 'summary').'" />',
         ];
 
         if ($this->image) {
             $tags[] = "<meta property=\"og:image\" content=\"{$e($this->image)}\" />";
+            if ($this->shareImage) {
+                $tags[] = '<meta property="og:image:width" content="'.ShareImage::WIDTH.'" />';
+                $tags[] = '<meta property="og:image:height" content="'.ShareImage::HEIGHT.'" />';
+                $tags[] = '<meta property="og:image:type" content="image/png" />';
+            }
+            if ($this->imageAlt) {
+                $tags[] = "<meta property=\"og:image:alt\" content=\"{$e($this->imageAlt)}\" />";
+            }
         }
 
         if ($this->noindex) {

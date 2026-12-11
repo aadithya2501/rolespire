@@ -238,9 +238,10 @@ describe('Which shell each page uses', () => {
     mockApi({ ...seeker, [`GET jobs/${job.slug}`]: [200, { data: job }] });
     renderApp(`/jobs/${job.slug}`);
 
+    // In the signed-in shell (not the public header), with the tabs hidden. The shell arrives
+    // once the session check answers (and its code has loaded).
+    await waitFor(() => expect(screen.queryByRole('navigation', { name: 'Primary' })).not.toBeInTheDocument());
     expect(await screen.findByRole('heading', { level: 1, name: job.title })).toBeInTheDocument();
-    // In the signed-in shell (not the public header), with the tabs hidden.
-    expect(screen.queryByRole('navigation', { name: 'Primary' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Hireline home' })).toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument();
   });

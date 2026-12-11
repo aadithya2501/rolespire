@@ -19,6 +19,7 @@ import { useFetch } from '@/hooks/useFetch';
 import { formatRelativeTime, formatSalaryRange } from '@/lib/format';
 import { formatLocation } from '@/lib/locations';
 import { JobStatusBadge } from '../components/JobStatusBadge';
+import { ShareButton } from '@/features/jobs/components/ShareButton';
 import { useReferenceData } from '@/hooks/useReferenceData';
 import { EXPIRY_OPTIONS } from '../jobOptions';
 import { useEmployer } from '../EmployerContext';
@@ -64,7 +65,20 @@ function expiryText(job) {
   return `Closes ${formatRelativeTime(job.expires_at)}`;
 }
 
-function JobRow({ job, onAction, employmentLabels }) {
+/** The public job, as sharing needs it (spec 6.7): pay only if the employer shows it. */
+function publicShape(job, companyName, workModeLabels) {
+  const showsPay = job.salary_visible && (job.salary_min !== null || job.salary_max !== null);
+  return {
+    slug: job.slug,
+    title: job.title,
+    company: { name: companyName },
+    salary: showsPay ? { min: job.salary_min, max: job.salary_max, currency: job.salary_currency, period: job.salary_period } : null,
+    location_city: job.location_city,
+    work_mode_label: workModeLabels[job.work_mode] ?? null,
+  };
+}
+
+function JobRow({ job, onAction, employmentLabels, workModeLabels, companyName }) {
   const salary = formatSalaryRange({
     min: job.salary_min,
     max: job.salary_max,
@@ -94,7 +108,11 @@ function JobRow({ job, onAction, employmentLabels }) {
         <span className="visually-hidden"> applicants for {job.title}</span>
       </Link>
 
-      <DropdownMenu label={`Actions for ${job.title}`} trigger={<Icon name="more" size={20} />} items={actionsFor(job, onAction)} />
+      <div className={styles.rowActions}>
+        {/* Published jobs have a public page to share; the others don't yet (or no longer). */}
+        {job.status === 'published' && <ShareButton job={publicShape(job, companyName, workModeLabels)} />}
+        <DropdownMenu label={`Actions for ${job.title}`} trigger={<Icon name="more" size={20} />} items={actionsFor(job, onAction)} />
+      </div>
     </li>
   );
 }
@@ -136,6 +154,7 @@ export function EmployerJobsPage() {
   const employmentLabels = Object.fromEntries(
     (reference?.employment_types ?? []).map((option) => [option.value, option.label]),
   );
+  const workModeLabels = Object.fromEntries((reference?.work_modes ?? []).map((option) => [option.value, option.label]));
   const [params, setParams] = useSearchParams();
   const status = TABS.some((tab) => tab.value === params.get('status')) ? params.get('status') : 'all';
   const page = Number(params.get('page')) || 1;
@@ -287,6 +306,8 @@ export function EmployerJobsPage() {
               key={job.id}
               job={job}
               employmentLabels={employmentLabels}
+              workModeLabels={workModeLabels}
+              companyName={company.name}
               onAction={(type, target) => setDialog({ type, job: target })}
             />
           ))}

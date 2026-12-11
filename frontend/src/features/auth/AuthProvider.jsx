@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useReducer } from 'react';
+import { createContext, startTransition, useCallback, useContext, useEffect, useMemo, useReducer } from 'react';
 import * as authApi from '@/api/auth';
 import { onUnauthenticated } from '@/api/client';
 import { rememberSession } from './sessionHint';
@@ -30,7 +30,8 @@ export function AuthProvider({ children }) {
     const controller = new AbortController();
 
     authApi.fetchCurrentUser({ signal: controller.signal }).then(
-      (user) => dispatch({ type: 'signedIn', user }),
+      // As a transition: the page on screen stays until the signed-in layout is ready to show.
+      (user) => startTransition(() => dispatch({ type: 'signedIn', user })),
       (error) => {
         if (error?.name !== 'AbortError') dispatch({ type: 'signedOut' });
       },

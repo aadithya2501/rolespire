@@ -57,7 +57,15 @@ final class SpaTest extends TestCase
         $html = $this->get("/jobs/{$job->slug}")->assertOk()->getContent();
 
         $this->assertStringContainsString('<title>React Developer at Kaveri Labs, Bengaluru · Hireline</title>', $html);
-        $this->assertStringContainsString('<meta property="og:description" content="Build the merchant dashboard." />', $html);
+        // Pay first, then where, how and what kind of job (spec 6.7).
+        $this->assertStringContainsString('<meta property="og:description" content="₹18–28 LPA · Bengaluru · Hybrid · Full-time. Build the merchant dashboard." />', $html);
+
+        // A picture drawn for this job, versioned so chat apps fetch it again after the job changes.
+        $this->assertMatchesRegularExpression('#<meta property="og:image" content="https://hireline.test/jobs/'.$job->slug.'/share.png\?v=[0-9a-f]{8}" />#', $html);
+        $this->assertStringContainsString('<meta property="og:image:width" content="1200" />', $html);
+        $this->assertStringContainsString('<meta property="og:image:height" content="630" />', $html);
+        $this->assertStringContainsString('<meta property="og:image:alt" content="React Developer at Kaveri Labs: ₹18–28 LPA" />', $html);
+        $this->assertStringContainsString('<meta name="twitter:card" content="summary_large_image" />', $html);
         $this->assertStringContainsString("href=\"https://hireline.test/jobs/{$job->slug}\"", $html);
 
         $schema = $this->jsonLd($html);
@@ -65,6 +73,21 @@ final class SpaTest extends TestCase
         $this->assertSame('Kaveri Labs', $schema['hiringOrganization']['name']);
         $this->assertSame('FULL_TIME', $schema['employmentType']);
         $this->assertSame(['@type' => 'QuantitativeValue', 'minValue' => 1_800_000, 'maxValue' => 2_800_000, 'unitText' => 'YEAR'], $schema['baseSalary']['value']);
+    }
+
+    public function test_hidden_pay_is_left_out_of_the_link_preview(): void
+    {
+        $job = JobListing::factory()->published()->for(Company::factory()->create(['name' => 'Kaveri Labs']))->create([
+            'title' => 'React Developer',
+            'location_city' => 'Pune',
+            'description_text' => 'Build the merchant dashboard.',
+            'salary_visible' => false,
+        ]);
+
+        $html = $this->get("/jobs/{$job->slug}")->assertOk()->getContent();
+
+        $this->assertStringContainsString('<meta property="og:description" content="Pune · Hybrid · Full-time. Build the merchant dashboard." />', $html);
+        $this->assertStringContainsString('<meta property="og:image:alt" content="React Developer at Kaveri Labs" />', $html);
     }
 
     public function test_hidden_salary_is_left_out_of_job_posting_data(): void
@@ -99,7 +122,8 @@ final class SpaTest extends TestCase
         $html = $this->get("/jobs/{$job->slug}")->assertOk()->getContent();
 
         $this->assertStringContainsString('<title>Earn $100k $1 \\0 role at ', $html);
-        $this->assertStringContainsString('content="Pay is $50/hour."', $html);
+        // The description now leads with the pay summary; the job's own text follows intact.
+        $this->assertStringContainsString('. Pay is $50/hour." />', $html);
         $schema = $this->jsonLd($html);
         $this->assertSame('<p>Path C:\\jobs \\", \\"injected\\": \\"x</p>', $schema['description']);
         $this->assertArrayNotHasKey('injected', $schema);

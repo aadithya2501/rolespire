@@ -1,13 +1,16 @@
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { Link, NavLink } from 'react-router';
+import { lazyComponent } from '@/app/lazyRoute';
 import { Button, Icon, Sheet, Skeleton } from '@/components';
 import { APP_NAME } from '@/config';
 import { useAuth } from '@/features/auth/AuthProvider';
-import { UserMenu } from '@/features/auth/components/UserMenu';
 import { dashboardPath } from '@/features/auth/roles';
 import { useSignOut } from '@/features/auth/useSignOut';
 import { useTheme } from '@/hooks/useTheme';
 import styles from './SiteHeader.module.scss';
+
+// Only signed-in people see it here (on public pages): not part of the first load.
+const UserMenu = lazyComponent(() => import('@/features/auth/components/UserMenu'), 'UserMenu');
 
 const LINKS = [
   { to: '/jobs', label: 'Find jobs' },
@@ -32,8 +35,15 @@ export function Logo({ className = '' }) {
 function AccountActions() {
   const { status } = useAuth();
 
-  if (status === 'loading') return <Skeleton width="7rem" height="2.25rem" radius="999px" />;
-  if (status === 'authenticated') return <UserMenu />;
+  const waiting = <Skeleton width="7rem" height="2.25rem" radius="999px" />;
+  if (status === 'loading') return waiting;
+  if (status === 'authenticated') {
+    return (
+      <Suspense fallback={waiting}>
+        <UserMenu />
+      </Suspense>
+    );
+  }
 
   return (
     <span className={styles.guestActions}>

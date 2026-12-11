@@ -1,24 +1,16 @@
-import { useContext } from 'react';
-import { Outlet } from 'react-router';
+import { Suspense, useEffect } from 'react';
+import { lazyComponent } from '@/app/lazyRoute';
 import { useAuth } from '@/features/auth/AuthProvider';
-import { ROLES } from '@/features/auth/roles';
-import { CompanyProvider } from '@/features/employer/CompanyProvider';
-import { EmployerContext } from '@/features/employer/EmployerContext';
+import { mightBeSignedIn } from '@/features/auth/sessionHint';
 import { AppLayout } from './AppLayout';
-import { AppShell } from './AppShell';
 
-/** The one signed-in shell; for employers it shows the company and hides "Post a job" until there is one. */
-function SignedInShell() {
-  const employer = useContext(EmployerContext); // null for job seekers
+// Guests never use the signed-in layout (rail, tabs, menus, company), so it is not part of the
+// first load (spec §9). It is fetched early enough not to be waited for: see the preloads below.
+const SignedInShell = lazyComponent(() => import('./SignedInShell'), 'SignedInShell');
 
-  let subtitle;
-  if (employer) subtitle = employer.isLoading ? '' : employer.company?.name;
-
-  return (
-    <AppShell subtitle={subtitle} showAction={employer ? Boolean(employer.company) : true}>
-      <Outlet />
-    </AppShell>
-  );
+/** Starts fetching the signed-in layout, e.g. from the sign-in pages. */
+export function preloadSignedInShell() {
+  SignedInShell.preload();
 }
 
 /**
@@ -28,15 +20,17 @@ function SignedInShell() {
  * guests never wait. The areas' own guards (RequireAuth) send guests to sign in.
  */
 export function ShellSwitch() {
-  const { status, user } = useAuth();
+  const { status } = useAuth();
+
+  // A browser that was signed in fetches the layout alongside the session check.
+  useEffect(() => {
+    if (mightBeSignedIn()) SignedInShell.preload();
+  }, []);
 
   if (status !== 'authenticated') return <AppLayout />;
-  if (user.role === ROLES.EMPLOYER) {
-    return (
-      <CompanyProvider>
-        <SignedInShell />
-      </CompanyProvider>
-    );
-  }
-  return <SignedInShell />;
+  return (
+    <Suspense fallback={null}>
+      <SignedInShell />
+    </Suspense>
+  );
 }

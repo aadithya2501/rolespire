@@ -9,7 +9,9 @@ use App\Http\Controllers\Api\V1\PublicJobController;
 use App\Http\Middleware\SecurityHeaders;
 use App\Models\Company;
 use App\Support\JobPostingSchema;
+use App\Support\JobShare;
 use App\Support\PageMeta;
+use App\Support\ShareImage;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Str;
@@ -65,17 +67,22 @@ final class SpaController extends Controller
 
         $isOpen = $job->status === JobStatus::Published && ($job->expires_at === null || $job->expires_at->isFuture());
         $place = $job->location_city ?? ($job->work_mode?->label() ?? '');
+        $summary = JobShare::summary($job);
+        $lead = $summary !== '' ? "{$summary}. " : '';
 
         return $this->render(new PageMeta(
             title: trim("{$job->title} at {$job->company->name}".($place !== '' ? ", {$place}" : '')).' · '.config('app.name'),
-            description: Str::limit(preg_replace('/\s+/u', ' ', (string) $job->description_text) ?? '', self::DESCRIPTION_LENGTH),
+            // Pay first, then place, work mode and type (spec 6.7), then the job's own words.
+            description: Str::limit($lead.(preg_replace('/\s+/u', ' ', (string) $job->description_text) ?? ''), self::DESCRIPTION_LENGTH),
             url: PageMeta::absoluteUrl("jobs/{$job->slug}"),
             type: 'article',
             // Closed jobs stay viewable for people who saved the link, but
             // must leave search results and Google for Jobs.
             noindex: ! $isOpen,
-            image: $job->company->logoUrl(),
+            image: ShareImage::url($job),
             structuredData: $isOpen ? JobPostingSchema::for($job) : null,
+            imageAlt: JobShare::headline($job),
+            shareImage: true,
         ), preload: [
             // The app's first request on this page: start it with the scripts, not after them.
             // Same URL and credentials as the app's fetch, so the browser hands it the response.

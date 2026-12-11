@@ -16,7 +16,8 @@ const MENU_MIN_WIDTH = 13 * 16; // .menu min-width: 13rem
  * @param {{
  *   label: string,                  accessible name of the trigger
  *   trigger: React.ReactNode,       visible trigger content
- *   items: { label: string, icon?: string, to?: string, href?: string, onSelect?: () => void, tone?: 'danger' }[],
+ *   items: { label: string, icon?: string|React.ReactNode, to?: string, href?: string, external?: boolean,
+ *            onSelect?: () => void, tone?: 'danger' }[],   external: an href on another site, opened in a new tab
  *   header?: React.ReactNode,       optional non-interactive content above the items
  *   triggerClassName?: string,
  *   floating?: boolean,             draw the menu on top of the page at fixed coordinates, so a
@@ -123,15 +124,16 @@ export function DropdownMenu({ label, trigger, items, header, triggerClassName =
         const className = [styles.item, item.tone === 'danger' && styles.danger].filter(Boolean).join(' ');
         const content = (
           <>
-            {item.icon && <Icon name={item.icon} size={16} />}
+            {typeof item.icon === 'string' ? <Icon name={item.icon} size={16} /> : item.icon}
             {item.label}
           </>
         );
 
-        // href: a plain link outside the app, e.g. a file download.
+        // href: a plain link outside the app, e.g. a file download; external ones open in a new tab.
         if (item.href) {
+          const newTab = item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {};
           return (
-            <a key={item.label} href={item.href} role="menuitem" className={className} onClick={() => select(item)}>
+            <a key={item.label} href={item.href} role="menuitem" className={className} onClick={() => select(item)} {...newTab}>
               {content}
             </a>
           );

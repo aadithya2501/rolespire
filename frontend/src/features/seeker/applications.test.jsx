@@ -103,8 +103,10 @@ describe('applying from the job page', () => {
     });
     renderApp(`/jobs/${job.slug}`);
 
-    expect(await screen.findByText('Interview')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'View your application' })).toHaveAttribute('href', '/seeker/applications/501');
+    // Signed in: the seeker's view arrives with the signed-in shell (no public header).
+    await waitFor(() => expect(screen.queryByRole('navigation', { name: 'Primary' })).not.toBeInTheDocument());
+    expect(await screen.findByRole('link', { name: 'View your application' })).toHaveAttribute('href', '/seeker/applications/501');
+    expect(screen.getByText('Interview')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Apply in 1 minute' })).not.toBeInTheDocument();
   });
 

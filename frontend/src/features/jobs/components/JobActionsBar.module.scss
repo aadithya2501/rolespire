@@ -27,6 +27,16 @@
   }
 }
 
+// Share: the same 46px square.
+.share {
+  flex: none;
+
+  button {
+    width: 2.875rem;
+    height: 2.875rem;
+  }
+}
+
 .main {
   flex: 1;
   min-width: 0;

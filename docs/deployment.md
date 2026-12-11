@@ -6,7 +6,7 @@ Google for Jobs data) for every other path.
 
 ## 1. Server requirements
 
-- PHP 8.3+ with `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `zip` (checks DOCX resumes), `intl`, `bcmath`
+- PHP 8.3+ with `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `zip` (checks DOCX resumes), `intl` (pay in link previews), `bcmath`, `gd` with FreeType and PNG (the pictures shown when a job link is shared; drawn into `storage/app/share-images`)
 - MySQL 8.0+ (full-text search needs InnoDB, the default)
 - nginx or Apache 2.4 with HTTPS (Let's Encrypt is fine)
 - Node 20+ only on the machine that builds the frontend (it can be your laptop or CI)

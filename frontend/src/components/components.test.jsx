@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
-import { Alert, Badge, Button, Checkbox, Icon, PasswordField, TextField } from '.';
+import { Alert, Badge, Button, Checkbox, DropdownMenu, Icon, PasswordField, TextField } from '.';
 import { readStyles, styleBlock } from '@/test/styles';
 
 describe('Button', () => {
@@ -153,5 +153,34 @@ describe('Pay-first review fixes', () => {
 
   it('marks the active tag suggestion with an accent ring', () => {
     expect(styleBlock('TagInput/TagInput.module.scss', '.option')).toContain('inset 0 0 0 2px var(--color-accent)');
+  });
+});
+
+describe('DropdownMenu', () => {
+  it('opens links to other sites in a new tab, and only those', async () => {
+    const user = userEvent.setup();
+    render(
+      <DropdownMenu
+        label="Share"
+        trigger="Share"
+        items={[
+          { label: 'LinkedIn', href: 'https://www.linkedin.com/sharing/share-offsite/?url=x', external: true },
+          { label: 'Download', href: '/files/cv.pdf' },
+        ]}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Share' }));
+    expect(screen.getByRole('menuitem', { name: 'LinkedIn' })).toHaveAttribute('target', '_blank');
+    expect(screen.getByRole('menuitem', { name: 'LinkedIn' })).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(screen.getByRole('menuitem', { name: 'Download' })).not.toHaveAttribute('target');
+  });
+
+  it('takes a ready-made icon as well as an icon name', async () => {
+    const user = userEvent.setup();
+    render(<DropdownMenu label="Share" trigger="Share" items={[{ label: 'WhatsApp', icon: <svg data-testid="brand-mark" />, href: '#' }]} />);
+
+    await user.click(screen.getByRole('button', { name: 'Share' }));
+    expect(screen.getByRole('menuitem', { name: 'WhatsApp' })).toContainElement(screen.getByTestId('brand-mark'));
   });
 });

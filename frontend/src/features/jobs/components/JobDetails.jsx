@@ -7,6 +7,7 @@ import { sanitizeHtml } from '@/lib/sanitizeHtml';
 import { ApplyPanel } from './ApplyPanel';
 import { CompanyMark } from './CompanyMark';
 import { SaveJobButton } from './SaveJobButton';
+import { ShareButton } from './ShareButton';
 import styles from './JobDetails.module.scss';
 
 /**
@@ -62,6 +63,7 @@ export function JobDetails({ job, viewerApplication = null, variant = 'page', sh
         <div className={styles.actions}>
           <ApplyPanel key={job.id} job={job} viewerApplication={viewerApplication} />
           <SaveJobButton job={job} variant="full" />
+          <ShareButton job={job} variant="full" />
         </div>
       )}
 

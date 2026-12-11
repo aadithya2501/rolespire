@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { preloadSignedInShell } from '@/app/layouts/ShellSwitch';
 import { Outlet } from 'react-router';
 import { Logo } from '@/app/layouts/SiteHeader';
 import { PayLine } from '@/components';
@@ -19,6 +21,9 @@ const EXAMPLE = {
  */
 export function AuthLayout() {
   const isDesktop = useMediaQuery('(min-width: 64rem)');
+
+  // Signing in or up leads into the signed-in layout: have it ready.
+  useEffect(() => preloadSignedInShell(), []);
 
   return (
     <div className={styles.layout}>

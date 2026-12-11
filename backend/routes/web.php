@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\SeoFilesController;
+use App\Http\Controllers\ShareImageController;
 use App\Http\Controllers\SpaController;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
@@ -31,6 +32,7 @@ Route::withoutMiddleware([
     Route::get('/robots.txt', [SeoFilesController::class, 'robots']);
     Route::get('/sitemap.xml', [SeoFilesController::class, 'sitemap']);
 
+    Route::get('/jobs/{slug}/share.png', [ShareImageController::class, 'job'])->where('slug', '[A-Za-z0-9-]+');
     Route::get('/jobs/{slug}', [SpaController::class, 'job'])->where('slug', '[A-Za-z0-9-]+');
     Route::get('/companies/{slug}', [SpaController::class, 'company'])->where('slug', '[A-Za-z0-9-]+');
 

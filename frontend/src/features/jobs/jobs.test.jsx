@@ -448,8 +448,10 @@ describe('job page', () => {
     });
     const router = renderApp(`/jobs/${job.slug}`);
 
-    const actions = await screen.findByRole('region', { name: 'Job actions' });
-    expect(await within(actions).findByRole('button', { name: /^Save/ })).toBeInTheDocument();
+    // Signed in: wait for the seeker's bar (the page shows the session check's state first).
+    const save = await screen.findByRole('button', { name: /^Save/ });
+    const actions = screen.getByRole('region', { name: 'Job actions' });
+    expect(actions).toContainElement(save);
     expect(within(actions).getByRole('button', { name: 'Apply in 1 minute' })).toBeInTheDocument();
     // Focused elements must not hide behind the bar (WCAG 2.4.11).
     expect(document.documentElement.style.scrollPaddingBottom).not.toBe('');
@@ -464,8 +466,8 @@ describe('job page', () => {
     mockApi({ 'GET auth/me': [200, { data: EMPLOYER }], [`GET jobs/${job.slug}`]: detail(job), 'GET employer/company': [200, { data: null }] });
     renderApp(`/jobs/${job.slug}`);
 
-    const actions = await screen.findByRole('region', { name: 'Job actions' });
-    const note = await within(actions).findByText('Applications are open to job seeker accounts.');
+    const note = await screen.findByText('Applications are open to job seeker accounts.');
+    expect(screen.getByRole('region', { name: 'Job actions' })).toContainElement(note);
     // The message sits in the main slot, not the 46px save slot.
     expect(note.parentElement).toHaveClass('main');
     expect(readStyles('../features/jobs/components/JobActionsBar.module.scss')).not.toMatch(/:first-child/);
