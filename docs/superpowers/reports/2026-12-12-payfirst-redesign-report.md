@@ -1,0 +1,140 @@
+# Pay-first redesign — rulings and deferred minors
+
+Collected from the execution ledger when the redesign finished (branch `redesign-payfirst`). A **ruling** is a call the implementer made where the plan or spec left a choice or conflicted with what was found, with what it costs if wrong. A **deferred minor** is a review finding judged minor and left for later.
+
+Key decisions are also in [decisions.md](../../decisions.md) (61–69).
+
+## Rulings (78)
+
+- **Task 2** — plan's class-name test passed before any change (Vitest CSS modules are non-scoped; every class resolves) — replaced with style-contract tests that read the SCSS (src/test/styles.js readStyles); same approach for Task 3's Badge — cost if wrong: style tests are coarser than computed-style checks; browser checks cover the rest
+- **Task 4** — Indian yearly pay follows the approved samples (cards "₹18–28 L" + "a year"; job page "₹18–28 LPA", no unit), not the brief's "LPA … a year" — the brief's form says the period twice; samples are the approved visual target — cost if wrong: one branch in payParts
+- **Task 4** — brief says "three items before Interview are done"; Interview is step 3 of 4, so two precede it — test checks two — cost if wrong: none
+- **Task 4** — jobSalary moved to lib/pay.js and all five importers point there, instead of a re-export from JobCard — a re-export does not bind inside JobCard itself — cost if wrong: none
+- **Task 4** — non-INR pay stays in full ("AED 14,000 – AED 18,000" + "a month"), not the samples' "AED 14–18k" shorthand — the brief's long-range test asks for the full string; rounding to k loses precision — cost if wrong: foreign pay reads longer on cards
+- **Task 5** — the public header picks its desktop/phone layout in CSS, not with useMediaQuery — no flash on load and no test depends on a mocked viewport; useMediaQuery is still added for Task 6 (only one nav may be rendered there) — cost if wrong: none
+- **Task 5** — on phones Sign in + Get started move into the menu sheet (spec 6.1 "Phones: logo, search icon, menu"); the theme toggle also stays in the phone bar — three 44px icons fit at 320px — cost if wrong: one extra icon
+- **Task 5** — footer left as is — already hairline, muted, small; no sample shows a footer — cost if wrong: a later restyle
+- **Task 5** — "guest sees links" test passed before the change (existing behaviour); kept as a regression guard; the phone menu, search shortcut and close-on-follow tests and the hook test failed first
+- **Task 6** — the seeker and employer route branches move out of AppLayout in this task (the brief leaves routes to Task 7) — otherwise those areas show the public header and the rail together; SavedJobsProvider moves to the root route so both shells share it; URLs unchanged — cost if wrong: none
+- **Task 6** — navFor also returns moreTab {label, icon} — the brief's shape had nowhere for the overflow tab's label and icon — cost if wrong: none
+- **Task 6** — rail counts (sample shows Saved 3, Applications 3) not built — needs another request or provider changes — cost if wrong: rail shows no counts until added
+- **Task 6** — avatar-menu tests now render /employers (the avatar menu stays only in the public header); "signs out from the Me sheet on phones" was written after the code and passed first run (not watched failing)
+- **Task 6** — jobs.test "shows the job with a cleaned description" now waits for document.title — passed alone 3/3, failed once under the full parallel run (title is set in an effect) — cost if wrong: none
+- **Task 6** — the phone top bar holds the theme toggle and, for employers, "Post a job" — the brief names no phone action; posting is the employer's main task — cost if wrong: a small button to move
+- **Task 7** — sign-out goes through a shared useSignOut that marks the trip to "/" as signingOut, so HomeGate doesn't bounce a still-signed-in person back to their home before logout finishes — cost if wrong: none
+- **Task 7** — ShellSwitch shows the public layout while the session is checked, so guests never wait; signed-in people see the public header for a moment on first load and the page mounts twice (one extra fetch) — cost if wrong: a brief flash for signed-in visitors
+- **Task 7** — HomeGate renders nothing while the session is checked (as the brief says); App tests now wait for the home heading — cost if wrong: guests' home content appears after /auth/me (~one request)
+- **Task 7** — "guest home" and "For employers keeps the public header" tests passed before the change (existing behaviour), kept as guards; the phone job-page test was tightened (no Primary nav) after it passed for the wrong reason, then failed
+- **Phase 2** — fixed a pre-existing bug found in checkpoint screenshots — EmployerJobsPage had two .title rules, so every job link took the h1 size; job links now use .jobTitle — 'styles job titles apart from the page heading' RED→GREEN, suite 273/273 — cost if wrong: none (Phase 5 restyles the page anyway)
+- **Phase 2** — main JS bundle is 130.4 KB gzipped vs the spec §9 budget "no larger than today (~127 KB)" — Phase 2 shell +2.2 KB, this fix +0.6 KB; carried to Task 18 (candidate: lazy-load AppShell + CompanyProvider for signed-in people only) — cost if wrong: ~3 KB more JS on first load until then
+- **Task 9** — added per_page (1–20) to public search — spec §8.2 says city totals use per_page=1, the plan had no step for it; capped at the default 20 so pages only shrink — test "search can ask for a smaller page to read a total" RED→GREEN — cost if wrong: none
+- **Task 9** — new shared SearchBox (features/jobs/components) for home now and the search page in Task 10; labels "Job title, skill or company" / "Location", button "Search" (home tests updated from "Job title or keyword" / "Search jobs") — cost if wrong: label text change
+- **Task 9** — cards drop the excerpt, the posted/closes dateline and the company logo — spec 6.1a anatomy and sample 01 have none; "New today" tag carries freshness; the old "dateline" test was rewritten to the new anatomy — cost if wrong: freshness/closing date only on the job page
+- **Task 9** — home "All jobs →" instead of the sample's "All cities →" — there is no city directory — cost if wrong: copy change
+- **Task 10** — the desktop filter sidebar is replaced by the chips row (sample 01 has no sidebar); each chip opens its group in a Sheet, "More filters" opens all; Sheet becomes a centred dialog from tablet up; filter tests now open "More filters" — cost if wrong: one more click to reach a filter on desktop
+- **Task 10** — chip sheets apply changes as they are made (like the old panel) with Clear + "Show N jobs", not the brief's Apply/Clear popovers — one filter code path, no new popover component — cost if wrong: a search runs per change inside the sheet
+- **Task 10** — on desktop with no job chosen the pane shows "Choose a job to see the details here" rather than opening the first job (that would rewrite the URL and history) — cost if wrong: an empty pane until a click
+- **Task 10** — arrow keys replace the history entry (clicks push), so Back isn't flooded by one entry per arrow press — cost if wrong: Back skips jobs reached by arrows
+- **Task 10** — added --sticky-top (public header 64px + gap; rail 16px; phone shell 56px + gap) used by the pane — also the Phase 2 minor about sticky panels for this page; job page and forms still to move (Tasks 11, 15)
+- **Task 10** — sort label "Highest salary" → "Highest pay" (the product's word) — cost if wrong: copy
+- **Task 11** — ApplyPanel gets a compact form for the phone bar — one action; applied shows the status badge beside "View your application"; closed and unconfirmed keep their wording on one line — cost if wrong: less explanation in the bar (the page's banner still explains email confirmation)
+- **Task 11** — "Apply now" → "Apply in 1 minute" (brief); the "Takes a minute." note is dropped as it repeats the button — cost if wrong: copy
+- **Task 11** — the job page is one column built from JobDetails (desktop: actions under the pay; phones: actions in the bar); the old "Job summary" aside is gone and its tests moved; "Not disclosed" → "Pay not shown" — cost if wrong: desktop facts no longer sit in a side column
+- **Task 11** — the bar sets scroll-padding-bottom to a fixed calc (4.75rem + safe area) instead of measuring itself — deterministic, no layout read — cost if wrong: a few px off if the bar grows (two-line notes)
+- **Task 12** — the theme mixins moved from base/_tokens.scss to abstracts/_themes.scss (no CSS output) so the sign-in example card can keep light colours without copying every token into the auth CSS chunk; the contrast test reads the new file — cost if wrong: none (same values)
+- **Task 12** — new --color-panel / --color-on-panel tokens (deep peacock in both themes; dark a shade deeper) for the sign-in panel, with a contrast pair — fixes the Phase 1 "bright teal block in dark mode" — cost if wrong: none
+- **Task 12** — the sign-in panel is rendered only ≥1024px (useMediaQuery), aria-hidden, with a non-interactive example card (a real JobCard would be a focusable link inside aria-hidden) — cost if wrong: none
+- **Phase 3** — bundle 133.0 KB vs ~127 KB budget — Task 18 levers: lazy ApplyForm (+FileDropzone, TextareaField), lazy JobPreviewPane, lazy AppShell/CompanyProvider for signed-in only — cost if wrong: ~6 KB more first-load JS until Task 18
+- **Task 13** — the seeker home gets its own stylesheet (SeekerHome.module.scss) — Dashboard.module.scss is shared with the employer overview, which Phase 5 restyles — cost if wrong: one more stylesheet
+- **Task 13** — the four count tiles are dropped (sample 04 has none); the active count moves into the "Your applications" header; the home shows the next profile step only, not the whole checklist; page title "Home" (was "Overview") — cost if wrong: interview/offer counts no longer at a glance
+- **Task 13** — the saved tile reads the count from SavedJobsProvider (new `count`), no extra request; "Jobs for you" are JobCards with a "Matches React" tag (new JobCard extraTag prop) — cost if wrong: none
+- **Task 13** — application rows show the four-step bar while active and only the status badge once ended (brief); "Shortlisted" vs "Reviewing" both read as the Review step in the list (the detail page keeps the exact badge) — cost if wrong: less precise list
+- **Task 14** — saved rows lead with the compact PayLine ("₹18–28 L · a year", per the Task 4 ruling, not the brief's "₹18–28 LPA"); the pay leaves the meta line; jobs that have gone show no pay — cost if wrong: none
+- **Task 14** — resumes, profile, account and email settings needed no changes beyond the Phase 1 tokens and controls (checked in the browser, desktop) — cost if wrong: owner may want more change; screenshots go to the checkpoint
+- **Task 15** — the employer pages (overview, jobs, company, job editor, all applicants, applicant) already read correctly in the Phase 1 tokens and controls (checked in the browser); the only page change is the job editor's sticky panel using --sticky-top (closes the carried Phase 2 minor) — cost if wrong: the owner may want more change; screenshots go to the checkpoint
+- **Task 16** — Board is the default view (sample 04 shows it chosen); the two older per-job list tests choose List via localStorage; setup.js now clears localStorage after every test — cost if wrong: employers land on the board, one click to List
+- **Task 16** — MoveConfirm is a modal dialog built on ConfirmDialog, not a popover (spec says "small confirm popover") — keeps focus trap, Escape and backdrop behaviour already tested — cost if wrong: a centred dialog instead of one beside the card
+- **Task 16** — on Move the dialog closes and the card moves at once; a refusal puts it back with the server's message (spec: "failure puts the card back with a toast") — cost if wrong: a moment where the card shows a stage the server then refuses
+- **Task 16** — dropping on "Closed" means Not selected; Withdrawn is never offered; "Showing N of M" uses the number actually shown (100 for a real job over 100) — cost if wrong: copy
+- **Task 17** — email headings in ink, not peacock — matches the site (peacock is for actions only) — cost if wrong: one colour value
+- **Task 17** — emails keep the system font stack, not Anek/Mukta — web fonts are unreliable in mail clients and would add a download — cost if wrong: emails look slightly plainer than the site
+- **Task 17** — also darkened the success (#16a34a→#1e7a4c) and danger (#dc2626→#b42318) mail panels — white on the old green was ~3.3:1, under spec 5.1's 4.5:1 — cost if wrong: two colour values
+- **Task 18** — fallback metrics measured in the browser (canvas, 100px, the shipped files vs Arial) — no font tool installed — values: Anek (800, vs Arial Bold) size 93.1% asc 96.7% desc 21.5%; Mukta 400 (vs Arial) 91.7/123.2/57.8; Mukta 600–900 (vs Arial Bold) 91.1/124/58.2 — cost if wrong: a little shift at swap, caught by the CLS pass
+- **Task 18** — Anek's extended-Latin file (35.6 kB, holds ₹) is not preloaded, as the spec says (two Latin files) — decided by measured CLS below — cost if wrong: pay lines redraw ₹ when it lands
+- **Task 18** — the budget is measured as all first-load JS (entry + modulepreloads), gzip level 9, in Vite's kB (1000 bytes), the unit the "~127 KB" was quoted in — npm run budget — cost if wrong: a stricter or looser bar by ~2%
+- **Task 18** — package.json sideEffects ["*.css","*.scss"] — only one bare import in src and it is a stylesheet — cost if wrong: a module relying on import side effects would be dropped (none today)
+- **Task 18** — short class names in the build (_[hash:base64:6]) — no code reads class names — cost if wrong: harder to read class names in production devtools
+- **Task 18** — For employers and company pages became route chunks (not in the spec's LCP set: home, search, job page); the signed-in shell stays eager (lazy would add a loading step for signed-in visitors) — margin under budget is 0.4 kB — cost if wrong: next growth fails npm run budget
+- **Task 18** — spec §9 "4G" read as 4G, not Lighthouse's slow-4G — targets met on 4G; on slow 4G LCP is 0.1–0.4s over, gated by client rendering (React + router + app must run first); the remaining lever is server-rendering the first view, an architecture change outside this redesign — cost if wrong: slow-4G visitors see the first job ~0.4s later than the target
+- **Task 18** — kept the font preloads — measured without them: same LCP, FCP 0.2–0.5s later
+- **Task 18** — a "was signed in" note (localStorage hireline.session) lets "/" render at once for browsers never signed in — holds no data, grants nothing; storage errors fall back to waiting — cost if wrong: a signed-in person who cleared storage sees the guest home briefly before redirect
+- **Task 18** — job pages preload GET /api/v1/jobs/{slug} (as=fetch, use-credentials) — verified in the browser: one request, consumed, no warning — cost if wrong (API on another origin): one wasted request per job page
+- **Sharing** — picture text in Mukta 400/800 (TTF converted from the package's WOFF files, OFL licence shipped) — Anek ships only as WOFF2, which GD cannot draw — cost if wrong: the picture's headline face differs from the site's Anek
+- **Sharing** — brand marks (WhatsApp, LinkedIn in brand colours; X in text colour) live in the lazily loaded ShareMenu, not the shared icon set — cost if wrong: none visible
+- **Sharing** — Copy link falls back to a toast ("Copy it from the address bar") when the browser refuses clipboard access — the in-app browser pane refuses it; Chrome/Safari allow it on a click — cost if wrong: an in-app browser user copies by hand
+- **Sharing** — to stay under 126.0 kB, the signed-in layout (AppShell, navigation, CompanyProvider) and the header's UserMenu now load on demand: preloaded on the sign-in pages and at start-up when the "was signed in" note is set; the session restore is a transition, so the page on screen stays until the shell is ready (no blank step seen in the browser) — first load 125.5 kB — cost if wrong: a cold-cache signed-in visit waits one small request for the shell
+- **Final** — re-graded minor "Share placeholder 36px vs 46px" to Important (a layout shift on every phone job page) — fixed (.share > *, button) — jobs.test "sizes the Share stand-in…" RED→GREEN; verified 46x46 in the browser — note: the first edit didn't land and a loose test pattern hid it; caught by the browser check, pattern tightened
+- **Final** — re-graded minor "blank screen while the first lazy route loads" to Important (this branch made /employers and /companies lazy) — fixed (BootScreen as hydrateFallbackElement) — shell.test "keeps the loading screen up…" RED→GREEN
+- **Final** — corrected docs the reviewer found inaccurate (budget script compression wording; decision 65 now says the budget is a first visit, signed-in adds ~5 kB) — docs only
+- **Final** — declined "slow-4G LCP over target" — stands (spec says 4G; ruled in Task 18) — cost: slow-4G visitors wait 0.1–0.4s longer
+- **Final** — declined "pagination keeps scroll position" — stands (same as main before) — cost: people scroll up after Next on long employer lists
+- **Final** — declined "BREACH via gzip" — stands (no secrets in bodies; nonce per response) — cost: none known
+- **Final** — declined "no new-tab hint on share links" — stands (not in §7; brand names make the destination clear) — cost: a small surprise when a tab opens
+- **Final** — declined "font preloads after modulepreloads" — stands (measured: preloads start at ~200ms with the scripts) — cost: none measured
+- **Final** — declined "Share on published-but-expired jobs" — stands (closed within the hour by the scheduler) — cost: a link to a just-expired job for up to an hour
+- **Final** — declined "manifest decoded per request" — stands (a few KB) — cost: negligible
+- **Final** — declined "email system fonts and ink headings" — stands (Task 17 ruling) — cost: none
+
+## Deferred minors (51)
+
+- **Phase 1** — Mukta 800 requested (logo marks, avatar) but not loaded — renders 700; samples use Anek for marks (Phase 2 header)
+- **Phase 1** — --shadow-2 alias gives the home preview card an overlay shadow (Task 9 rebuilds the home page)
+- **Phase 1** — .tabular and --text-3xl-plus unused yet
+- **Phase 1** — TagInput 46px vs fields 44px
+- **Phase 1** — field focus uses outline:none (forced-colours mode); pre-existing
+- **Phase 1** — unreached ProgressSteps segments 1.31:1 (matches sample; only cue when labels hidden)
+- **Phase 1** — tests — no direct tests for showLabels/payParts/withPeriod edge cases; variant tests pass on an empty block; Badge test sits in describe('Button'); readStyles depends on cwd
+- **Phase 1** — 36px controls (menu trigger, password reveal, theme toggle) below the spec's 44px; 2.5.8 AA passes
+- **Phase 1** — favicon still indigo #2E3A8C — no task covers it
+- **Phase 2** — toasts (z 100, bottom space-4) cover the bottom tabs — carry into Task 11 with the sticky Apply bar (shared --bottom-bar offset)
+- **Phase 2** — index.html lacks viewport-fit=cover, so env(safe-area-inset-bottom) is 0 on iOS — carry into Task 11
+- **Phase 2** — sticky panels still offset by the old 64px header (JobSearchPage, JobDetailPage, FormPage) — carry into Tasks 10, 11, 15 (--sticky-top per shell)
+- **Phase 2** — Me/More tab has no aria-current when on a page under it; its sheet is titled with the person's name, not Me/More
+- **Phase 2** — the signingOut state stays in history; Back to that / after signing in again shows the guest home with an avatar menu
+- **Phase 2** — admin accounts: dashboardPath('admin') is '/', so HomeGate renders nothing at /; and navFor gives non-employers the seeker nav
+- **Phase 2** — double top padding (AppShell main + area .content / search .page) ≈ 64px above headings — Phases 3–5 page restyles
+- **Phase 2** — rotation (rail ↔ tabs) keeps content only by child position — no test; an open Me sheet reopens after rotating back
+- **Phase 2** — tests — header phone/desktop sets are CSS-only (no style-contract test); desktop rail Sign out and employer / → /employer untested
+- **Phase 3** — crossing 1024px remounts ApplyPanel (open apply sheet, typed letter, local applied state lost) — lift state with Phase 4 applications work or Task 18
+- **Phase 3** — arrow keys fetch each job with no cache (holding ArrowDown ≈19 requests vs 120/min) — debounce + small slug cache, Task 18
+- **Phase 3** — the first arrow selection replaces the plain-list history entry; a stale ?job on phones made filter changes push (now redirected, so moot except during the redirect)
+- **Phase 3** — focus and selection look alike on cards (both 2px peacock)
+- **Phase 3** — home fetches 20 jobs to show 3 (per_page: 3) and four LIKE searches per home view, unmeasured (spec §8.2) — Task 18
+- **Phase 3** — `?per_page=` with an empty value returns 15 results ((int) null → paginate default) — use the raw value with ?? 20
+- **Phase 3** — the pane's non-404 error has no retry (spec §6.5)
+- **Phase 3** — the "company card" in spec §6.2 / Task 10 is not built (company name + link and the company page cover it for now)
+- **Phase 3** — guests' footer copyright sits under the fixed bar on the phone job page
+- **Phase 3** — tests — every apply test now runs through the phone bar (desktop/pane ApplyPanel unexercised); Escape-with-dialog and arrow replace/push untested; the long-content test passes without a fix
+- **Phase 4** — unknown future statuses land in Closed (define ended as exactly hired/rejected/withdrawn)
+- **Phase 4** — every ProgressSteps list is named "Application progress" (add a label prop with the job title)
+- **Phase 4** — loading skeletons don't match the final layout (§6.5) — Task 18 states sweep
+- **Phase 4** — "Jobs for you" (4 jobs) leaves one card alone in a 3-column row; extraTag makes a third tag (§6.1a says up to two); long "Matches …" tags
+- **Phase 4** — the home downloads every application (cover letters included) to show three — Task 18
+- **Phase 4** — phone tile padding 24px vs the sample's 16px leaves ProgressSteps labels tight at 320px
+- **Phase 4** — tests — greeting by time only by regex; saved tile singular, home search navigation, 3-item cap, empty/all-closed tile states, bar gone after withdraw, next-step link to resumes untested
+- **Phase 5** — the Board/List focus ring is inset on the chosen (ink) segment — below 3:1 (light ~2.9:1, dark ~1.8:1)
+- **Phase 5** — switching Board → List briefly shows the board's rows (useFetch keeps the previous result)
+- **Phase 5** — after a 422 "withdrew" refusal the card returns to Applied instead of Closed (refetch it)
+- **Phase 5** — the per-job index resource sends full cover letters and notes per row (≈800 KB at 100) — lean list resource, Task 18
+- **Phase 5** — tests — drop on own column, non-card drop, Closed → rejected untested
+- **Task 18** — the phone Apply bar's "Sign in to apply" narrows when the session check answers (CLS 0.003)
+- **Task 18** — docs/decisions.md #46 (side-effect-free source rejected) is now superseded — update in Task 19
+- **Task 18** — keyboard-only walk, 320px reflow, dark mode and reduced motion not re-walked in this task (each phase checkpoint covered them for its screens)
+- **Final** — ShareImage cleanup glob can delete a file a parallel request just renamed (µs window → one 500); pictures of deleted jobs are never removed
+- **Final** — the pay period isn't reserved when the figure is fitted (IDR-sized figures clip "a month"; current currencies fit)
+- **Final** — closed jobs get the same share picture as open ones
+- **Final** — composer.json doesn't require ext-gd / ext-intl (documented in deployment.md only)
+- **Final** — local('Arial') doesn't exist on Android, so no metric-matched fallback there (add a Roboto-measured face; verify on a device)
+- **Final** — short public pages scroll by header + footer height (min-height 100dvh; use calc(100dvh - header))
+- **Final** — RouteAnnouncer reads document.title after 150ms, so data pages announce the generic title
+- **Final** — a network error on /auth/me clears the "was signed in" note (clear it on 401 only)
