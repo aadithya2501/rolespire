@@ -473,6 +473,10 @@ describe('job page', () => {
     expect(readStyles('../features/jobs/components/JobActionsBar.module.scss')).not.toMatch(/:first-child/);
   });
 
+  it('sizes the Share stand-in like the button it becomes, so Apply never moves', () => {
+    expect(styleBlock('../features/jobs/components/JobActionsBar.module.scss', '.share')).toMatch(/>\s*\*,\s*button\s*\{\s*width:\s*2\.875rem;\s*height:\s*2\.875rem;/);
+  });
+
   it('lets the applied state wrap in the phone bar (no overflow at 320px)', () => {
     expect(styleBlock('../features/jobs/components/ApplyPanel.module.scss', '.barApplied')).toMatch(/flex-wrap:\s*wrap/);
   });

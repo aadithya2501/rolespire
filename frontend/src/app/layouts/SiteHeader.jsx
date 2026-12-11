@@ -1,6 +1,7 @@
 import { Suspense, useState } from 'react';
 import { Link, NavLink } from 'react-router';
 import { lazyComponent } from '@/app/lazyRoute';
+import { OptionalBoundary } from '@/app/OptionalBoundary';
 import { Button, Icon, Sheet, Skeleton } from '@/components';
 import { APP_NAME } from '@/config';
 import { useAuth } from '@/features/auth/AuthProvider';
@@ -10,7 +11,7 @@ import { useTheme } from '@/hooks/useTheme';
 import styles from './SiteHeader.module.scss';
 
 // Only signed-in people see it here (on public pages): not part of the first load.
-const UserMenu = lazyComponent(() => import('@/features/auth/components/UserMenu'), 'UserMenu');
+const UserMenu = lazyComponent(() => import('@/features/auth/components/UserMenu'), 'UserMenu', { optional: true });
 
 const LINKS = [
   { to: '/jobs', label: 'Find jobs' },
@@ -33,15 +34,24 @@ export function Logo({ className = '' }) {
 
 /** Sign in + Get started for guests, the account menu when signed in. */
 function AccountActions() {
-  const { status } = useAuth();
+  const { status, user } = useAuth();
 
   const waiting = <Skeleton width="7rem" height="2.25rem" radius="999px" />;
   if (status === 'loading') return waiting;
   if (status === 'authenticated') {
     return (
-      <Suspense fallback={waiting}>
-        <UserMenu />
-      </Suspense>
+      // If the menu can't load, a plain link to the account's own pages (where Sign out is).
+      <OptionalBoundary
+        fallback={
+          <Button to={dashboardPath(user.role)} variant="ghost" size="sm">
+            Your account
+          </Button>
+        }
+      >
+        <Suspense fallback={waiting}>
+          <UserMenu />
+        </Suspense>
+      </OptionalBoundary>
     );
   }
 

@@ -85,6 +85,8 @@
 .barNote {
   font-size: var(--text-sm);
   color: var(--color-text-muted);
+  // Long words (an address, a URL) break instead of running off a 320px screen.
+  overflow-wrap: anywhere;
 }
 
 .barApplied {

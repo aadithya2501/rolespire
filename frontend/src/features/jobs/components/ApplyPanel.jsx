@@ -86,7 +86,8 @@ export function ApplyPanel({ job, viewerApplication, compact = false }) {
   }
 
   if (!user.email_verified) {
-    if (compact) return <p className={styles.barNote}>Confirm your email to apply. We sent a link to {user.email}.</p>;
+    // Short in the phone bar (beside Save and Share); the banner above says where the link went.
+    if (compact) return <p className={styles.barNote}>Confirm your email to apply.</p>;
     return (
       <p className={styles.note}>
         Confirm your email to apply. We sent a link to {user.email}; the banner at the top of the page can send it

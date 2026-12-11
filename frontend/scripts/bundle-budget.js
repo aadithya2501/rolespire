@@ -2,7 +2,7 @@
 // chunks the page preloads with it — no larger than before the redesign. Run after `npm run build`.
 //
 // The bar is the pre-redesign build (main at 367cedb) measured by this same script: 126.0 kB
-// (gzip level 9 as servers send it; 1 kB = 1000 bytes). Vite's own report said 127.56 kB for that
+// (gzip level 9; servers at level 5–6 send within about 1% of it; 1 kB = 1000 bytes). Vite's own report said 127.56 kB for that
 // build: its built-in compressor packs a little less tightly, so its figures read ~1.2% higher.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';

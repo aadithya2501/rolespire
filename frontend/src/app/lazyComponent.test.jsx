@@ -3,6 +3,8 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { lazyComponent } from './lazyRoute';
 
+const gone = () => Promise.reject(new TypeError('Failed to fetch dynamically imported module'));
+
 describe('lazyComponent', () => {
   beforeEach(() => sessionStorage.clear());
 
@@ -23,11 +25,7 @@ describe('lazyComponent', () => {
 
   it('reloads the page once when its chunk is gone after a deploy', async () => {
     const reload = vi.fn();
-    const Gone = lazyComponent(
-      () => Promise.reject(new TypeError('Failed to fetch dynamically imported module')),
-      'Gone',
-      reload,
-    );
+    const Gone = lazyComponent(gone, 'Gone', { reload });
 
     render(
       <Suspense fallback={<p>Loading…</p>}>
@@ -39,11 +37,35 @@ describe('lazyComponent', () => {
     expect(screen.getByText('Loading…')).toBeInTheDocument();
   });
 
-  it('a failed preload is not an unhandled error', async () => {
-    sessionStorage.setItem('lazy-route-reloaded', '1'); // already reloaded once: failures are real
-    const Broken = lazyComponent(() => Promise.reject(new Error('gone')), 'Broken', vi.fn());
+  it('a preload never reloads the page and is never an unhandled error', async () => {
+    const reload = vi.fn();
+    const Later = lazyComponent(gone, 'Later', { reload });
 
-    expect(() => Broken.preload()).not.toThrow();
+    expect(() => Later.preload()).not.toThrow();
     await new Promise((resolve) => setTimeout(resolve, 0)); // an unhandled rejection would fail the run
+    expect(reload).not.toHaveBeenCalled();
+  });
+
+  it('an optional part never reloads the page: its failure goes to the nearest error boundary', async () => {
+    const reload = vi.fn();
+    const Extra = lazyComponent(gone, 'Extra', { reload, optional: true });
+    const onError = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    const { OptionalBoundary } = await import('./OptionalBoundary');
+    render(
+      <>
+        <p>The page</p>
+        <OptionalBoundary fallback={<p>Without the extra</p>}>
+          <Suspense fallback={<p>Loading…</p>}>
+            <Extra />
+          </Suspense>
+        </OptionalBoundary>
+      </>,
+    );
+
+    expect(await screen.findByText('Without the extra')).toBeInTheDocument();
+    expect(screen.getByText('The page')).toBeInTheDocument();
+    expect(reload).not.toHaveBeenCalled();
+    onError.mockRestore();
   });
 });

@@ -8,6 +8,15 @@ import { renderApp } from '@/test/renderApp';
 import { styleBlock } from '@/test/styles';
 import { DESKTOP, PHONE, setViewport } from '@/test/viewport';
 
+describe('First visit to a page that loads on demand', () => {
+  it('keeps the loading screen up while the page arrives, instead of a blank page', () => {
+    mockApi({ 'GET auth/me': UNAUTHENTICATED });
+    renderApp('/employers');
+
+    expect(screen.getByText('Loading Hireline…')).toBeInTheDocument();
+  });
+});
+
 describe('Public header', () => {
   it('keeps a screen of page above the footer, so the footer never jumps away as a page loads', () => {
     mockApi({ 'GET auth/me': UNAUTHENTICATED });

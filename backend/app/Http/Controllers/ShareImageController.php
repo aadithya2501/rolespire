@@ -16,7 +16,7 @@ final class ShareImageController extends Controller
     {
         $job = PublicJobController::findPublic($slug);
 
-        if ($job === null) {
+        if ($job === null || ! ShareImage::supports($job)) {
             return response('Not found', 404, ['Content-Type' => 'text/plain; charset=UTF-8']);
         }
 

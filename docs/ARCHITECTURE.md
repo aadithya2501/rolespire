@@ -239,7 +239,8 @@ Laravel serves the built app's `index.html` with page-specific head tags (`SpaCo
 description, Open Graph and JobPosting data. Job pages lead the description with pay, place and
 type, and point `og:image` at `/jobs/{slug}/share.png?v=…`, a 1200 × 630 picture drawn with GD
 (`App\Support\ShareImage`, Mukta TrueType files in `backend/resources/fonts`) and cached in
-`storage/app/share-images` until what it shows changes. The Share button uses the phone's share
+`storage/app/share-images` until what it shows changes. GD can't shape Indian or Arabic scripts, so
+jobs whose title, company or place uses them get no picture, and their preview uses the company logo. The Share button uses the phone's share
 sheet on touch screens and a menu elsewhere.
 
 ## 8. Email & notifications (Phase 8)

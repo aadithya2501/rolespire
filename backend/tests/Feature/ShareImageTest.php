@@ -73,15 +73,33 @@ final class ShareImageTest extends TestCase
         $this->assertStringContainsString(ShareImage::version($job->fresh()), $now[0]);
     }
 
-    public function test_hidden_pay_long_titles_and_indian_scripts_still_draw(): void
+    public function test_hidden_pay_long_titles_and_accented_names_still_draw(): void
     {
         foreach ([
             ['salary_visible' => false],
             ['title' => str_repeat('Principal Platform Reliability Engineer ', 4)],
-            ['title' => 'वरिष्ठ डेटा विश्लेषक', 'location_city' => 'पुणे'],
+            ['title' => 'Café Manager – Søren’s Bistro', 'location_city' => 'Zürich'],
         ] as $attributes) {
             $job = $this->job($attributes);
             $this->get("/jobs/{$job->slug}/share.png")->assertOk()->assertHeader('Content-Type', 'image/png');
+        }
+    }
+
+    public function test_text_the_picture_cannot_draw_properly_gets_no_picture(): void
+    {
+        // GD has no text shaping: Indian and Arabic scripts would come out malformed or as boxes.
+        foreach ([
+            ['title' => 'वरिष्ठ डेटा विश्लेषक'],
+            ['location_city' => 'पुणे'],
+            ['title' => 'محاسب أول'],
+            ['title' => 'データアナリスト'],
+        ] as $attributes) {
+            $job = $this->job($attributes);
+
+            $this->get("/jobs/{$job->slug}/share.png")->assertNotFound();
+            $html = (string) $this->get("/jobs/{$job->slug}")->assertOk()->getContent();
+            $this->assertStringNotContainsString('/share.png', $html);
+            $this->assertStringContainsString('<meta name="twitter:card" content="summary" />', $html);
         }
     }
 

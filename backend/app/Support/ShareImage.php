@@ -37,6 +37,25 @@ final class ShareImage
 
     private const TILE = 0xEFECE6;
 
+    /**
+     * Characters the picture can draw properly: Latin text, common punctuation and the € and ₹
+     * signs. GD has no text shaping, so Indian and Arabic scripts would come out malformed (and
+     * CJK as boxes); jobs that need them get no picture and their preview uses the company logo.
+     */
+    private const DRAWABLE = '/^[\x{0020}-\x{007E}\x{00A0}-\x{00FF}\x{2000}-\x{206F}\x{20AC}\x{20B9}\x{2122}]*$/u';
+
+    /** Whether everything the picture would show can be drawn properly. */
+    public static function supports(JobListing $job): bool
+    {
+        foreach ([$job->title, $job->company->name, PayText::forJob($job) ?? '', JobShare::details($job)] as $text) {
+            if (preg_match(self::DRAWABLE, $text) !== 1) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     /** Changes whenever the picture would look different. */
     public static function version(JobListing $job): string
     {

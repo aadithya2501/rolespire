@@ -4,6 +4,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { makePublicJob, REFERENCE_DATA } from '@/test/fixtures';
 import { failOnce, mockApi, requestsTo, SEEKER, sentBody, UNAUTHENTICATED } from '@/test/http';
 import { renderApp } from '@/test/renderApp';
+import { styleBlock } from '@/test/styles';
+import { DESKTOP, setViewport } from '@/test/viewport';
 
 const UNVERIFIED = { ...SEEKER, email_verified: false };
 const reference = { 'GET reference-data': [200, { data: REFERENCE_DATA }] };
@@ -73,7 +75,20 @@ describe('confirming your email', () => {
     expect(within(screen.getByRole('main')).getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
   });
 
+  it('keeps the phone bar note short, so it fits beside Save and Share at 320px', async () => {
+    const job = makePublicJob();
+    mockApi({ ...reference, 'GET auth/me': [200, { data: UNVERIFIED }], [`GET jobs/${job.slug}`]: [200, { data: job, more_from_company: [], viewer_application: null }] });
+    renderApp(`/jobs/${job.slug}`);
+
+    // The banner above explains where the link went; the bar only says what to do.
+    expect(await screen.findByText('Confirm your email to apply.')).toBeInTheDocument();
+    const bar = screen.getByRole('region', { name: 'Job actions' });
+    expect(within(bar).queryByText(new RegExp(UNVERIFIED.email))).not.toBeInTheDocument();
+    expect(styleBlock('../features/jobs/components/ApplyPanel.module.scss', '.barNote')).toMatch(/overflow-wrap:\s*anywhere/);
+  });
+
   it('asks unconfirmed job seekers to confirm before applying', async () => {
+    setViewport(DESKTOP);
     const job = makePublicJob();
     mockApi({ ...reference, 'GET auth/me': [200, { data: UNVERIFIED }], [`GET jobs/${job.slug}`]: [200, { data: job, more_from_company: [], viewer_application: null }] });
     renderApp(`/jobs/${job.slug}`);

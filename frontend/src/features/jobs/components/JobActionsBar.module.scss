@@ -21,16 +21,18 @@
     display: none;
   }
 
-  > * {
+  > *,
+  button {
     width: 2.875rem;
     height: 2.875rem;
   }
 }
 
-// Share: the same 46px square.
+// Share: the same 46px square, its stand-in too (so Apply doesn't move when it loads).
 .share {
   flex: none;
 
+  > *,
   button {
     width: 2.875rem;
     height: 2.875rem;

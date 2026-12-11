@@ -69,6 +69,7 @@ final class SpaController extends Controller
         $place = $job->location_city ?? ($job->work_mode?->label() ?? '');
         $summary = JobShare::summary($job);
         $lead = $summary !== '' ? "{$summary}. " : '';
+        $picture = ShareImage::supports($job);
 
         return $this->render(new PageMeta(
             title: trim("{$job->title} at {$job->company->name}".($place !== '' ? ", {$place}" : '')).' · '.config('app.name'),
@@ -79,10 +80,11 @@ final class SpaController extends Controller
             // Closed jobs stay viewable for people who saved the link, but
             // must leave search results and Google for Jobs.
             noindex: ! $isOpen,
-            image: ShareImage::url($job),
+            // The drawn picture when it can show this job's text; otherwise the company logo.
+            image: $picture ? ShareImage::url($job) : $job->company->logoUrl(),
             structuredData: $isOpen ? JobPostingSchema::for($job) : null,
-            imageAlt: JobShare::headline($job),
-            shareImage: true,
+            imageAlt: $picture ? JobShare::headline($job) : null,
+            shareImage: $picture,
         ), preload: [
             // The app's first request on this page: start it with the scripts, not after them.
             // Same URL and credentials as the app's fetch, so the browser hands it the response.

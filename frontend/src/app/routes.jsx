@@ -1,4 +1,5 @@
 import { AppLayout } from './layouts/AppLayout';
+import { BootScreen } from './layouts/BootScreen';
 import { RootLayout } from './layouts/RootLayout';
 import { ShellSwitch } from './layouts/ShellSwitch';
 import { lazyRoute } from './lazyRoute';
@@ -36,7 +37,7 @@ export const routes = [
     // Saved-job state, the page-change bar, offline notice, scroll and announcements.
     element: <RootLayout />,
     // Shown while a lazy chunk loads on the very first page view.
-    hydrateFallbackElement: null,
+    hydrateFallbackElement: <BootScreen />,
     children: [
       // Always the public layout: reached while signed out or from emails (spec 6.1).
       {
