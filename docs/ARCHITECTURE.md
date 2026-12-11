@@ -218,14 +218,31 @@ Final states: `hired`, `rejected`, `withdrawn`.
 
 ## 7. Design system (custom SCSS, no UI kits)
 
-- Editorial minimalism: warm off-white / deep charcoal surfaces, single ink-indigo accent,
-  hairline borders over heavy shadows, generous whitespace.
-- Tokens: 8pt spacing scale, 1.25 modular type scale, 2 radii, 3 elevations,
-  motion 150 ms / 250 ms with one easing curve, `prefers-reduced-motion` respected.
-- Typography: geometric sans for UI + serif display for headings (self-hosted).
-- WCAG AA contrast, full keyboard support, visible focus rings, light + dark themes.
+"Pay-first" (spec: `docs/superpowers/specs/2026-12-12-payfirst-redesign-design.md`):
 
-## 8. Email & notifications (planned — Phase 8, must not be dropped)
+- Type: **Anek Latin** (headings and pay) and **Mukta** (text, Indian scripts), self-hosted; the
+  two first-paint files are preloaded, with Arial fallbacks sized to their metrics.
+- Colour: peacock teal for actions, marigold as the signature (logo mark, highlights), ink text
+  on a warm paper background; light and dark themes from the same tokens.
+- Pay comes first on every job: cards, the job page, the phone bar and shared link previews.
+- Layout: public pages use the header; signed-in pages use one shell with a left rail from
+  1024px and bottom tabs on phones. Job pages on phones keep Save · Share · Apply in a bar.
+- Tokens: spacing scale, type scale, radii and motion as CSS custom properties;
+  `prefers-reduced-motion` respected; 13px minimum text.
+- WCAG 2.2 AA: contrast checked by calculation, full keyboard support, visible focus, 44px targets.
+- Every data view has a loading skeleton, an empty state with one next action, an error with
+  Try again, and a toast for success.
+
+### Link previews and sharing
+
+Laravel serves the built app's `index.html` with page-specific head tags (`SpaController`): title,
+description, Open Graph and JobPosting data. Job pages lead the description with pay, place and
+type, and point `og:image` at `/jobs/{slug}/share.png?v=…`, a 1200 × 630 picture drawn with GD
+(`App\Support\ShareImage`, Mukta TrueType files in `backend/resources/fonts`) and cached in
+`storage/app/share-images` until what it shows changes. The Share button uses the phone's share
+sheet on touch screens and a menu elsewhere.
+
+## 8. Email & notifications (Phase 8)
 
 Built in from the start so nothing is retrofitted:
 - `users.email_verified_at` exists from Phase 1; `MustVerifyEmail` enforcement switched on in Phase 8.

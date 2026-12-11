@@ -13,6 +13,7 @@ Each phase follows: **Plan → Feedback → Execute → Unit/feature tests → R
 | 6 | Polish | Saved jobs, For employers page, safe downloads, portable search escaping, contrast + keyboard check (light and dark), asset caching | Done |
 | 7 | Hardening | Dependency patches (7 advisories), security headers + CSP nonce, rate limit on every change, trusted proxies, production guard + env template, no demo data in production, security review, README, deployment guide | Done |
 | 8 | **Email & notifications** | Queued email (SMTP), email confirmation gating applying and publishing, new-applicant / withdrew / listing-expired / application-update / receipt / password emails, per-role settings, one-click unsubscribe, branded templates | Done |
+| R | **Redesign: Pay-first** | New look (Anek Latin + Mukta, peacock + marigold, pay first), signed-in shell with rail and bottom tabs, search with the job beside the list, phone Save · Share · Apply bar, applicant board, loading/empty/error states with retry everywhere, sharing with pay-first link previews and a picture per job, fonts preloaded, first-load budget kept | Done |
 
 ## Deferred (post-MVP)
 - Admin moderation panel (`admin` role already reserved)

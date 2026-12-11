@@ -2,7 +2,9 @@
 
 A job portal for India and beyond: job seekers search jobs (by city, pay, job type and work
 mode, with salaries in rupees or any currency), save them, apply with a resume and follow each
-application; employers post jobs and move applicants through stages.
+application; employers post jobs and move applicants through stages. Pay is shown first on
+every job, and job links can be shared to WhatsApp, LinkedIn, X or email, previewing with the
+pay and a picture of the job.
 
 Laravel 12 API + React 19 app, built with as few libraries as possible (no UI kit, no icon
 or date library). Laravel serves the built app, so the whole site is one origin.
@@ -15,7 +17,8 @@ or date library). Laravel serves the built app, so the whole site is one origin.
 
 ## Requirements
 
-PHP 8.3+ (with `fileinfo`, `zip`, `intl`), Composer 2, Node 20+, MySQL 8.
+PHP 8.3+ (with `fileinfo`, `zip`, `intl`, and `gd` with FreeType for the share pictures),
+Composer 2, Node 20+, MySQL 8.
 
 ## Setup
 
@@ -62,6 +65,7 @@ development (mail driver `log`). Production sends them over SMTP; see
 ```powershell
 cd backend;  php artisan test;  vendor\bin\pint --test;  composer audit
 cd frontend; npm test;          npm run lint;            npm audit --omit=dev
+cd frontend; npm run build;     npm run budget    # first-load JavaScript stays within 126.0 kB
 ```
 
 The backend suite runs on SQLite, except `tests/Feature/MySql`, which needs the
