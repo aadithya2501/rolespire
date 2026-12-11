@@ -35,8 +35,9 @@ export const deleteJob = (id) => api.delete(`employer/jobs/${id}`);
 // Applicants -------------------------------------------------------------------
 
 /** @returns {Promise<{ data: object[], meta: { job: object, counts: Record<string, number> } }>} */
-export const fetchApplicants = (jobId, { status, page } = {}, options) =>
-  api.get(`employer/jobs/${jobId}/applications`, { ...options, query: { status, page } });
+/** One job's applicants. `perPage` (up to 100) lets the board load the whole job. */
+export const fetchApplicants = (jobId, { status, page, perPage } = {}, options) =>
+  api.get(`employer/jobs/${jobId}/applications`, { ...options, query: { status, page, per_page: perPage } });
 
 export const fetchApplicant = (id, options) => api.get(`employer/applications/${id}`, options).then(unwrap);
 

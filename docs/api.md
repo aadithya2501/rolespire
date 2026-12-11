@@ -36,7 +36,7 @@ Status codes: `200/201` success, `204` no content, `401` unauthenticated, `403` 
 | POST | `/employer/jobs` | employer | 2 |
 | GET / PUT | `/employer/jobs/{id}` | owner | 2 |
 | PATCH | `/employer/jobs/{id}/status` | owner | 2 |
-| GET | `/employer/jobs/{id}/applications?status=` | owner | 5 |
+| GET | `/employer/jobs/{id}/applications?status=&per_page=` | owner | 5 |
 | GET | `/employer/applications/{id}` | owner | 5 |
 | PATCH | `/employer/applications/{id}/status` | owner | 4 |
 | GET | `/employer/applications/{id}/resume` | owner | 4 |
@@ -331,7 +331,7 @@ applied_at, updated_at }` — employer notes are never included.
 ### Employer — `role:employer`, own company's jobs only (`403` otherwise)
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/employer/jobs/{id}/applications?status=` | `meta.counts` per stage (+ `all`), `meta.job`, `meta.statuses` |
+| GET | `/employer/jobs/{id}/applications?status=&per_page=` | `meta.counts` per stage (+ `all`), `meta.job`, `meta.statuses` |
 | GET | `/employer/applications/{id}` | With `events`, `cover_letter`, private `employer_notes` |
 | PATCH | `/employer/applications/{id}/status` | `{ status, note? }` — the note (≤ 500) is shown to the applicant |
 | PATCH | `/employer/applications/{id}` | `{ employer_notes }` (≤ 5000), private |
@@ -386,7 +386,7 @@ Every "contains" search (job search keywords and location, employer job list, ap
 | Public pages served by Laravel, robots.txt, sitemap | 120/min per IP |
 | `GET /reference-data` | 120/min per IP; `GET /skills` 60/min |
 
-- `GET /employer/jobs/{id}/applications` is paginated (20 per page, `?page=`), like the cross-job list.
+- `GET /employer/jobs/{id}/applications` is paginated (20 per page, `?page=`; `?per_page=` up to 100 for the board), like the cross-job list.
 - `POST /auth/reset-password` answers an unknown email exactly like a bad token.
 - `GET /skills` suggests only curated (seeded) skills and skills used by a job; skills typed only into profiles are not suggested.
 

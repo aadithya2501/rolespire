@@ -20,25 +20,33 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class ApplicantController extends Controller
 {
-    /** What the detail responses load (the profile includes skills). */
     private const PER_PAGE = 20;
 
+    /** The board shows up to this many applicants of one job. */
+    private const MAX_PER_PAGE = 100;
+
+    /** What the detail responses load (the profile includes skills). */
     private const DETAIL = ['applicant.seekerProfile.skills', 'jobListing', 'events'];
 
     /**
-     * GET /employer/jobs/{job}/applications?status=
+     * GET /employer/jobs/{job}/applications?status=&per_page=
      * Newest first; `meta.counts` gives a count per status for filter tabs.
+     * `per_page` (1–100, default 20) lets the board load a whole job at once.
      */
     public function index(Request $request, JobListing $job): AnonymousResourceCollection
     {
         Gate::authorize('manage', $job);
-        $status = $request->validate(['status' => ['nullable', Rule::enum(ApplicationStatus::class)]])['status'] ?? null;
+        $validated = $request->validate([
+            'status' => ['nullable', Rule::enum(ApplicationStatus::class)],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:'.self::MAX_PER_PAGE],
+        ]);
+        $status = $validated['status'] ?? null;
 
         $applications = $job->applications()
             ->with('applicant')
             ->when($status, fn ($query) => $query->where('status', $status))
             ->latest('id')
-            ->paginate(self::PER_PAGE)
+            ->paginate((int) ($validated['per_page'] ?? self::PER_PAGE))
             ->withQueryString();
 
         $counts = $job->applications()->selectRaw('status, count(*) as aggregate')->groupBy('status')->pluck('aggregate', 'status');

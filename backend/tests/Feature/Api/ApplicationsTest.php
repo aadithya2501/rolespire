@@ -188,6 +188,21 @@ final class ApplicationsTest extends TestCase
         $this->getJson("/api/v1/employer/jobs/{$this->job->id}/applications?status=interview")->assertJsonCount(1, 'data');
     }
 
+    public function test_per_job_applicants_can_be_fetched_in_larger_pages(): void
+    {
+        Application::factory()->count(25)->for($this->job)->create();
+        $this->actingAs($this->company->owner);
+
+        $this->getJson("/api/v1/employer/jobs/{$this->job->id}/applications")->assertJsonCount(20, 'data');
+        $this->getJson("/api/v1/employer/jobs/{$this->job->id}/applications?per_page=100")
+            ->assertOk()
+            ->assertJsonCount(25, 'data')
+            ->assertJsonPath('meta.last_page', 1);
+        $this->getJson("/api/v1/employer/jobs/{$this->job->id}/applications?per_page=101")
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('per_page');
+    }
+
     public function test_employers_move_applications_freely_and_the_seeker_sees_the_timeline(): void
     {
         Event::fake([ApplicationStatusChanged::class]);
