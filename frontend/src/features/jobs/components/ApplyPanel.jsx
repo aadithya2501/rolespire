@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { applyToJob, fetchResumes } from '@/api/seeker';
-import { Alert, Button, FileDropzone, Sheet, TextareaField, useToast } from '@/components';
+import { Alert, Button, FileDropzone, Sheet, TextareaField, useToast, RetryButton } from '@/components';
 import { ApplicationStatusBadge } from '@/components/Badge/ApplicationStatusBadge';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { ROLES } from '@/features/auth/roles';
@@ -16,7 +16,7 @@ const dateFormat = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'sh
 /** The form inside the sheet. Mounted only while open, so resumes load on demand. */
 function ApplyForm({ job, onApplied, onCancel }) {
   const toast = useToast();
-  const { data, error: loadError } = useFetch((signal) => fetchResumes({ signal }), 'my-resumes');
+  const { data, error: loadError, reload } = useFetch((signal) => fetchResumes({ signal }), 'my-resumes');
   const resumes = data?.data ?? null;
   const [choice, setChoice] = useState(null); // resume id, NEW_FILE, or null = the default
   const [file, setFile] = useState(null);
@@ -60,7 +60,13 @@ function ApplyForm({ job, onApplied, onCancel }) {
     );
   }
 
-  if (loadError) return <Alert tone="danger">{loadError.message}</Alert>;
+  if (loadError) {
+    return (
+      <Alert tone="danger" title="We couldn’t load your resumes">
+        {loadError.message} <RetryButton onRetry={reload} />
+      </Alert>
+    );
+  }
   if (!resumes) return <p className={styles.muted}>Loading your resumes…</p>;
 
   return (

@@ -12,6 +12,7 @@ import {
   Tabs,
   TextField,
   useToast,
+  RetryButton,
 } from '@/components';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useFetch } from '@/hooks/useFetch';
@@ -161,7 +162,8 @@ export function EmployerJobsPage() {
 
   const requestKey = `${status}|${params.get('q') ?? ''}|${page}`;
   const { data, error, isLoading, reload } = useFetch(
-    (signal) => fetchEmployerJobs({ status, q: params.get('q') || undefined, page }, { signal }),
+    // Nothing to ask for until the company is known (it used to send a wasted first request).
+    (signal) => (company ? fetchEmployerJobs({ status, q: params.get('q') || undefined, page }, { signal }) : Promise.resolve(null)),
     company ? requestKey : 'no-company',
   );
 
@@ -256,7 +258,11 @@ export function EmployerJobsPage() {
         />
       </div>
 
-      {error && <Alert tone="danger">{error.message}</Alert>}
+      {error && (
+        <Alert tone="danger">
+          {error.message} <RetryButton onRetry={reload} />
+        </Alert>
+      )}
 
       {isLoading && !data ? (
         <div className={styles.loading}>

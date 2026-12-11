@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { CheckboxGroup, RangeSlider, SelectField, Skeleton } from '@/components';
+import { CheckboxGroup, RangeSlider, SelectField, Skeleton, RetryButton } from '@/components';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { formatSalaryShort } from '@/lib/format';
 import { activeFilterCount, salaryRangeFor } from '@/lib/jobFilters';
@@ -93,10 +93,21 @@ function SalaryFilter({ currency, currencies, min, max, onChange }) {
 /**
  * Search refinements, shown in a sheet: all of them ("More filters"), or one
  * group when `only` names it (a filter chip).
- * @param {{ filters: object, reference: object|null, onChange: (partial: object) => void, onClear: () => void,
+ * @param {{ filters: object, reference: object|null, referenceError?: Error|null, onRetry?: () => void,
+ *   onChange: (partial: object) => void, onClear: () => void,
  *   only?: 'employment_type'|'work_mode'|'experience_level'|'salary'|'industry' }} props
  */
-export function FilterPanel({ filters, reference, onChange, onClear, only }) {
+export function FilterPanel({ filters, reference, referenceError = null, onRetry, onChange, onClear, only }) {
+  if (!reference && referenceError) {
+    return (
+      <div className={styles.panel}>
+        <p className={styles.loadError}>
+          We couldn’t load the filters. <RetryButton onRetry={onRetry} />
+        </p>
+      </div>
+    );
+  }
+
   if (!reference) {
     return (
       <div className={styles.panel} aria-busy="true">

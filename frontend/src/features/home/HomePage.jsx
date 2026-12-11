@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router';
 import { searchJobs } from '@/api/jobs';
-import { Button, Icon, Skeleton } from '@/components';
+import { Button, Icon, Skeleton, RetryButton } from '@/components';
 import { JobCard } from '@/features/jobs/components/JobCard';
 import { SearchBox } from '@/features/jobs/components/SearchBox';
 import { useFetch } from '@/hooks/useFetch';
@@ -39,7 +39,7 @@ function CityLink({ city }) {
 
 /** The newest listings, as the same cards the search shows. */
 function LatestJobs() {
-  const { data, error } = useFetch((signal) => searchJobs({ sort: 'newest' }, { signal }), 'home-latest');
+  const { data, error, reload } = useFetch((signal) => searchJobs({ sort: 'newest' }, { signal }), 'home-latest');
   const jobs = data?.data?.slice(0, LATEST_COUNT) ?? [];
 
   return (
@@ -50,7 +50,11 @@ function LatestJobs() {
           See all <Icon name="arrowRight" size={16} />
         </Link>
       </header>
-      {error || (data && jobs.length === 0) ? (
+      {error ? (
+        <p className={styles.empty}>
+          We couldn’t load the latest jobs. <RetryButton onRetry={reload} />
+        </p>
+      ) : data && jobs.length === 0 ? (
         <p className={styles.empty}>
           New jobs appear here as employers publish them. <Link to="/register?role=employer">Post the first job</Link>
         </p>

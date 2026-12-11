@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { makePublicJob, REFERENCE_DATA } from '@/test/fixtures';
-import { mockApi, requestsTo, SEEKER, sentBody, UNAUTHENTICATED } from '@/test/http';
+import { failOnce, mockApi, requestsTo, SEEKER, sentBody, UNAUTHENTICATED } from '@/test/http';
 import { renderApp } from '@/test/renderApp';
 
 const UNVERIFIED = { ...SEEKER, email_verified: false };
@@ -95,6 +95,15 @@ describe('an incomplete confirmation link', () => {
 });
 
 describe('email settings', () => {
+  it('offers a retry when the email settings fail to load', async () => {
+    mockApi({ 'GET auth/me': [200, { data: SEEKER }], 'GET account/notifications': failOnce([200, { data: SETTINGS }]) });
+    const user = userEvent.setup();
+    renderApp('/account');
+
+    await user.click(await screen.findByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('switch', { name: 'Application receipts' })).toBeInTheDocument();
+  });
+
   it('switches an email on and off, and keeps account emails always on', async () => {
     const api = mockApi({
       'GET auth/me': [200, { data: SEEKER }],

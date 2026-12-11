@@ -368,6 +368,29 @@ describe('search chips and the job beside the list', () => {
     await waitFor(() => expect(router.state.location.search).toBe('?salary_min=1200000'));
   });
 
+  it('offers a retry in the pane when a job fails to load', async () => {
+    setViewport(DESKTOP);
+    mockApi({ ...base, 'GET jobs': [200, searchPage(JOBS)], [`GET jobs/${JOBS[1].slug}`]: failOnce(detail(JOBS[1])) });
+    const user = userEvent.setup();
+    renderApp(`/jobs?job=${JOBS[1].slug}`);
+
+    const pane = await screen.findByRole('region', { name: 'Selected job' });
+    await user.click(await within(pane).findByRole('button', { name: 'Try again' }));
+    expect(await within(pane).findByRole('heading', { level: 2, name: 'Data Analyst' })).toBeInTheDocument();
+  });
+
+  it('says when the filters fail to load, and retries', async () => {
+    mockApi({ ...base, 'GET reference-data': failOnce([200, { data: REFERENCE_DATA }]), 'GET jobs': [200, searchPage(JOBS)] });
+    const user = userEvent.setup();
+    renderApp('/jobs');
+
+    await user.click(await screen.findByRole('button', { name: /^More filters/ }));
+    const sheet = screen.getByRole('dialog', { name: 'Filters' });
+    expect(await within(sheet).findByText('We couldn’t load the filters.')).toBeInTheDocument();
+    await user.click(within(sheet).getByRole('button', { name: 'Try again' }));
+    expect(await within(sheet).findByRole('checkbox', { name: 'Remote' })).toBeInTheDocument();
+  });
+
   it('opens the job page on phones', async () => {
     setViewport(PHONE);
     mockApi(withDetails);

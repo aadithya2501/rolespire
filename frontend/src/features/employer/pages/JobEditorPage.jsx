@@ -467,7 +467,7 @@ function JobEditor({ job, reference, defaultIndustryId }) {
 export function JobEditorPage() {
   const { jobId } = useParams();
   const { company, isLoading: companyLoading } = useEmployer();
-  const { data: reference, error: referenceError } = useReferenceData();
+  const { data: reference, error: referenceError, reload: reloadReference } = useReferenceData();
   const [job, setJob] = useState(null);
   const [loadError, setLoadError] = useState(null);
   const [attempt, setAttempt] = useState(0); // bumped by Try again
@@ -519,8 +519,7 @@ export function JobEditorPage() {
           {error.status !== 404 && error.status !== 403 && (
             <RetryButton
               onRetry={() => {
-                // Reference data has no reload of its own: a fresh page fetches it again.
-                if (referenceError) window.location.reload();
+                if (referenceError) reloadReference();
                 else {
                   setLoadError(null);
                   setAttempt((count) => count + 1);

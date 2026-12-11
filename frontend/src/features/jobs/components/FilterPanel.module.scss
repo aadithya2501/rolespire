@@ -25,3 +25,8 @@
 .single legend {
   @include visually-hidden;
 }
+
+// The filter options failed to load.
+.loadError {
+  color: var(--color-text-muted);
+}

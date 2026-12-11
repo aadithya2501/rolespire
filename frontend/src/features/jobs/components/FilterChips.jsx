@@ -43,10 +43,10 @@ function chipLabel(group, filters, reference) {
  * chip per group (each opens that group in a sheet) and "More filters" (all
  * of them). Changes apply as they are made; "Show N jobs" closes the sheet.
  *
- * @param {{ filters: object, reference: object|null, countLabel: string|null,
- *   onChange: (partial: object) => void, onClear: () => void }} props
+ * @param {{ filters: object, reference: object|null, referenceError?: Error|null, onRetryReference?: () => void,
+ *   countLabel: string|null, onChange: (partial: object) => void, onClear: () => void }} props
  */
-export function FilterChips({ filters, reference, countLabel, onChange, onClear }) {
+export function FilterChips({ filters, reference, referenceError, onRetryReference, countLabel, onChange, onClear }) {
   const [open, setOpen] = useState(null); // a group key, 'all', or null
   const group = GROUPS.find((item) => item.key === open);
   const refinements = activeFilterCount(filters);
@@ -112,7 +112,15 @@ export function FilterChips({ filters, reference, countLabel, onChange, onClear 
           </div>
         }
       >
-        <FilterPanel filters={filters} reference={reference} onChange={onChange} onClear={onClear} only={group?.key} />
+        <FilterPanel
+          filters={filters}
+          reference={reference}
+          referenceError={referenceError}
+          onRetry={onRetryReference}
+          onChange={onChange}
+          onClear={onClear}
+          only={group?.key}
+        />
       </Sheet>
     </>
   );

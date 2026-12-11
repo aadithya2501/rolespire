@@ -10,6 +10,7 @@ import {
   TextareaField,
   TextField,
   useToast,
+  RetryButton,
 } from '@/components';
 import { useForm } from '@/hooks/useForm';
 import { useReferenceData } from '@/hooks/useReferenceData';
@@ -180,7 +181,7 @@ function LogoCard({ company, onChange }) {
 export function CompanyPage() {
   usePageTitle('Company profile');
   const { company, setCompany, isLoading } = useEmployer();
-  const { data: reference, error } = useReferenceData();
+  const { data: reference, error, reload: reloadReference } = useReferenceData();
 
   return (
     <div className={styles.page}>
@@ -189,9 +190,11 @@ export function CompanyPage() {
         <p>This is how job seekers will see your company.</p>
       </header>
 
-      {error && <Alert tone="danger">Could not load form options. Please refresh the page.</Alert>}
-
-      {isLoading || !reference ? (
+      {error ? (
+        <Alert tone="danger" title="We couldn’t load the form options">
+          {error.message} <RetryButton onRetry={reloadReference} />
+        </Alert>
+      ) : isLoading || !reference ? (
         <Skeleton height="28rem" radius="12px" />
       ) : (
         <div className={styles.split}>

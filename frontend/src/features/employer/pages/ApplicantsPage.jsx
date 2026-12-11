@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { applicantResumeUrl, changeApplicantStatus, fetchApplicants } from '@/api/employer';
-import { Alert, Button, Icon, Pagination, SelectField, Skeleton, Tabs, useToast } from '@/components';
+import { Alert, Button, Icon, Pagination, SelectField, Skeleton, Tabs, useToast, RetryButton } from '@/components';
 import { ApplicationStatusBadge } from '@/components/Badge/ApplicationStatusBadge';
 import { useDownload } from '@/hooks/useDownload';
 import { useFetch } from '@/hooks/useFetch';
@@ -128,7 +128,7 @@ export function ApplicantsPage() {
   if (error) {
     return (
       <Alert tone="danger" title={error.status === 404 || error.status === 403 ? 'Job not found' : 'We couldn’t load applicants'}>
-        {error.message}
+        {error.message} {error.status !== 404 && error.status !== 403 && <RetryButton onRetry={reload} />}
       </Alert>
     );
   }

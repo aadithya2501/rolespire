@@ -28,7 +28,7 @@ const cardLinks = (list) => [...list.querySelectorAll('article :is(h2, h3) > a')
 export function JobSearchPage() {
   const [params, setParams] = useSearchParams();
   const filters = useMemo(() => filtersFromParams(params), [params]);
-  const { data: reference } = useReferenceData();
+  const { data: reference, error: referenceError, reload: reloadReference } = useReferenceData();
   const splitView = useMediaQuery('(min-width: 64rem)');
   const openSlug = params.get('job');
   const selectedSlug = splitView ? openSlug : null;
@@ -187,6 +187,8 @@ export function JobSearchPage() {
         <FilterChips
           filters={filters}
           reference={reference}
+          referenceError={referenceError}
+          onRetryReference={reloadReference}
           countLabel={data ? countLabel(total) : null}
           onChange={update}
           onClear={clear}

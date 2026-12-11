@@ -8,13 +8,15 @@ import { renderApp } from '@/test/renderApp';
 const TOTALS = { Bengaluru: 12, Mumbai: 7, Pune: 3, Remote: 20 };
 
 /** GET jobs: city totals for per_page=1 requests, the newest jobs otherwise. */
-function jobsHandler({ failCity } = {}) {
+function jobsHandler({ failCity, failLatestOnce = false } = {}) {
+  let latestCalls = 0;
   return (_init, url) => {
     const city = url.searchParams.get('location');
     if (url.searchParams.get('per_page') === '1') {
       if (city === failCity) return [500, { message: 'Server error' }];
       return [200, searchPage([], { total: TOTALS[city] ?? 0 })];
     }
+    if (failLatestOnce && ++latestCalls === 1) return [500, { message: 'Server error' }];
     return [200, searchPage([
       makePublicJob(),
       makePublicJob({ id: 102, slug: 'b', title: 'Data Analyst' }),
@@ -71,6 +73,18 @@ describe('home page', () => {
     expect(await within(latest).findAllByRole('article')).toHaveLength(3);
     expect(within(latest).getByText('Pay not shown')).toBeInTheDocument();
     expect(within(latest).queryByText('Fourth Job')).not.toBeInTheDocument();
+  });
+
+  it('says when the latest jobs fail to load, and retries', async () => {
+    mockApi({ 'GET auth/me': UNAUTHENTICATED, 'GET jobs': jobsHandler({ failLatestOnce: true }) });
+    const user = userEvent.setup();
+    renderApp('/');
+
+    const latest = await screen.findByRole('region', { name: 'Latest jobs' });
+    expect(await within(latest).findByText('We couldn’t load the latest jobs.')).toBeInTheDocument();
+    expect(within(latest).queryByText(/New jobs appear here/)).not.toBeInTheDocument();
+    await user.click(within(latest).getByRole('button', { name: 'Try again' }));
+    expect(await within(latest).findAllByRole('article')).toHaveLength(3);
   });
 
   it('sends the search to /jobs', async () => {

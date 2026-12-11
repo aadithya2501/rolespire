@@ -40,6 +40,17 @@ describe('applying from the job page', () => {
   const job = makePublicJob();
   const detail = (viewer_application = null) => [200, { data: job, more_from_company: [], viewer_application }];
 
+  it('offers a retry when your resumes fail to load in the apply form', async () => {
+    mockApi({ ...asSeeker, [`GET jobs/${job.slug}`]: detail(), 'GET seeker/resumes': failOnce([200, { data: RESUMES, meta: { max: 5 } }]) });
+    const user = userEvent.setup();
+    renderApp(`/jobs/${job.slug}`);
+
+    await user.click(await screen.findByRole('button', { name: 'Apply in 1 minute' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Apply to Kaveri Labs' });
+    await user.click(await within(dialog).findByRole('button', { name: 'Try again' }));
+    expect(await within(dialog).findByRole('radio', { name: /Frontend CV/ })).toBeChecked();
+  });
+
   it('sends the default resume and a cover letter, then shows the status', async () => {
     const api = mockApi({
       ...asSeeker,

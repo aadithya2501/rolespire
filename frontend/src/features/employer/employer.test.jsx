@@ -89,6 +89,17 @@ describe('company profile', () => {
   });
 });
 
+describe('company form loading', () => {
+  it('offers a retry when the form options fail to load', async () => {
+    mockApi({ ...signedIn, 'GET reference-data': failOnce([200, { data: REFERENCE_DATA }]), 'GET employer/company': [200, { data: COMPANY }] });
+    const user = userEvent.setup();
+    renderApp('/employer/company');
+
+    await user.click(await screen.findByRole('button', { name: 'Try again' }));
+    expect(await screen.findByLabelText(/Company name/)).toHaveValue(COMPANY.name);
+  });
+});
+
 describe('job list', () => {
   const jobs = [
     makeJob(),
@@ -114,6 +125,15 @@ describe('job list', () => {
     const link = await screen.findByRole('link', { name: 'Laravel Engineer' });
     const heading = screen.getByRole('heading', { level: 1, name: 'Jobs' });
     expect([...link.classList].filter((name) => heading.classList.contains(name))).toEqual([]);
+  });
+
+  it('offers a retry when the job list fails to load', async () => {
+    mockApi({ ...signedIn, 'GET employer/company': [200, { data: COMPANY }], 'GET employer/jobs': failOnce([200, jobsPage(jobs)]) });
+    const user = userEvent.setup();
+    renderApp('/employer/jobs');
+
+    await user.click(await screen.findByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('link', { name: 'Laravel Engineer' })).toBeInTheDocument();
   });
 
   it('lists jobs with status counts and filters through the URL', async () => {

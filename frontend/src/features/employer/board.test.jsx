@@ -2,7 +2,7 @@ import { cleanup, createEvent, fireEvent, screen, waitFor, within } from '@testi
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { COMPANY, REFERENCE_DATA } from '@/test/fixtures';
-import { EMPLOYER, mockApi, requestsTo, sentBody } from '@/test/http';
+import { failOnce, EMPLOYER, mockApi, requestsTo, sentBody } from '@/test/http';
 import { renderApp } from '@/test/renderApp';
 import { styleBlock } from '@/test/styles';
 
@@ -55,6 +55,15 @@ const asEmployer = {
 const column = (name) => screen.getByRole('region', { name: new RegExp(`^${name}`) });
 
 describe('applicant board', () => {
+  it('offers a retry when the applicants fail to load', async () => {
+    mockApi({ ...asEmployer, 'GET employer/jobs/101/applications': failOnce(page()) });
+    const user = userEvent.setup();
+    renderApp('/employer/jobs/101/applicants');
+
+    await user.click(await screen.findByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('region', { name: /^Interview/ })).toBeInTheDocument();
+  });
+
   it('shows one column per stage, loading the whole job at once', async () => {
     const api = mockApi(asEmployer);
     renderApp('/employer/jobs/101/applicants');

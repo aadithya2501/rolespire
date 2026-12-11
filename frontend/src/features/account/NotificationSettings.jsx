@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { fetchNotificationSettings, saveNotificationSettings } from '@/api/account';
-import { Alert, Skeleton, Switch, useToast } from '@/components';
+import { Alert, Skeleton, Switch, useToast, RetryButton } from '@/components';
 import formStyles from '@/features/employer/pages/FormPage.module.scss';
 import { useFetch } from '@/hooks/useFetch';
 
 /** Which optional emails this person gets. Each switch saves on its own. */
 export function NotificationSettings() {
   const toast = useToast();
-  const { data, error } = useFetch((signal) => fetchNotificationSettings({ signal }), 'notification-settings');
+  const { data, error, reload } = useFetch((signal) => fetchNotificationSettings({ signal }), 'notification-settings');
   const [saved, setSaved] = useState(null); // the server's answer after a change
   const [busy, setBusy] = useState(null); // type being saved
   const settings = saved ?? data;
@@ -30,7 +30,9 @@ export function NotificationSettings() {
         Email notifications
       </h2>
       {error ? (
-        <Alert tone="danger">{error.message}</Alert>
+        <Alert tone="danger">
+          {error.message} <RetryButton onRetry={reload} />
+        </Alert>
       ) : !settings ? (
         <Skeleton height="6rem" />
       ) : (

@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { fetchJob } from '@/api/jobs';
-import { Alert, Icon, Skeleton } from '@/components';
+import { Alert, Icon, Skeleton, RetryButton } from '@/components';
 import { useFetch } from '@/hooks/useFetch';
 import { JobDetails } from './JobDetails';
 import styles from './JobPreviewPane.module.scss';
@@ -25,7 +25,7 @@ export function JobPreviewPane({ slug, onClose, ref }) {
 }
 
 function SelectedJob({ slug, onClose, paneRef }) {
-  const { data, error } = useFetch((signal) => fetchJob(slug, { signal }), slug);
+  const { data, error, reload } = useFetch((signal) => fetchJob(slug, { signal }), slug);
   const job = data?.data?.slug === slug ? data.data : null;
 
   return (
@@ -47,7 +47,7 @@ function SelectedJob({ slug, onClose, paneRef }) {
           </div>
         ) : (
           <Alert tone="danger" title="We couldn’t load this job">
-            {error.message}
+            {error.message} <RetryButton onRetry={reload} />
           </Alert>
         )
       ) : job ? (
