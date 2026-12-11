@@ -1,4 +1,5 @@
-/* Hireline: the default Laravel mail theme in the site's colours (ink-blue accent, warm off-white). */
+/* Hireline mail theme in the Pay-first colours: peacock actions, ink text, paper background
+   (marigold marks the header). Contrast as on the site: every text pair is 4.5:1 or more. */
 
 body,
 body *:not(html):not(style):not(br):not(tr):not(code) {
@@ -11,7 +12,7 @@ body *:not(html):not(style):not(br):not(tr):not(code) {
 body {
     -webkit-text-size-adjust: none;
     background-color: #ffffff;
-    color: #3a3732;
+    color: #14161b;
     height: 100%;
     line-height: 1.6;
     margin: 0;
@@ -28,7 +29,7 @@ blockquote {
 }
 
 a {
-    color: #2e3a8c;
+    color: #0b6b6f;
 }
 
 a img {
@@ -38,7 +39,7 @@ a img {
 /* Typography */
 
 h1 {
-    color: #2e3a8c;
+    color: #14161b;
     font-size: 18px;
     font-weight: bold;
     margin-top: 0;
@@ -80,7 +81,7 @@ img {
     -premailer-cellpadding: 0;
     -premailer-cellspacing: 0;
     -premailer-width: 100%;
-    background-color: #faf8f5;
+    background-color: #faf9f6;
     margin: 0;
     padding: 0;
     width: 100%;
@@ -103,7 +104,7 @@ img {
 }
 
 .header a {
-    color: #2e3a8c;
+    color: #0b6b6f;
     font-size: 19px;
     font-weight: bold;
     text-decoration: none;
@@ -125,9 +126,9 @@ img {
     -premailer-cellpadding: 0;
     -premailer-cellspacing: 0;
     -premailer-width: 100%;
-    background-color: #faf8f5;
-    border-bottom: 1px solid #faf8f5;
-    border-top: 1px solid #faf8f5;
+    background-color: #faf9f6;
+    border-bottom: 1px solid #faf9f6;
+    border-top: 1px solid #faf9f6;
     margin: 0;
     padding: 0;
     width: 100%;
@@ -138,7 +139,7 @@ img {
     -premailer-cellspacing: 0;
     -premailer-width: 570px;
     background-color: #ffffff;
-    border-color: #e6e1d8;
+    border-color: #e4e1da;
     border-radius: 8px;
     border-width: 1px;
     box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
@@ -154,7 +155,7 @@ img {
 /* Subcopy */
 
 .subcopy {
-    border-top: 1px solid #e6e1d8;
+    border-top: 1px solid #e4e1da;
     margin-top: 25px;
     padding-top: 25px;
 }
@@ -176,13 +177,13 @@ img {
 }
 
 .footer p {
-    color: #6b665d;
+    color: #4a4f59;
     font-size: 12px;
     text-align: center;
 }
 
 .footer a {
-    color: #6b665d;
+    color: #4a4f59;
     text-decoration: underline;
 }
 
@@ -197,13 +198,13 @@ img {
 }
 
 .table th {
-    border-bottom: 1px solid #e6e1d8;
+    border-bottom: 1px solid #e4e1da;
     margin: 0;
     padding-bottom: 8px;
 }
 
 .table td {
-    color: #3a3732;
+    color: #14161b;
     font-size: 15px;
     line-height: 18px;
     margin: 0;
@@ -239,46 +240,46 @@ img {
 
 .button-blue,
 .button-primary {
-    background-color: #2e3a8c;
-    border-bottom: 8px solid #2e3a8c;
-    border-left: 18px solid #2e3a8c;
-    border-right: 18px solid #2e3a8c;
-    border-top: 8px solid #2e3a8c;
+    background-color: #0b6b6f;
+    border-bottom: 8px solid #0b6b6f;
+    border-left: 18px solid #0b6b6f;
+    border-right: 18px solid #0b6b6f;
+    border-top: 8px solid #0b6b6f;
 }
 
 .button-green,
 .button-success {
-    background-color: #16a34a;
-    border-bottom: 8px solid #16a34a;
-    border-left: 18px solid #16a34a;
-    border-right: 18px solid #16a34a;
-    border-top: 8px solid #16a34a;
+    background-color: #1e7a4c;
+    border-bottom: 8px solid #1e7a4c;
+    border-left: 18px solid #1e7a4c;
+    border-right: 18px solid #1e7a4c;
+    border-top: 8px solid #1e7a4c;
 }
 
 .button-red,
 .button-error {
-    background-color: #dc2626;
-    border-bottom: 8px solid #dc2626;
-    border-left: 18px solid #dc2626;
-    border-right: 18px solid #dc2626;
-    border-top: 8px solid #dc2626;
+    background-color: #b42318;
+    border-bottom: 8px solid #b42318;
+    border-left: 18px solid #b42318;
+    border-right: 18px solid #b42318;
+    border-top: 8px solid #b42318;
 }
 
 /* Panels */
 
 .panel {
-    border-left: #2e3a8c solid 4px;
+    border-left: #0b6b6f solid 4px;
     margin: 21px 0;
 }
 
 .panel-content {
-    background-color: #faf8f5;
-    color: #3a3732;
+    background-color: #faf9f6;
+    color: #14161b;
     padding: 16px;
 }
 
 .panel-content p {
-    color: #3a3732;
+    color: #14161b;
 }
 
 .panel-item {

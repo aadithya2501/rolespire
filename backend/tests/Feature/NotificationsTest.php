@@ -254,7 +254,10 @@ final class NotificationsTest extends TestCase
             [new ResetPasswordNotification('token'), $this->seeker],
         ] as [$notification, $to]) {
             $html = (string) $notification->toMail($to)->render();
-            $this->assertStringContainsString('#2e3a8c', $html, $notification::class); // the Hireline theme
+            // The Pay-first theme: peacock links and buttons, the marigold header mark, no old indigo.
+            $this->assertStringContainsStringIgnoringCase('#0B6B6F', $html, $notification::class);
+            $this->assertStringContainsStringIgnoringCase('#F5B301', $html, $notification::class);
+            $this->assertStringNotContainsStringIgnoringCase('#2e3a8c', $html, $notification::class);
             $this->assertStringNotContainsString('Regards', $html);
         }
     }
