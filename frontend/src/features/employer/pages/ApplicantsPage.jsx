@@ -9,6 +9,26 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 import { useReferenceData } from '@/hooks/useReferenceData';
 import { formatRelativeTime } from '@/lib/format';
 import styles from '@/features/seeker/Seeker.module.scss';
+import { ApplicantBoard, ViewToggle } from '../components/ApplicantBoard';
+
+const VIEW_KEY = 'hireline.applicants.view';
+
+/** The remembered view (Board unless List was chosen); storage may be off. */
+function readView() {
+  try {
+    return localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'board';
+  } catch {
+    return 'board';
+  }
+}
+
+function saveView(view) {
+  try {
+    localStorage.setItem(VIEW_KEY, view);
+  } catch {
+    // Private browsing or storage turned off: the choice lasts this visit only.
+  }
+}
 
 /** One applicant with an inline stage change. `showJob` adds the job title (lists across jobs). */
 export function ApplicantRow({ application, statusOptions, onChanged, showJob = false }) {
@@ -88,10 +108,20 @@ export function ApplicantsPage() {
   const status = params.get('status') ?? 'all';
   const page = Number(params.get('page')) || 1;
   const { data: reference } = useReferenceData();
+  const [view, setView] = useState(readView);
+  // The board loads the whole job at once (up to 100); the list pages through it.
   const { data, error, isLoading, reload } = useFetch(
-    (signal) => fetchApplicants(jobId, { status: status === 'all' ? undefined : status, page: page > 1 ? page : undefined }, { signal }),
-    `${jobId}:${status}:${page}`,
+    (signal) =>
+      view === 'board'
+        ? fetchApplicants(jobId, { perPage: 100 }, { signal })
+        : fetchApplicants(jobId, { status: status === 'all' ? undefined : status, page: page > 1 ? page : undefined }, { signal }),
+    view === 'board' ? `${jobId}:board` : `${jobId}:${status}:${page}`,
   );
+
+  function chooseView(next) {
+    saveView(next);
+    setView(next);
+  }
   const job = data?.meta.job;
   usePageTitle(job ? `Applicants: ${job.title}` : 'Applicants');
 
@@ -134,7 +164,8 @@ export function ApplicantsPage() {
           {counts.all === 1 ? '1 applicant' : `${counts.all} applicants`} ·{' '}
           <Link to={`/employer/jobs/${job.id}/edit`}>Edit job</Link>
         </p>
-        {counts.all > 0 && (
+        {counts.all > 0 && <ViewToggle value={view} onChange={chooseView} />}
+        {view === 'list' && counts.all > 0 && (
           <Tabs
             items={tabs}
             value={status}
@@ -144,7 +175,14 @@ export function ApplicantsPage() {
         )}
       </header>
 
-      {data.data.length === 0 ? (
+      {view === 'board' && counts.all > 0 ? (
+        // Mounted once the whole job has loaded, so it starts from the full list.
+        isLoading ? (
+          <Skeleton height="18rem" radius="var(--radius-md)" />
+        ) : (
+          <ApplicantBoard key={jobId} applications={data.data} statuses={data.meta.statuses} total={data.meta.total ?? data.data.length} />
+        )
+      ) : data.data.length === 0 ? (
         <div className={styles.empty}>
           <p>{counts.all === 0 ? 'No applications yet. They will appear here as soon as someone applies.' : 'No one at this stage.'}</p>
         </div>
@@ -156,7 +194,7 @@ export function ApplicantsPage() {
         </ul>
       )}
 
-      {data.meta.last_page > 1 && (
+      {view === 'list' && data.meta.last_page > 1 && (
         <Pagination
           page={page}
           lastPage={data.meta.last_page}

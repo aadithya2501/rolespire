@@ -252,6 +252,7 @@ describe('employer applicant screens', () => {
       'PATCH employer/applications/501/status': [200, { data: applicant({ status: 'reviewing', status_label: 'Under review' }) }],
     });
     const user = userEvent.setup();
+    localStorage.setItem('hireline.applicants.view', 'list'); // this test is about the list
     renderApp('/employer/jobs/101/applicants');
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Senior React Developer' })).toBeInTheDocument();

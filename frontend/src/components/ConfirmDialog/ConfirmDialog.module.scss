@@ -1,5 +1,6 @@
 .dialog {
   width: min(28rem, calc(100vw - 2rem));
+  margin: auto; // centred: the global reset removes the browser default
   padding: 0;
   border: var(--border-hairline);
   border-radius: var(--radius-md);

@@ -11,6 +11,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
+  localStorage.clear(); // e.g. the remembered applicants view
   // Clear cookies written by tests.
   document.cookie.split('; ').forEach((row) => {
     const name = row.split('=')[0];

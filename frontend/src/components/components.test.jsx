@@ -127,6 +127,10 @@ describe('Badge', () => {
 
 // Phase 1 review fixes: style contracts (CSS modules are not compiled in tests).
 describe('Pay-first review fixes', () => {
+  it('centres confirm dialogs (the reset sets margin: 0 on everything)', () => {
+    expect(styleBlock('ConfirmDialog/ConfirmDialog.module.scss', '.dialog')).toMatch(/margin:\s*auto/);
+  });
+
   it('lets confirm-dialog buttons wrap on narrow phones instead of clipping', () => {
     expect(styleBlock('ConfirmDialog/ConfirmDialog.module.scss', '.actions')).toMatch(/flex-wrap:\s*wrap/);
   });
