@@ -172,7 +172,7 @@ export function JobSearchPage() {
   }
 
   return (
-    <div className={`container ${styles.page}`}>
+    <div className={`container container-wide ${styles.page}`}>
       <header className={styles.header}>
         <h1>Find jobs</h1>
         <SearchBox

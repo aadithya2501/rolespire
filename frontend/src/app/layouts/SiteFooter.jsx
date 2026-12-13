@@ -23,7 +23,7 @@ function ApiStatus() {
 export function SiteFooter() {
   return (
     <footer className={styles.footer}>
-      <div className={`container ${styles.inner}`}>
+      <div className={`container container-wide ${styles.inner}`}>
         <p className={styles.copy}>
           © {new Date().getFullYear()} {APP_NAME}. Made in India, hiring worldwide.
         </p>

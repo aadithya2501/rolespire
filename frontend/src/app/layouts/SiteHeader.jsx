@@ -83,7 +83,8 @@ export function SiteHeader() {
 
   return (
     <header className={styles.header}>
-      <div className={`container ${styles.inner}`}>
+      {/* As wide as the widest page under it (search), so the logo lines up with the content. */}
+      <div className={`container container-wide ${styles.inner}`}>
         <Logo />
 
         <nav aria-label="Primary" className={styles.nav}>

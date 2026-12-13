@@ -8,6 +8,66 @@ import { renderApp } from '@/test/renderApp';
 import { styleBlock } from '@/test/styles';
 import { DESKTOP, PHONE, setViewport } from '@/test/viewport';
 
+describe('Page widths', () => {
+  // The working pages (search, lists, boards, dashboards) get 1536px; forms and reading pages keep theirs.
+  const areaContainer = async () => {
+    await waitFor(() => expect(document.querySelector('main .container')).not.toBeNull());
+    return document.querySelector('main .container');
+  };
+  const down = [500, { message: 'Server error' }];
+
+  it('has a wide container of 1536px', () => {
+    expect(styleBlock('../styles/base/_base.scss', '.container-wide')).toMatch(/--container-max:\s*96rem/);
+  });
+
+  it('widens search, and the site header so it lines up with it', async () => {
+    mockApi({ 'GET auth/me': UNAUTHENTICATED, 'GET reference-data': [200, { data: REFERENCE_DATA }], 'GET jobs': [200, searchPage([])] });
+    renderApp('/jobs');
+
+    expect(await areaContainer()).toHaveClass('container-wide');
+    // The site header is the page's first banner (search has its own section header too).
+    expect(screen.getAllByRole('banner')[0].querySelector('.container')).toHaveClass('container-wide');
+  });
+
+  it.each([
+    ['/employer', true],
+    ['/employer/jobs', true],
+    ['/employer/jobs/7/applicants', true],
+    ['/employer/applicants', true],
+    ['/employer/jobs/new', false],
+    ['/employer/company', false],
+  ])('employer page %s is wide: %s', async (path, wide) => {
+    mockApi({
+      'GET auth/me': [200, { data: EMPLOYER }],
+      'GET reference-data': [200, { data: REFERENCE_DATA }],
+      'GET employer/company': [200, { data: COMPANY }],
+      'GET employer/overview': down,
+      'GET employer/jobs': down,
+      'GET employer/jobs/7': down,
+      'GET employer/jobs/7/applications': down,
+      'GET employer/applications': down,
+    });
+    renderApp(path);
+
+    const container = await areaContainer();
+    if (wide) expect(container).toHaveClass('container-wide');
+    else expect(container).not.toHaveClass('container-wide');
+  });
+
+  it.each([
+    ['/seeker', true],
+    ['/seeker/profile', false],
+    ['/seeker/applications', false],
+  ])('job seeker page %s is wide: %s', async (path, wide) => {
+    mockApi({ 'GET auth/me': [200, { data: SEEKER }], 'GET seeker/overview': down, 'GET seeker/profile': down, 'GET seeker/applications': down, 'GET skills': [200, { data: [] }] });
+    renderApp(path);
+
+    const container = await areaContainer();
+    if (wide) expect(container).toHaveClass('container-wide');
+    else expect(container).not.toHaveClass('container-wide');
+  });
+});
+
 describe('First visit to a page that loads on demand', () => {
   it('keeps the loading screen up while the page arrives, instead of a blank page', () => {
     mockApi({ 'GET auth/me': UNAUTHENTICATED });

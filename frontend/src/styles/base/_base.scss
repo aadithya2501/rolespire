@@ -103,6 +103,13 @@ a {
   }
 }
 
+// Working pages (search, lists, the applicant board, dashboards): 1536px instead of 1152px,
+// so boards and the job beside the list fit on big screens. Forms and reading pages keep
+// the standard width, and cap their own text narrower still.
+.container-wide {
+  --container-max: 96rem;
+}
+
 .visually-hidden {
   @include visually-hidden;
 }

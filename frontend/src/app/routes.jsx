@@ -27,6 +27,9 @@ const companyPage = () => import('@/features/jobs/pages/CompanyPublicPage');
 
 const load = (chunk, name) => lazyRoute(chunk, name);
 
+// Working pages get the wide container (see SeekerLayout, EmployerLayout).
+const WIDE = { wide: true };
+
 /**
  * Route table, exported separately so tests can mount it in a memory router.
  * Must be rendered inside <AuthProvider> and <ToastProvider>.
@@ -72,7 +75,7 @@ export const routes = [
                 path: 'seeker',
                 lazy: load(seeker, 'SeekerLayout'),
                 children: [
-                  { index: true, lazy: load(seeker, 'SeekerOverviewPage') },
+                  { index: true, lazy: load(seeker, 'SeekerOverviewPage'), handle: WIDE },
                   { path: 'applications', lazy: load(seeker, 'MyApplicationsPage') },
                   { path: 'applications/:applicationId', lazy: load(seeker, 'MyApplicationPage') },
                   { path: 'saved', lazy: load(seeker, 'SavedJobsPage') },
@@ -89,13 +92,13 @@ export const routes = [
                 path: 'employer',
                 lazy: load(employer, 'EmployerLayout'),
                 children: [
-                  { index: true, lazy: load(employer, 'EmployerOverviewPage') },
+                  { index: true, lazy: load(employer, 'EmployerOverviewPage'), handle: WIDE },
                   { path: 'company', lazy: load(employer, 'CompanyPage') },
-                  { path: 'jobs', lazy: load(employer, 'EmployerJobsPage') },
+                  { path: 'jobs', lazy: load(employer, 'EmployerJobsPage'), handle: WIDE },
                   { path: 'jobs/new', lazy: load(employer, 'JobEditorPage') },
                   { path: 'jobs/:jobId/edit', lazy: load(employer, 'JobEditorPage') },
-                  { path: 'jobs/:jobId/applicants', lazy: load(employer, 'ApplicantsPage') },
-                  { path: 'applicants', lazy: load(employer, 'AllApplicantsPage') },
+                  { path: 'jobs/:jobId/applicants', lazy: load(employer, 'ApplicantsPage'), handle: WIDE },
+                  { path: 'applicants', lazy: load(employer, 'AllApplicantsPage'), handle: WIDE },
                   { path: 'applicants/:applicationId', lazy: load(employer, 'ApplicantPage') },
                 ],
               },
