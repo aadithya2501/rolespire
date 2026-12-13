@@ -51,6 +51,26 @@ final class SpaController extends Controller
         return $this->render(PageMeta::defaults($path, $noindex));
     }
 
+    /**
+     * /sw.js: the built service worker (phase 9 design §4). Served from the root so it may look
+     * after every page, never cached so an update reaches people on their next visit, and with
+     * its own policy: a worker obeys the policy sent with its script, and needs to reach the site.
+     */
+    public function serviceWorker(): Response
+    {
+        $path = config('spa.service_worker_path');
+
+        if (! is_string($path) || ! is_file($path)) {
+            return response('Not found', 404, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
+
+        return response((string) file_get_contents($path), 200, [
+            'Content-Type' => 'text/javascript; charset=UTF-8',
+            'Cache-Control' => 'no-cache',
+            'Content-Security-Policy' => "default-src 'self'",
+        ]);
+    }
+
     /** /jobs/{slug}: job title, summary and JobPosting data. */
     public function job(string $slug): Response
     {

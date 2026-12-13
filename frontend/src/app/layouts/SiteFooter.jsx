@@ -1,4 +1,5 @@
 import { fetchHealth } from '@/api/system';
+import { InstallAppButton } from '@/app/install/InstallAppButton';
 import { APP_NAME } from '@/config';
 import { useFetch } from '@/hooks/useFetch';
 import styles from './SiteFooter.module.scss';
@@ -27,6 +28,7 @@ export function SiteFooter() {
         <p className={styles.copy}>
           © {new Date().getFullYear()} {APP_NAME}. Made in India, hiring worldwide.
         </p>
+        <InstallAppButton className={styles.install} icon />
         {import.meta.env.DEV && <ApiStatus />}
       </div>
     </footer>

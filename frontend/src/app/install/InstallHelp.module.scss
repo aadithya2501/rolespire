@@ -1,0 +1,14 @@
+.steps {
+  display: grid;
+  gap: var(--space-3);
+  padding-left: var(--space-5);
+
+  li {
+    padding-left: var(--space-1);
+  }
+
+  svg {
+    display: inline;
+    vertical-align: -3px;
+  }
+}

@@ -19,12 +19,12 @@ use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\PublicCompanyController;
 use App\Http\Controllers\Api\V1\PublicJobController;
 use App\Http\Controllers\Api\V1\ReferenceDataController;
+use App\Http\Controllers\Api\V1\SearchSuggestionsController;
 use App\Http\Controllers\Api\V1\Seeker\ApplicationController as SeekerApplicationController;
 use App\Http\Controllers\Api\V1\Seeker\OverviewController as SeekerOverviewController;
 use App\Http\Controllers\Api\V1\Seeker\ProfileController;
 use App\Http\Controllers\Api\V1\Seeker\ResumeController;
 use App\Http\Controllers\Api\V1\Seeker\SavedJobController;
-use App\Http\Controllers\Api\V1\SearchSuggestionsController;
 use App\Http\Controllers\Api\V1\SkillSearchController;
 use Illuminate\Support\Facades\Route;
 

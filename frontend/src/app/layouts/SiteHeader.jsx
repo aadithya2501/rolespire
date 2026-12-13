@@ -1,5 +1,6 @@
 import { Suspense, useState } from 'react';
 import { Link, NavLink } from 'react-router';
+import { InstallAppButton } from '@/app/install/InstallAppButton';
 import { lazyComponent } from '@/app/lazyRoute';
 import { OptionalBoundary } from '@/app/OptionalBoundary';
 import { Button, Icon, Sheet, Skeleton } from '@/components';
@@ -126,6 +127,7 @@ export function SiteHeader() {
 
       <Sheet open={menuOpen} title="Menu" onClose={closeMenu}>
         <ul className={styles.menuList}>
+          <InstallAppButton className={styles.menuLink} listItem />
           {LINKS.map((link) => (
             <li key={link.to}>
               <NavLink to={link.to} className={styles.menuLink} onClick={closeMenu}>

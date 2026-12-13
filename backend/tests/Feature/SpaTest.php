@@ -213,6 +213,23 @@ final class SpaTest extends TestCase
         $this->assertStringNotContainsString('rel="preload"', (string) $this->get('/jobs')->assertOk()->getContent());
     }
 
+    public function test_the_service_worker_is_served_from_the_site_root(): void
+    {
+        config(['spa.service_worker_path' => base_path('tests/fixtures/sw.js')]);
+
+        // From the root, so it may look after the whole site; never cached, so updates arrive.
+        $response = $this->get('/sw.js')->assertOk();
+        $this->assertStringStartsWith('text/javascript', (string) $response->headers->get('Content-Type'));
+        $this->assertStringContainsString('no-cache', (string) $response->headers->get('Cache-Control'));
+        $this->assertStringContainsString('Fixture: stands in for the built service worker.', (string) $response->getContent());
+        $this->assertEmpty($response->headers->getCookies());
+        // A worker obeys the policy sent with its own script: it must be able to reach the site.
+        $this->assertSame("default-src 'self'", $response->headers->get('Content-Security-Policy'));
+
+        config(['spa.service_worker_path' => base_path('tests/fixtures/does-not-exist.js')]);
+        $this->get('/sw.js')->assertNotFound();
+    }
+
     public function test_missing_build_explains_itself(): void
     {
         config(['spa.index_path' => base_path('tests/fixtures/does-not-exist.html')]);

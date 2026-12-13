@@ -30,6 +30,7 @@ Route::withoutMiddleware([
     VerifyCsrfToken::class,
 ])->middleware('throttle:pages')->group(function (): void {
     Route::get('/robots.txt', [SeoFilesController::class, 'robots']);
+    Route::get('/sw.js', [SpaController::class, 'serviceWorker']);
     Route::get('/sitemap.xml', [SeoFilesController::class, 'sitemap']);
 
     Route::get('/jobs/{slug}/share.png', [ShareImageController::class, 'job'])->where('slug', '[A-Za-z0-9-]+');

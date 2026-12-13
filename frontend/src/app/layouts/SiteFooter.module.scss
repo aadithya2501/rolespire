@@ -43,3 +43,24 @@
   background: var(--color-danger);
   box-shadow: 0 0 0 3px var(--color-danger-soft);
 }
+
+// "Install app": quiet, like the rest of the footer.
+.install {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding: 0 var(--space-3);
+  border: var(--border-hairline);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+}

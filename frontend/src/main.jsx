@@ -10,6 +10,13 @@ import '@fontsource/mukta/600.css';
 import '@fontsource/mukta/700.css';
 import './styles/main.scss';
 import { App } from './app/App';
+import { listenForInstall } from './app/install/installPrompt';
+import { registerServiceWorker } from './app/install/serviceWorker';
+
+// Install as an app (phase 9): catch the browser's install offer before React starts, and
+// register the offline page's service worker.
+listenForInstall();
+registerServiceWorker({ production: import.meta.env.PROD });
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

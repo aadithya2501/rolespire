@@ -453,8 +453,8 @@ describe('job page', () => {
     const actions = screen.getByRole('region', { name: 'Job actions' });
     expect(actions).toContainElement(save);
     expect(within(actions).getByRole('button', { name: 'Apply in 1 minute' })).toBeInTheDocument();
-    // Focused elements must not hide behind the bar (WCAG 2.4.11).
-    expect(document.documentElement.style.scrollPaddingBottom).not.toBe('');
+    // Focused elements must not hide behind the bar (WCAG 2.4.11). Set just after the bar mounts.
+    await waitFor(() => expect(document.documentElement.style.scrollPaddingBottom).not.toBe(''));
 
     await router.navigate('/jobs');
     await waitFor(() => expect(document.documentElement.style.scrollPaddingBottom).toBe(''));

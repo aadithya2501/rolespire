@@ -7,6 +7,7 @@ import { VerifyEmailBanner } from '@/features/auth/components/VerifyEmailBanner'
 import { useSignOut } from '@/features/auth/useSignOut';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useTheme } from '@/hooks/useTheme';
+import { InstallAppButton } from '@/app/install/InstallAppButton';
 import { navFor } from './navigation';
 import { Logo } from './SiteHeader';
 import styles from './AppShell.module.scss';
@@ -100,6 +101,7 @@ export function AppShell({ children, subtitle, showAction = true }) {
               </button>
               <ThemeToggle className={styles.iconButton} />
             </div>
+            <InstallAppButton className={styles.accountLink} icon />
           </div>
         </aside>
         {content}
@@ -157,6 +159,7 @@ export function AppShell({ children, subtitle, showAction = true }) {
               </NavLink>
             </li>
           ))}
+          <InstallAppButton className={styles.moreLink} icon listItem />
           <li>
             <button type="button" className={styles.moreLink} onClick={signOut}>
               <Icon name="logOut" />
