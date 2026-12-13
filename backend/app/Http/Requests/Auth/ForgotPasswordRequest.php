@@ -25,6 +25,17 @@ final class ForgotPasswordRequest extends FormRequest
     {
         return [
             'email' => ['required', 'string', 'email'],
+            ...RegisterRequest::botChecks($this->ip()),
+        ];
+    }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return [
+            // Only bots fill the hidden field; a plain message tells them nothing.
+            'website.prohibited' => 'Something went wrong. Please try again.',
+            'captcha_token.required' => 'Please confirm you’re not a robot.',
         ];
     }
 }

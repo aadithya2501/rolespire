@@ -145,6 +145,8 @@ Requests must come from a stateful origin (`SANCTUM_STATEFUL_DOMAINS`) with `cre
 `201` → `{ "data": User }` and the user is signed in.
 `422` on validation (`role` must be `seeker` or `employer`; password ≥ 8 chars, mixed case, a number; email unique).
 `409` if already signed in.
+Also: `website` must be empty or absent (a field people never see; bots fill it → `422`); when the
+robot check is on (`CAPTCHA_PROVIDER`), `captcha_token` is required and checked with the provider (`422` on `captcha_token` otherwise).
 
 ### `POST /auth/login` — guest · throttle 10/min/IP + 5 failures/min per email+IP
 ```json
@@ -163,6 +165,7 @@ whether or not the email exists). Too many failures → `429`. Already signed in
 `{ "email": "priya@example.com" }` → always `200`
 `{ "message": "If an account exists for that email, we have sent a link to reset the password." }`.
 The emailed link opens `FRONTEND_URL/reset-password?token=…&email=…`. Tokens expire after 60 minutes.
+The same `website` and `captcha_token` rules as sign-up apply.
 
 ### `POST /auth/reset-password` — throttle 10/min/IP
 ```json

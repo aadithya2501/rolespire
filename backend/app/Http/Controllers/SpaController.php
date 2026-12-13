@@ -8,6 +8,7 @@ use App\Enums\JobStatus;
 use App\Http\Controllers\Api\V1\PublicJobController;
 use App\Http\Middleware\SecurityHeaders;
 use App\Models\Company;
+use App\Support\Captcha;
 use App\Support\JobPostingSchema;
 use App\Support\JobShare;
 use App\Support\PageMeta;
@@ -172,11 +173,22 @@ final class SpaController extends Controller
         // text as backreferences and corrupt titles and the JSON-LD.
         $headEnd = stripos($html, '</head>');
         if ($headEnd !== false) {
-            $preloads = implode("\n    ", array_filter([$this->fontPreloads(), ...$preload]));
+            $preloads = implode("\n    ", array_filter([$this->fontPreloads(), ...$preload, $this->captchaTags()]));
             $html = substr_replace($html, '    '.($preloads !== '' ? $preloads."\n    " : '').$meta->toHtml()."\n  ", $headEnd, 0);
         }
 
         return response($html, $status, ['Content-Type' => 'text/html; charset=UTF-8']);
+    }
+
+    /** Tells the app which captcha to show, when one is switched on (phase 9 design §5). */
+    private function captchaTags(): string
+    {
+        if (! Captcha::enabled()) {
+            return '';
+        }
+
+        return '<meta name="captcha-provider" content="'.e((string) Captcha::provider()).'" />'
+            ."\n    ".'<meta name="captcha-site-key" content="'.e(Captcha::siteKey()).'" />';
     }
 
     /**

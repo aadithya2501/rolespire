@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { requestPasswordReset } from '@/api/auth';
+import { HoneypotField, useCaptcha } from '../components/BotChecks';
 import { Alert, Button, TextField } from '@/components';
 import { useForm } from '@/hooks/useForm';
 import { isEmail } from '@/lib/validation';
@@ -11,13 +12,22 @@ export function ForgotPasswordPage() {
   usePageTitle('Reset your password');
   const [sentMessage, setSentMessage] = useState(null);
 
+  const captcha = useCaptcha();
   const { values, errors, formError, isSubmitting, handleChange, handleSubmit } = useForm(
-    { email: '' },
+    { email: '', website: '' },
     {
       validate: ({ email }) => (isEmail(email) ? {} : { email: 'Enter a valid email address.' }),
-      onSubmit: async ({ email }) => {
-        const { message } = await requestPasswordReset(email);
-        setSentMessage(message);
+      onSubmit: async ({ email, website }) => {
+        try {
+          const { message } = await requestPasswordReset(email, {
+            website,
+            ...(captcha.enabled ? { captcha_token: captcha.token } : {}),
+          });
+          setSentMessage(message);
+        } catch (error) {
+          captcha.reset(); // tokens work once
+          throw error;
+        }
       },
     },
   );
@@ -48,6 +58,14 @@ export function ForgotPasswordPage() {
             error={errors.email}
             required
           />
+
+          <HoneypotField value={values.website} onChange={handleChange} />
+          {captcha.widget}
+          {errors.captcha_token && (
+            <p className={styles.fieldError} role="alert">
+              {errors.captcha_token}
+            </p>
+          )}
 
           <Button type="submit" size="lg" block isLoading={isSubmitting}>
             Send reset link

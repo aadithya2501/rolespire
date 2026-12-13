@@ -9,10 +9,11 @@ describe('session restore', () => {
   it('shows the account menu when a session exists', async () => {
     mockApi({ 'GET auth/me': [200, { data: SEEKER }] });
 
-    renderApp('/');
+    // On a public page signed-in people stay on ("/" sends them to their own area, which has
+    // the rail instead; the menu only flashed there before the redirect).
+    renderApp('/employers');
 
-    // Behind a redirect and two parts that load on demand (the signed-in layout, the seeker area).
-    expect(await screen.findByRole('button', { name: 'Account menu for Asha Verma' }, { timeout: 3000 })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Account menu for Asha Verma' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Sign in' })).not.toBeInTheDocument();
   });
 

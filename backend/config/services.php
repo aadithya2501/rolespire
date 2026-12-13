@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    // Optional captcha on sign-up and password reset (phase 9): off until all three are set.
+    // CAPTCHA_PROVIDER: turnstile (recommended) or recaptcha (Google reCAPTCHA v2).
+    'captcha' => [
+        'provider' => env('CAPTCHA_PROVIDER'),
+        'site_key' => env('CAPTCHA_SITE_KEY'),
+        'secret' => env('CAPTCHA_SECRET'),
+    ],
+
 ];

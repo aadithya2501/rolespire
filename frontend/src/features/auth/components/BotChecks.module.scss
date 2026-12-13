@@ -1,0 +1,19 @@
+// Off-screen for everyone: not shown, not in the tab order, hidden from screen readers.
+.trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.captcha {
+  display: grid;
+  gap: var(--space-2);
+  min-height: 4.0625rem; // the widget's height, so the button below doesn't jump when it appears
+}
+
+.failed {
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+}

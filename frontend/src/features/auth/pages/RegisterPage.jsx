@@ -2,6 +2,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router';
 import { Alert, Button, PasswordField, TextField } from '@/components';
 import { useForm } from '@/hooks/useForm';
 import { isEmail, isStrongPassword, safeRedirect } from '@/lib/validation';
+import { HoneypotField, useCaptcha } from '../components/BotChecks';
 import { RoleSelector } from '../components/RoleSelector';
 import { useAuth } from '../AuthProvider';
 import { dashboardPath, ROLES } from '../roles';
@@ -27,12 +28,19 @@ export function RegisterPage() {
     ? params.get('role')
     : '';
 
+  const captcha = useCaptcha();
   const { values, errors, formError, isSubmitting, handleChange, handleSubmit } = useForm(
-    { role: presetRole, name: '', email: '', password: '', password_confirmation: '' },
+    { role: presetRole, name: '', email: '', password: '', password_confirmation: '', website: '' },
     {
       validate,
       onSubmit: async (data) => {
-        const user = await register(data);
+        let user;
+        try {
+          user = await register(captcha.enabled ? { ...data, captcha_token: captcha.token } : data);
+        } catch (error) {
+          captcha.reset(); // tokens work once
+          throw error;
+        }
         // A job seeker who signed up from a job page goes back to apply.
         const home = dashboardPath(user.role);
         navigate(user.role === ROLES.SEEKER ? safeRedirect(params.get('next'), home) : home, { replace: true });
@@ -93,6 +101,14 @@ export function RegisterPage() {
           error={errors.password_confirmation}
           required
         />
+
+        <HoneypotField value={values.website} onChange={handleChange} />
+        {captcha.widget}
+        {errors.captcha_token && (
+          <p className={styles.fieldError} role="alert">
+            {errors.captcha_token}
+          </p>
+        )}
 
         <Button type="submit" size="lg" block isLoading={isSubmitting}>
           Create account

@@ -41,3 +41,9 @@
     font-weight: 600;
   }
 }
+
+// A message under a control that isn't a Field (the robot check).
+.fieldError {
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+}

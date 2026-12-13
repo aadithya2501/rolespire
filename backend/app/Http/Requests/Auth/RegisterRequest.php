@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Requests\Auth;
 
 use App\Enums\UserRole;
+use App\Rules\PassesCaptcha;
+use App\Support\Captcha;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -32,7 +34,24 @@ final class RegisterRequest extends FormRequest
             'email' => ['required', 'string', 'email:rfc', 'max:191', Rule::unique('users', 'email')],
             'password' => ['required', 'string', 'confirmed', Password::defaults()],
             'role' => ['required', 'string', Rule::in(UserRole::selfRegisterableValues())],
+            ...self::botChecks($this->ip()),
         ];
+    }
+
+    /**
+     * The hidden field people never see (a honeypot), and the captcha when it is on
+     * (phase 9 design §5). Also used by the forgot-password form.
+     *
+     * @return array<string, list<mixed>>
+     */
+    public static function botChecks(?string $ip): array
+    {
+        $checks = ['website' => ['prohibited']];
+        if (Captcha::enabled()) {
+            $checks['captcha_token'] = ['required', 'string', 'max:4096', new PassesCaptcha($ip)];
+        }
+
+        return $checks;
     }
 
     /** @return array<string, string> */

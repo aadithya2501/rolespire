@@ -15,7 +15,7 @@ export const register = (data) => api.post('auth/register', data).then(unwrap);
 export const logout = () => api.post('auth/logout');
 
 /** @returns {Promise<{ message: string }>} */
-export const requestPasswordReset = (email) => api.post('auth/forgot-password', { email });
+export const requestPasswordReset = (email, botChecks = {}) => api.post('auth/forgot-password', { email, ...botChecks });
 
 /** @param {{ token: string, email: string, password: string, password_confirmation: string }} data */
 export const resetPassword = (data) => api.post('auth/reset-password', data);

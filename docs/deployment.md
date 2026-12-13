@@ -200,6 +200,23 @@ Set up SPF, DKIM and DMARC for the sending domain (your provider explains how), 
 emails will land in spam. Send yourself a test: `php artisan tinker`, then
 `IlluminateSupportacadesmail::raw('test', fn ($m) => $m->to('you@example.com')->subject('test'));`.
 
+### Robot check (optional)
+
+Sign-up and password reset always carry a hidden field that turns away form-filling bots, and
+every route is rate-limited. If fake sign-ups appear anyway, switch on a captcha for those two
+forms with three settings, then `php artisan config:cache`:
+
+```dotenv
+CAPTCHA_PROVIDER=turnstile        # recommended (Cloudflare Turnstile); or: recaptcha (Google reCAPTCHA v2)
+CAPTCHA_SITE_KEY=...              # from the provider's dashboard, for your domain
+CAPTCHA_SECRET=...
+```
+
+Off (the default), nothing is loaded from the provider and no visitor data goes to it. On, the
+pages allow only that provider's script and frames, and the server checks each token with the
+provider (a provider that can't be reached counts as a failed check). Turnstile is the
+recommended choice: no tracking, and most people never see a puzzle.
+
 ## 9. Backups
 
 Back up nightly, and test a restore now and then:

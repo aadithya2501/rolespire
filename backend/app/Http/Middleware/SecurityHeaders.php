@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Support\Captcha;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -50,20 +51,25 @@ final class SecurityHeaders
 
     private static function pagePolicy(string $nonce): string
     {
-        return implode('; ', [
+        // The captcha's provider, only while it is switched on (phase 9 design §5).
+        $with = static fn (string $sources, string $directive): string => trim($sources.' '.implode(' ', Captcha::origins($directive)));
+        $frames = Captcha::origins('frame');
+
+        return implode('; ', array_filter([
             "default-src 'self'",
-            "script-src 'self' 'nonce-{$nonce}'",
+            $with("script-src 'self' 'nonce-{$nonce}'", 'script'),
+            $frames === [] ? null : 'frame-src '.implode(' ', $frames),
             // The page shell's one inline <style> (the first-load preloader) carries the nonce.
             "style-src 'self' 'nonce-{$nonce}'",
             // React's style={{ ... }} (progress bars, pipeline widths) sets style attributes.
             "style-src-attr 'unsafe-inline'",
             "img-src 'self' data: blob:",
             "font-src 'self'",
-            "connect-src 'self'",
+            $with("connect-src 'self'", 'connect'),
             "object-src 'none'",
             "base-uri 'self'",
             "form-action 'self'",
             "frame-ancestors 'none'",
-        ]);
+        ]));
     }
 }
