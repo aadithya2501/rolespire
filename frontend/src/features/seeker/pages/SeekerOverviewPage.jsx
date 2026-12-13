@@ -10,6 +10,7 @@ import { useFetch } from '@/hooks/useFetch';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { formatRelativeTime } from '@/lib/format';
 import styles from './SeekerHome.module.scss';
+import { StrengthRing } from '../components/ProfileStrength';
 
 const LATEST_APPLICATIONS = 3;
 
@@ -68,33 +69,24 @@ function YourApplications({ result }) {
   );
 }
 
-/** Profile completeness as a ring, and the next thing to add. */
-function ProfileTile({ checklist }) {
-  const next = checklist.items.find((item) => !item.done);
+/** Profile strength: the score, the level and the tip worth most. */
+function ProfileTile({ strength }) {
+  const next = strength.tips[0];
 
   return (
     <section className={`${styles.tile} ${styles.profile}`} aria-labelledby="profile-title">
       <div>
-        <h2 id="profile-title">Profile</h2>
+        <h2 id="profile-title">Profile strength</h2>
+        <p className={styles.level}>{strength.level}</p>
         {next ? (
-          <Link to={next.key === 'resume' ? '/seeker/resumes' : '/seeker/profile'} className={styles.next}>
+          <Link to={next.target === 'resumes' ? '/seeker/resumes' : '/seeker/profile'} className={styles.next}>
             {next.label} <Icon name="arrowRight" size={16} />
           </Link>
         ) : (
           <p className={styles.muted}>Complete. Employers you apply to see it with your resume.</p>
         )}
       </div>
-      <div
-        className={styles.ring}
-        style={{ '--percent': `${checklist.percent}%` }}
-        role="progressbar"
-        aria-label="Profile completeness"
-        aria-valuenow={checklist.percent}
-        aria-valuemin={0}
-        aria-valuemax={100}
-      >
-        <span>{checklist.percent}%</span>
-      </div>
+      <StrengthRing score={strength.score} />
     </section>
   );
 }
@@ -199,7 +191,7 @@ export function SeekerOverviewPage() {
       <div className={styles.grid}>
         <YourApplications result={applications} />
         <div className={styles.side}>
-          {data ? <ProfileTile checklist={data.checklist} /> : !error && <Skeleton height="6.5rem" radius="var(--radius-md)" />}
+          {data ? <ProfileTile strength={data.strength} /> : !error && <Skeleton height="6.5rem" radius="var(--radius-md)" />}
           <SavedTile />
         </div>
       </div>

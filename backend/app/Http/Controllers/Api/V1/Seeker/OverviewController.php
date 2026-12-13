@@ -11,7 +11,7 @@ use App\Models\ApplicationStatusEvent;
 use App\Models\JobListing;
 use App\Models\SeekerProfile;
 use App\Models\User;
-use App\Support\ProfileChecklist;
+use App\Support\ProfileStrength;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -31,7 +31,7 @@ final class OverviewController extends Controller
         return response()->json(['data' => [
             'counts' => $this->counts($seeker),
             'recent_updates' => $this->recentUpdates($seeker),
-            'checklist' => ProfileChecklist::for($seeker, $profile),
+            'strength' => ProfileStrength::for($seeker, $profile),
             'jobs_for_you' => $this->jobsForYou($seeker, $profile),
         ]]);
     }

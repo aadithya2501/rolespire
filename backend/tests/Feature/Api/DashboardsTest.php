@@ -58,7 +58,8 @@ final class DashboardsTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.headline', null)
             ->assertJsonPath('data.skills', [])
-            ->assertJsonPath('meta.checklist.percent', 0);
+            ->assertJsonPath('meta.strength.score', 0)
+            ->assertJsonPath('meta.strength.level', 'Getting started');
 
         $this->putJson('/api/v1/seeker/profile', self::PROFILE)
             ->assertOk()
@@ -66,10 +67,37 @@ final class DashboardsTest extends TestCase
             ->assertJsonPath('data.skills', ['React', 'TypeScript']) // "reactjs" is the same skill
             ->assertJsonPath('data.portfolio_url', null)
             ->assertJsonPath('data.desired_employment_type', 'full_time')
-            ->assertJsonPath('meta.checklist.percent', 83); // everything but a resume
+            // Filled in, but no resume, two skills, a two-word headline and a one-line summary.
+            ->assertJsonPath('meta.strength.score', 60)
+            ->assertJsonPath('meta.strength.level', 'Good')
+            ->assertJsonPath('meta.strength.tips.0.key', 'resume') // the biggest gain first
+            ->assertJsonPath('meta.strength.tips.0.target', 'resumes');
 
         $this->putJson('/api/v1/seeker/profile', ['skills' => []] + self::PROFILE)->assertJsonPath('data.skills', []);
         $this->assertSame(1, SeekerProfile::count());
+    }
+
+    public function test_profile_strength_judges_quality_not_just_presence(): void
+    {
+        $this->actingAs($this->seeker)->putJson('/api/v1/seeker/profile', [
+            ...self::PROFILE,
+            'headline' => 'Senior frontend engineer, fintech',
+            'bio' => str_repeat('I build dashboards for lending teams and care about accessibility. ', 4),
+            'skills' => ['React', 'TypeScript', 'Laravel', 'SQL', 'Figma'],
+        ])->assertOk();
+        $resume = Resume::factory()->for($this->seeker, 'owner')->create();
+
+        $this->getJson('/api/v1/seeker/profile')
+            ->assertJsonPath('meta.strength.score', 100)
+            ->assertJsonPath('meta.strength.level', 'Excellent')
+            ->assertJsonPath('meta.strength.tips', []);
+
+        // A resume over a year old costs a little, with a tip to refresh it.
+        $resume->forceFill(['created_at' => now()->subMonths(13), 'updated_at' => now()->subMonths(13)])->saveQuietly();
+        $this->getJson('/api/v1/seeker/profile')
+            ->assertJsonPath('meta.strength.score', 95)
+            ->assertJsonPath('meta.strength.level', 'Excellent')
+            ->assertJsonPath('meta.strength.tips.0.key', 'resume_recent');
     }
 
     public function test_profile_validation(): void
@@ -143,9 +171,9 @@ final class DashboardsTest extends TestCase
             ->assertJsonPath('data.jobs_for_you.0.title', 'React Role')
             ->assertJsonPath('data.jobs_for_you.0.matched_skills', ['React']);
 
-        $checklist = collect($response->json('data.checklist.items'))->pluck('done', 'key');
-        $this->assertTrue($checklist['resume']);
-        $this->assertFalse($checklist['bio']);
+        $tips = collect($response->json('data.strength.tips'))->pluck('key');
+        $this->assertNotContains('resume', $tips); // has one
+        $this->assertContains('summary', $tips);
     }
 
     public function test_jobs_for_you_falls_back_when_no_job_matches_the_skills(): void

@@ -13,7 +13,7 @@ const sameTag = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
  * @param {{ value: string[], onChange: (tags: string[]) => void,
  *           fetchSuggestions?: (query: string, signal: AbortSignal) => Promise<string[]>, max?: number }} props
  */
-export function TagInput({ label, value = [], onChange, fetchSuggestions, max = 15, hint, error, placeholder }) {
+export function TagInput({ label, name, value = [], onChange, fetchSuggestions, max = 15, hint, error, placeholder }) {
   const id = useId();
   const listId = `${id}-list`;
   const hintId = `${id}-hint`;
@@ -119,6 +119,7 @@ export function TagInput({ label, value = [], onChange, fetchSuggestions, max = 
         <input
           ref={inputRef}
           id={id}
+          name={name}
           className={styles.input}
           value={input}
           disabled={isFull}

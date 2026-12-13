@@ -124,24 +124,9 @@ a.applicationTitle:hover {
   text-decoration: none;
 }
 
-.ring {
-  display: grid;
-  place-items: center;
-  width: 4rem;
-  height: 4rem;
-  border-radius: 50%;
-  background: conic-gradient(var(--color-accent) 0 var(--percent), var(--color-border) 0);
-
-  span {
-    display: grid;
-    place-items: center;
-    width: 3.125rem;
-    height: 3.125rem;
-    border-radius: 50%;
-    background: var(--color-surface);
-    font-size: var(--text-sm);
-    font-weight: 700;
-  }
+.level {
+  color: var(--color-accent);
+  font-weight: 700;
 }
 
 .saved {

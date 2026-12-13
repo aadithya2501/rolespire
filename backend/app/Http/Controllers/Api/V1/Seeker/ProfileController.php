@@ -9,7 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Seeker\SaveProfileRequest;
 use App\Http\Resources\SeekerProfileResource;
 use App\Models\SeekerProfile;
-use App\Support\ProfileChecklist;
+use App\Support\ProfileStrength;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -23,7 +23,7 @@ final class ProfileController extends Controller
 
         return response()->json([
             'data' => SeekerProfileResource::make($profile),
-            'meta' => ['checklist' => ProfileChecklist::for($seeker, $profile), 'max_skills' => SeekerProfile::MAX_SKILLS],
+            'meta' => ['strength' => ProfileStrength::for($seeker, $profile), 'max_skills' => SeekerProfile::MAX_SKILLS],
         ]);
     }
 
@@ -35,7 +35,7 @@ final class ProfileController extends Controller
 
         return response()->json([
             'data' => SeekerProfileResource::make($profile),
-            'meta' => ['checklist' => ProfileChecklist::for($seeker, $profile), 'max_skills' => SeekerProfile::MAX_SKILLS],
+            'meta' => ['strength' => ProfileStrength::for($seeker, $profile), 'max_skills' => SeekerProfile::MAX_SKILLS],
         ]);
     }
 }

@@ -8,10 +8,12 @@ import { useFetch } from '@/hooks/useFetch';
 import { useForm } from '@/hooks/useForm';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useReferenceData } from '@/hooks/useReferenceData';
+import { StrengthPanel } from '../components/ProfileStrength';
 import { countryOptions, currencyOptions } from '@/lib/locations';
 import styles from '../Seeker.module.scss';
 
 const fetchSkillSuggestions = (query, signal) => searchSkills(query, signal);
+const FORM_ID = 'profile-form';
 
 function toFormValues(profile) {
   return {
@@ -60,12 +62,12 @@ function ProfileForm({ profile, maxSkills, reference, onSaved }) {
       });
       toast.success('Profile saved.');
       // Show what was stored (e.g. "reactjs" saved as the existing skill "React").
-      onSaved(saved.data);
+      onSaved(saved);
     },
   });
 
   return (
-    <form className={formStyles.card} onSubmit={handleSubmit} noValidate>
+    <form id={FORM_ID} className={formStyles.card} onSubmit={handleSubmit} noValidate>
       {formError && <Alert tone="danger">{formError}</Alert>}
 
       <TextField
@@ -90,6 +92,7 @@ function ProfileForm({ profile, maxSkills, reference, onSaved }) {
       />
       <TagInput
         label="Skills"
+        name="skills"
         value={values.skills}
         onChange={(skills) => setValue('skills', skills)}
         fetchSuggestions={fetchSkillSuggestions}
@@ -185,8 +188,10 @@ function ProfileForm({ profile, maxSkills, reference, onSaved }) {
 export function ProfilePage() {
   usePageTitle('Your profile');
   const { data, error, reload } = useFetch((signal) => fetchProfile({ signal }), 'my-profile');
+  // The last save's response: the profile and its new strength.
   const [saved, setSaved] = useState(null);
-  const profile = saved ?? data?.data;
+  const profile = saved?.data ?? data?.data;
+  const strength = saved?.meta.strength ?? data?.meta.strength;
   const { data: reference } = useReferenceData();
 
   return (
@@ -205,8 +210,11 @@ export function ProfilePage() {
       ) : !data || !reference ? (
         <Skeleton height="30rem" radius="12px" />
       ) : (
-        // Remounts with the saved values after each save.
-        <ProfileForm key={saved ? JSON.stringify(saved) : 'loaded'} profile={profile} maxSkills={data.meta.max_skills} reference={reference} onSaved={setSaved} />
+        <>
+          <StrengthPanel strength={strength} formId={FORM_ID} />
+          {/* Remounts with the saved values after each save. */}
+          <ProfileForm key={saved ? JSON.stringify(saved.data) : 'loaded'} profile={profile} maxSkills={data.meta.max_skills} reference={reference} onSaved={setSaved} />
+        </>
       )}
     </section>
   );

@@ -14,10 +14,9 @@ const asEmployer = {
   'GET employer/company': [200, { data: COMPANY }],
 };
 
-const checklist = (done) => ({
-  percent: done.length * 20,
-  items: ['headline', 'skills', 'location', 'bio', 'resume'].map((key) => ({ key, label: `Add ${key}`, done: done.includes(key) })),
-});
+const LEVELS = [[90, 'Excellent'], [70, 'Strong'], [40, 'Good'], [0, 'Getting started']];
+const strength = (score = 0, tips = []) => ({ score, level: LEVELS.find(([min]) => score >= min)[1], tips });
+const tip = (key, label, target = 'profile', points = 10) => ({ key, label, hint: `Why: ${label}`, points, target });
 
 const EMPTY_PROFILE = {
   headline: null, bio: null, phone: null, location_city: null, location_state: null, location_country: 'IN',
@@ -32,7 +31,7 @@ describe('job seeker overview', () => {
       'GET seeker/overview': [200, { data: {
         counts: { active: 3, interview: 1, offered: 0, closed: 1 },
         recent_updates: [{ id: 9, application_id: 501, job_title: 'Senior React Developer', company_name: 'Kaveri Labs', status: 'interview', status_label: 'Interview', note: 'Panel on 12 Dec', created_at: '2026-12-09T10:00:00Z' }],
-        checklist: checklist(['headline', 'resume']),
+        strength: strength(55, [tip('skills_five', 'Add at least 5 skills'), tip('summary', 'Write a short summary')]),
         jobs_for_you: [{ ...makePublicJob({ id: 7, slug: 'frontend-7', title: 'Frontend Engineer' }), matched_skills: ['React'] }],
       } }],
       // The tile counts what is in progress from the list itself.
@@ -44,9 +43,12 @@ describe('job seeker overview', () => {
     expect(screen.getByRole('search')).toBeInTheDocument();
     expect(await within(await screen.findByRole('region', { name: /Your applications/ })).findByText('3 active')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Senior React Developer.*Panel on 12 Dec/ })).toHaveAttribute('href', '/seeker/applications/501');
-    expect(screen.getByRole('progressbar', { name: 'Profile completeness' })).toHaveAttribute('aria-valuenow', '40');
-    expect(screen.getByRole('link', { name: /Add skills/ })).toHaveAttribute('href', '/seeker/profile');
-    expect(screen.queryByRole('link', { name: /Add resume/ })).not.toBeInTheDocument(); // done
+    const profile = screen.getByRole('region', { name: 'Profile strength' });
+    expect(within(profile).getByRole('progressbar', { name: 'Profile strength' })).toHaveAttribute('aria-valuenow', '55');
+    expect(within(profile).getByText('Good')).toBeInTheDocument();
+    // The tip worth most comes first.
+    expect(within(profile).getByRole('link', { name: /Add at least 5 skills/ })).toHaveAttribute('href', '/seeker/profile');
+    expect(within(profile).queryByRole('link', { name: /Write a short summary/ })).not.toBeInTheDocument();
     const match = screen.getByRole('link', { name: 'Frontend Engineer' });
     expect(match).toHaveAttribute('href', '/jobs/frontend-7');
     expect(within(match.closest('article')).getByText('Matches React')).toBeInTheDocument();
@@ -56,11 +58,54 @@ describe('job seeker overview', () => {
   });
 });
 
+describe('profile strength', () => {
+  const tips = [
+    tip('resume', 'Upload a resume', 'resumes', 15),
+    tip('headline', 'Add a headline'),
+    tip('skills_five', 'Add at least 5 skills'),
+    tip('links', 'Add LinkedIn or a portfolio', 'profile', 5),
+  ];
+
+  it('on the profile page: the score, the level and the top three tips, each leading to its field', async () => {
+    mockApi({ ...asSeeker, 'GET seeker/profile': [200, { data: EMPTY_PROFILE, meta: { strength: strength(35, tips), max_skills: 20 } }], 'GET skills': [200, { data: [] }] });
+    const user = userEvent.setup();
+    renderApp('/seeker/profile');
+
+    const panel = await screen.findByRole('region', { name: 'Profile strength' });
+    expect(within(panel).getByRole('progressbar', { name: 'Profile strength' })).toHaveAttribute('aria-valuenow', '35');
+    expect(within(panel).getByText('Getting started')).toBeInTheDocument();
+    expect(within(panel).getAllByRole('listitem')).toHaveLength(3);
+    expect(within(panel).getByRole('link', { name: /Upload a resume/ })).toHaveAttribute('href', '/seeker/resumes');
+    expect(within(panel).queryByText(/Add LinkedIn/)).not.toBeInTheDocument();
+
+    await user.click(within(panel).getByRole('button', { name: /Add a headline/ }));
+    expect(screen.getByRole('textbox', { name: /Headline/ })).toHaveFocus();
+  });
+
+  it('updates after saving', async () => {
+    mockApi({
+      ...asSeeker,
+      'GET seeker/profile': [200, { data: EMPTY_PROFILE, meta: { strength: strength(35, tips), max_skills: 20 } }],
+      'PUT seeker/profile': [200, { data: { ...EMPTY_PROFILE, headline: 'Senior React developer' }, meta: { strength: strength(80, [tip('links', 'Add LinkedIn or a portfolio', 'profile', 5)]), max_skills: 20 } }],
+      'GET skills': [200, { data: [] }],
+    });
+    const user = userEvent.setup();
+    renderApp('/seeker/profile');
+
+    await user.type(await screen.findByRole('textbox', { name: /Headline/ }), 'Senior React developer');
+    await user.click(screen.getByRole('button', { name: /^Save/ }));
+
+    const panel = screen.getByRole('region', { name: 'Profile strength' });
+    expect(await within(panel).findByText('Strong')).toBeInTheDocument();
+    expect(within(panel).getByRole('progressbar', { name: 'Profile strength' })).toHaveAttribute('aria-valuenow', '80');
+  });
+});
+
 describe('job seeker home: your applications', () => {
   it('shows active applications with their progress, Interview current', async () => {
     mockApi({
       ...asSeeker,
-      'GET seeker/overview': [200, { data: { counts: { active: 1, interview: 1, offered: 0, closed: 0 }, recent_updates: [], checklist: checklist(['headline', 'skills', 'location', 'bio', 'resume']), jobs_for_you: [] } }],
+      'GET seeker/overview': [200, { data: { counts: { active: 1, interview: 1, offered: 0, closed: 0 }, recent_updates: [], strength: strength(55, [tip('resume', 'Upload a resume', 'resumes', 15)]), jobs_for_you: [] } }],
       'GET seeker/applications': [200, { data: [
         { id: 501, status: 'interview', status_label: 'Interview', job: { id: 1, slug: 'a', title: 'Senior React Developer', company_name: 'Kaveri Labs' }, applied_at: '2026-12-01T10:00:00Z', updated_at: '2026-12-05T10:00:00Z' },
         { id: 502, status: 'rejected', status_label: 'Not selected', job: { id: 2, slug: 'b', title: 'Data Analyst', company_name: 'Kaveri Labs' }, applied_at: '2026-12-01T10:00:00Z', updated_at: '2026-12-05T10:00:00Z' },
@@ -77,7 +122,7 @@ describe('job seeker home: your applications', () => {
 });
 
 describe('job seeker home: review fixes', () => {
-  const overview = { counts: { active: 1, interview: 1, offered: 0, closed: 0 }, recent_updates: [], checklist: checklist(['headline', 'skills', 'location', 'bio', 'resume']), jobs_for_you: [] };
+  const overview = { counts: { active: 1, interview: 1, offered: 0, closed: 0 }, recent_updates: [], strength: strength(55, [tip('resume', 'Upload a resume', 'resumes', 15)]), jobs_for_you: [] };
   const application = { id: 501, status: 'interview', status_label: 'Interview', job: { id: 1, slug: 'a', title: 'Senior React Developer', company_name: 'Kaveri Labs' }, applied_at: '2026-12-01T10:00:00Z', updated_at: '2026-12-05T10:00:00Z' };
 
   it('still shows your applications when the rest of the home page fails', async () => {
@@ -130,7 +175,7 @@ describe('job seeker home: review fixes', () => {
 
 describe('loading errors offer a retry (profile)', () => {
   it('on the profile page', async () => {
-    mockApi({ ...asSeeker, 'GET seeker/profile': failOnce([200, { data: EMPTY_PROFILE, meta: { checklist: checklist([]), max_skills: 20 } }]), 'GET skills': [200, { data: [] }] });
+    mockApi({ ...asSeeker, 'GET seeker/profile': failOnce([200, { data: EMPTY_PROFILE, meta: { strength: strength(), max_skills: 20 } }]), 'GET skills': [200, { data: [] }] });
     const user = userEvent.setup();
     renderApp('/seeker/profile');
 
@@ -143,9 +188,9 @@ describe('job seeker profile', () => {
   it('saves the profile with skills, numbers and cleared links', async () => {
     const api = mockApi({
       ...asSeeker,
-      'GET seeker/profile': [200, { data: EMPTY_PROFILE, meta: { checklist: checklist([]), max_skills: 20 } }],
+      'GET seeker/profile': [200, { data: EMPTY_PROFILE, meta: { strength: strength(), max_skills: 20 } }],
       'GET skills': [200, { data: [] }],
-      'PUT seeker/profile': [200, { data: EMPTY_PROFILE, meta: { checklist: checklist([]), max_skills: 20 } }],
+      'PUT seeker/profile': [200, { data: EMPTY_PROFILE, meta: { strength: strength(), max_skills: 20 } }],
     });
     const user = userEvent.setup();
     renderApp('/seeker/profile');
@@ -180,7 +225,7 @@ describe('job seeker profile', () => {
   it('shows server validation errors next to fields', async () => {
     mockApi({
       ...asSeeker,
-      'GET seeker/profile': [200, { data: EMPTY_PROFILE, meta: { checklist: checklist([]), max_skills: 20 } }],
+      'GET seeker/profile': [200, { data: EMPTY_PROFILE, meta: { strength: strength(), max_skills: 20 } }],
       'PUT seeker/profile': [422, { message: 'Invalid', errors: { phone: ['Enter a phone number using digits, spaces, +, - or brackets.'] } }],
     });
     const user = userEvent.setup();
@@ -347,9 +392,9 @@ describe('phase 5 review fixes', () => {
   it('shows the profile as the server saved it', async () => {
     mockApi({
       ...asSeeker,
-      'GET seeker/profile': [200, { data: EMPTY_PROFILE, meta: { checklist: checklist([]), max_skills: 20 } }],
+      'GET seeker/profile': [200, { data: EMPTY_PROFILE, meta: { strength: strength(), max_skills: 20 } }],
       'GET skills': [200, { data: [] }],
-      'PUT seeker/profile': [200, { data: { ...EMPTY_PROFILE, skills: ['React'] }, meta: { checklist: checklist([]), max_skills: 20 } }],
+      'PUT seeker/profile': [200, { data: { ...EMPTY_PROFILE, skills: ['React'] }, meta: { strength: strength(), max_skills: 20 } }],
     });
     const user = userEvent.setup();
     renderApp('/seeker/profile');

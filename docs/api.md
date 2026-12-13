@@ -344,9 +344,11 @@ applied_at, updated_at }` — employer notes are never included.
 ### Job seeker — `role:seeker`
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/seeker/overview` | `counts { active, interview, offered, closed }`, `recent_updates` (latest 5 employer changes, with notes), `checklist { percent, items[] }`, `jobs_for_you` (up to 4 open jobs not applied to, each with `matched_skills`) |
-| GET | `/seeker/profile` | Empty defaults before the first save. `meta.checklist`, `meta.max_skills` (20) |
+| GET | `/seeker/overview` | `counts { active, interview, offered, closed }`, `recent_updates` (latest 5 employer changes, with notes), `strength { score, level, tips[] }` (see below), `jobs_for_you` (up to 4 open jobs not applied to, each with `matched_skills`) |
+| GET | `/seeker/profile` | Empty defaults before the first save. `meta.strength`, `meta.max_skills` (20) |
 | PUT | `/seeker/profile` | Whole profile: `headline, bio (≤2000), phone, location_country, location_state, location_city, years_experience (0–60), desired_employment_type, desired_salary_min, desired_salary_currency, is_open_to_work, linkedin_url, portfolio_url, skills[]` |
+
+**Profile strength** (`strength`): `score` 0–100 from twelve checks (headline, a specific headline of 3+ words, a skill, 5+ skills, city, years of experience, a summary, a summary of 200+ characters, a resume, a resume updated in the last 12 months, the kind of job wanted, a LinkedIn or portfolio link); `level` "Getting started" (under 40), "Good", "Strong" (70+) or "Excellent" (90+); `tips[]` for the checks not met, most points first, each `{ key, label, hint, points, target }` with `target` `profile` or `resumes`. `PUT /seeker/profile` returns the new `meta.strength`.
 
 The profile is never public. `GET /employer/applications/{id}` includes it as `profile` (or `null`).
 
