@@ -51,10 +51,12 @@ describe('the app definition', () => {
 });
 
 describe('the offline page and service worker', () => {
-  it('has an offline page that needs no script to try again', () => {
+  it('has an offline page whose Try again reloads the same address, query included, with no script', () => {
     const page = publicFile('offline.html').toString();
     expect(page).toContain('You’re offline');
-    expect(page).toMatch(/<form[^>]*method="get"[\s\S]*<button[^>]*>Try again<\/button>/);
+    // An empty link is the current address (a GET form would drop the query: ?token=… on a reset link).
+    expect(page).toMatch(/<a href=""[^>]*>Try again<\/a>/);
+    expect(page).not.toMatch(/<form/i);
     expect(page).not.toMatch(/<script|onclick=/i);
   });
 
@@ -63,7 +65,12 @@ describe('the offline page and service worker', () => {
     const cached = new Response('offline page');
     const cache = { add: vi.fn(() => Promise.resolve()) };
     const sw = {
-      self: { addEventListener: (type, handler) => (handlers[type] = handler), skipWaiting: vi.fn(), clients: { claim: vi.fn() } },
+      self: {
+        addEventListener: (type, handler) => (handlers[type] = handler),
+        skipWaiting: vi.fn(),
+        clients: { claim: vi.fn() },
+        registration: { navigationPreload: { enable: vi.fn(() => Promise.resolve()) } },
+      },
       caches: { open: vi.fn(() => Promise.resolve(cache)), match: vi.fn(() => Promise.resolve(cached)), keys: vi.fn(() => Promise.resolve(['old'])), delete: vi.fn() },
       fetch: vi.fn(() => Promise.reject(new TypeError('offline'))),
     };
@@ -74,9 +81,20 @@ describe('the offline page and service worker', () => {
     await Promise.all(waits);
     expect(cache.add).toHaveBeenCalledWith('/spa/offline.html'); // the only thing it keeps
 
+    // Pages don't wait for the worker to start: the browser fetches them alongside (navigation preload).
+    const activating = [];
+    handlers.activate({ waitUntil: (promise) => activating.push(promise) });
+    await Promise.all(activating);
+    expect(sw.self.registration.navigationPreload.enable).toHaveBeenCalled();
+
+    const preloaded = new Response('the page');
     let page;
-    handlers.fetch({ request: { mode: 'navigate' }, respondWith: (response) => (page = response) });
-    expect(await page).toBe(cached);
+    handlers.fetch({ request: { mode: 'navigate' }, preloadResponse: Promise.resolve(preloaded), respondWith: (response) => (page = response) });
+    expect(await page).toBe(preloaded);
+    expect(sw.fetch).not.toHaveBeenCalled();
+
+    handlers.fetch({ request: { mode: 'navigate' }, preloadResponse: Promise.resolve(undefined), respondWith: (response) => (page = response) });
+    expect(await page).toBe(cached); // offline: no preload, the network fails, the offline page
 
     const apiCall = { request: { mode: 'cors' }, respondWith: vi.fn() };
     handlers.fetch(apiCall);
@@ -130,6 +148,20 @@ describe('the Install app button', () => {
     await user.click(within(await screen.findByRole('contentinfo')).getByRole('button', { name: 'Install app' }));
     const help = screen.getByRole('dialog', { name: 'Install Hireline' });
     expect(within(help).getByText(/Add to Home Screen/)).toBeInTheDocument();
+  });
+
+  it.each([
+    ['WhatsApp', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 WhatsApp/2.24.20'],
+    ['LinkedIn', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [LinkedInApp]/9.30.120'],
+    ['Instagram', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 350.0.0.19.97'],
+    ['Facebook', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/FBIOS;FBAV/480.0.0.40.104]'],
+  ])('is hidden in the %s in-app browser on iPhone (no Add to Home Screen there)', async (_app, agent) => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(agent);
+    mockApi({ 'GET auth/me': UNAUTHENTICATED });
+    renderApp('/employers');
+
+    expect(await screen.findByRole('contentinfo')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Install app' })).not.toBeInTheDocument();
   });
 
   it('is hidden once running as the installed app', async () => {

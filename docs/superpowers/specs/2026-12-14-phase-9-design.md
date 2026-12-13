@@ -51,7 +51,7 @@ window, without an app store.
 
 - Web app manifest (`/spa/manifest.webmanifest`): name Hireline, standalone, start `/`, theme
   colours from the palette, PNG icons 192 / 512 / maskable 512 and an apple-touch-icon, drawn
-  from the marigold "H" mark (the favicon gets the same mark; it was still the pre-redesign
+  from the site's peacock "H" logo mark (implementer's call: the header logo and loading screen are peacock; marigold appears only in emails and share pictures) (the favicon gets the same mark; it was still the pre-redesign
   indigo).
 - A small service worker at `/sw.js` (served by Laravel so it can control the whole site): it
   caches only an offline page and shows it when a page can't load offline. Everything else goes

@@ -69,6 +69,12 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(120)->by('pages:'.$request->ip());
         });
 
+        // Type-ahead in the search boxes: a request per pause in typing. Its own counter, so it
+        // never uses up the allowance for searching itself.
+        RateLimiter::for('suggestions', function (Request $request): Limit {
+            return Limit::perMinute(60)->by('suggest:'.($request->user()?->getAuthIdentifier() ?? $request->ip()));
+        });
+
         // Every change a signed-in user makes (save, edit, move, delete), one
         // budget per account. Reading is not counted. Stricter limits above
         // (uploads, applying, password) still apply on top.

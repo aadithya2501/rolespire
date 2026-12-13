@@ -31,7 +31,11 @@ final class SearchSuggestionsTest extends TestCase
         JobListing::factory()->for($hiring)->closed()->create(['title' => 'React Lead']);
         JobListing::factory()->for($hiring)->create(['title' => 'React Architect']); // a draft
         Company::factory()->create(['name' => 'Reach Media']); // no open jobs
-        Skill::factory()->create(['name' => 'React', 'slug' => 'react', 'is_curated' => true]);
+        // Only skills open jobs use: choosing one should find something.
+        $react = Skill::factory()->create(['name' => 'React', 'slug' => 'react', 'is_curated' => true]);
+        $react->jobListings()->attach(JobListing::where('title', 'React Developer')->first());
+        Skill::factory()->create(['name' => 'Reactor', 'slug' => 'reactor', 'is_curated' => true]); // no open job uses it
+        Skill::factory()->create(['name' => 'Realm', 'slug' => 'realm'])->jobListings()->attach(JobListing::where('title', 'React Lead')->first()); // closed job only
 
         $this->assertSame([
             ['kind' => 'title', 'label' => 'React Developer'], // most open jobs first
@@ -50,6 +54,18 @@ final class SearchSuggestionsTest extends TestCase
 
         $this->assertSame([['kind' => 'place', 'label' => 'Bengaluru'], ['kind' => 'place', 'label' => 'Belagavi']], $this->suggest('be', 'where'));
         $this->assertSame([['kind' => 'place', 'label' => 'Remote']], $this->suggest('rem', 'where'));
+    }
+
+    public function test_suggestions_do_not_use_up_the_job_search_allowance(): void
+    {
+        for ($i = 0; $i < 60; $i++) {
+            $this->getJson('/api/v1/search-suggestions?q=ab')->assertOk();
+        }
+
+        // Type-ahead has its own counter: searching itself still has its full 120 a minute.
+        for ($i = 0; $i < 61; $i++) {
+            $this->getJson('/api/v1/reference-data')->assertOk();
+        }
     }
 
     public function test_short_or_odd_input_suggests_nothing(): void

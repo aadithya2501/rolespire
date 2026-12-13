@@ -13,12 +13,12 @@
         background: #0b6b6f; color: #fff; font: 800 24px/1 system-ui, sans-serif; }
       h1 { font-size: 1.5rem; margin: 18px 0 6px; }
       p { color: #4a4f59; margin: 0 0 20px; }
-      button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 10px; background: #0b6b6f; color: #fff;
-        font: 600 1rem system-ui, sans-serif; cursor: pointer; }
+      .button { display: inline-grid; place-items: center; min-height: 44px; padding: 0 20px; border-radius: 10px;
+        background: #0b6b6f; color: #fff; font: 600 1rem system-ui, sans-serif; text-decoration: none; }
       @media (prefers-color-scheme: dark) {
         body { background: #0f1114; color: #f1f2f4; }
         p { color: #b4b9c2; }
-        .mark, button { background: #5cc3c3; color: #0f1114; }
+        .mark, .button { background: #5cc3c3; color: #0f1114; }
       }
     </style>
   </head>
@@ -27,8 +27,8 @@
       <span class="mark" aria-hidden="true">H</span>
       <h1>You’re offline</h1>
       <p>This page needs a connection. Check your internet and try again.</p>
-      <!-- Submitting reloads the page you asked for; no script needed. -->
-      <form method="get"><button type="submit">Try again</button></form>
+      <!-- An empty link is this same address, query included (a reset link keeps its token); no script needed. -->
+      <a href="" class="button">Try again</a>
     </main>
   </body>
 </html>

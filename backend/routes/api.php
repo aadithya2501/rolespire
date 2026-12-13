@@ -40,7 +40,7 @@ Route::get('/health', HealthController::class)->name('health');
 // Public reference data
 Route::get('/reference-data', ReferenceDataController::class)->middleware('throttle:120,1')->name('reference-data');
 Route::get('/skills', SkillSearchController::class)->middleware('throttle:60,1')->name('skills.search');
-Route::get('/search-suggestions', SearchSuggestionsController::class)->middleware('throttle:60,1')->name('search-suggestions');
+Route::get('/search-suggestions', SearchSuggestionsController::class)->middleware('throttle:suggestions')->name('search-suggestions');
 
 // Public job search and pages
 Route::middleware('throttle:120,1')->group(function (): void {

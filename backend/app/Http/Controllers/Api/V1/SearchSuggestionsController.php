@@ -58,12 +58,12 @@ final class SearchSuggestionsController extends Controller
             ->limit(self::TITLES)
             ->pluck('title');
 
-        // As in the skills box: vetted names only (seeded, or used by a real job).
+        // Skills open jobs use (choosing one should find something), most open jobs first.
         $skills = Skill::query()
             ->where(fn ($query) => Like::where(Like::where($query, 'name', $term, 'and', prefix: true), 'slug', SkillName::slug($term), 'or', prefix: true))
-            ->where(fn ($query) => $query->where('is_curated', true)->orWhereHas('jobListings'))
-            ->withCount('jobListings')
-            ->orderByDesc('job_listings_count')
+            ->whereHas('jobListings', fn ($query) => $query->open())
+            ->withCount(['jobListings as open_jobs' => fn ($query) => $query->open()])
+            ->orderByDesc('open_jobs')
             ->orderBy('name')
             ->limit(self::SKILLS)
             ->pluck('name');

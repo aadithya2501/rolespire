@@ -77,6 +77,21 @@ final class DashboardsTest extends TestCase
         $this->assertSame(1, SeekerProfile::count());
     }
 
+    public function test_profile_strength_tips_name_each_field_once(): void
+    {
+        // Empty: "Add your skills" (+10), not that and "Add at least 5 skills" (+10) in two of three slots.
+        $tips = collect($this->actingAs($this->seeker)->getJson('/api/v1/seeker/profile')->json('meta.strength.tips'))->pluck('key');
+        $this->assertEmpty($tips->intersect(['headline_detail', 'skills_five', 'summary_detail', 'resume_recent']));
+        $this->assertSame('resume', $tips->first());
+
+        // Once the basic one is done, the next step shows.
+        $this->putJson('/api/v1/seeker/profile', [...self::PROFILE, 'headline' => 'Engineer'])->assertOk();
+        $tips = collect($this->getJson('/api/v1/seeker/profile')->json('meta.strength.tips'))->pluck('key');
+        $this->assertContains('headline_detail', $tips);
+        $this->assertContains('skills_five', $tips);
+        $this->assertNotContains('headline', $tips);
+    }
+
     public function test_profile_strength_judges_quality_not_just_presence(): void
     {
         $this->actingAs($this->seeker)->putJson('/api/v1/seeker/profile', [

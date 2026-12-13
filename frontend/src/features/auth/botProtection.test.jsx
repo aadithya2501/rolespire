@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockApi, SEEKER, sentBody, UNAUTHENTICATED } from '@/test/http';
@@ -45,6 +45,49 @@ describe('bot protection', () => {
     await user.click(screen.getByRole('button', { name: 'Create account' }));
     await waitFor(() => expect(sentBody(api, 'POST', 'auth/register')).toMatchObject({ website: '' }));
     expect(sentBody(api, 'POST', 'auth/register')).not.toHaveProperty('captcha_token'); // off by default
+  });
+
+  it('tells password managers to skip the hidden field', async () => {
+    mockApi({ 'GET auth/me': UNAUTHENTICATED });
+    renderApp('/register?role=seeker');
+    await screen.findByLabelText('Full name');
+
+    const trap = document.querySelector('input[name="website"]');
+    expect(trap).toHaveAttribute('data-1p-ignore');
+    expect(trap).toHaveAttribute('data-lpignore', 'true');
+    expect(trap).toHaveAttribute('data-bwignore');
+    expect(trap).toHaveAttribute('data-form-type', 'other');
+  });
+
+  it('if something filled the hidden field anyway, says so and clears it so the next try works', async () => {
+    const api = mockApi({
+      'GET auth/me': UNAUTHENTICATED,
+      'POST auth/register': (init) =>
+        JSON.parse(init.body).website ? [422, { message: 'Something went wrong. Please try again.', errors: { website: ['Something went wrong. Please try again.'] } }] : [201, { data: SEEKER }],
+    });
+    const user = userEvent.setup();
+    renderApp('/register?role=seeker');
+    await fillSignUp(user);
+    fireEvent.change(document.querySelector('input[name="website"]'), { target: { value: 'https://autofilled.example' } });
+
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(await screen.findByText('Something went wrong. Please try again.')).toBeInTheDocument();
+    expect(document.querySelector('input[name="website"]')).toHaveValue('');
+
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    await waitFor(() => expect(sentBody(api, 'POST', 'auth/register')).toMatchObject({ website: '' }));
+  });
+
+  it('shows Turnstile even though its ready() refuses scripts loaded this way', async () => {
+    const widget = switchCaptchaOn();
+    // What Turnstile's api.js does when its script tag is async, as ours is.
+    widget.ready = () => {
+      throw new Error('Remove async/defer from the Turnstile api.js script tag before using turnstile.ready().');
+    };
+    mockApi({ 'GET auth/me': UNAUTHENTICATED });
+    renderApp('/register?role=seeker');
+
+    await waitFor(() => expect(widget.render).toHaveBeenCalled());
   });
 
   it('with the captcha on, sends its token with the sign-up', async () => {

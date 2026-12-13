@@ -13,7 +13,7 @@ export function ForgotPasswordPage() {
   const [sentMessage, setSentMessage] = useState(null);
 
   const captcha = useCaptcha();
-  const { values, errors, formError, isSubmitting, handleChange, handleSubmit } = useForm(
+  const { values, errors, formError, isSubmitting, handleChange, handleSubmit, setValue } = useForm(
     { email: '', website: '' },
     {
       validate: ({ email }) => (isEmail(email) ? {} : { email: 'Enter a valid email address.' }),
@@ -26,6 +26,8 @@ export function ForgotPasswordPage() {
           setSentMessage(message);
         } catch (error) {
           captcha.reset(); // tokens work once
+          // Refused for the hidden field (only bots fill it, but autofill might): empty it for the next try.
+          if (error?.fieldError?.('website')) setValue('website', '');
           throw error;
         }
       },
@@ -45,7 +47,7 @@ export function ForgotPasswordPage() {
         </Alert>
       ) : (
         <form className={styles.form} onSubmit={handleSubmit} noValidate>
-          {formError && <Alert tone="danger">{formError}</Alert>}
+          {(formError || errors.website) && <Alert tone="danger">{formError ?? errors.website}</Alert>}
 
           <TextField
             label="Email"

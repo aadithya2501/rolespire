@@ -23,10 +23,10 @@ return [
     // Anek (headings, pay) and Mukta 400 (body text). Other weights load when used.
     'preload_fonts' => ['anek-latin-latin-wght', 'mukta-latin-400'],
 
-    // Where the pictures for shared job links are kept (drawn on first request; see ShareImage).
     // The built service worker, served at /sw.js so it may look after the whole site (phase 9 §4).
     'service_worker_path' => env('SPA_SERVICE_WORKER_PATH', public_path('spa/sw.js')),
 
+    // Where the pictures for shared job links are kept (drawn on first request; see ShareImage).
     'share_image_path' => env('SPA_SHARE_IMAGE_PATH', storage_path('app/share-images')),
 
     // Top-level paths the React app knows. Anything else gets a real 404

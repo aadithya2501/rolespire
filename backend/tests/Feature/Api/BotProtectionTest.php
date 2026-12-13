@@ -41,7 +41,8 @@ final class BotProtectionTest extends TestCase
 
     public function test_the_hidden_field_turns_away_form_filling_bots(): void
     {
-        $this->signUp(['website' => 'http://spam.example'])->assertUnprocessable()->assertJsonValidationErrors('website');
+        $this->signUp(['website' => 'http://spam.example'])->assertUnprocessable()
+            ->assertJsonPath('errors.website.0', 'Something went wrong. Please try again.');
         $this->assertSame(0, User::count());
 
         $this->postJson('/api/v1/auth/forgot-password', ['email' => 'asha@example.com', 'website' => 'x'])->assertUnprocessable();
@@ -67,7 +68,7 @@ final class BotProtectionTest extends TestCase
         $this->turnstile();
         Http::fake(['challenges.cloudflare.com/*' => Http::sequence()->push(['success' => false])->push(['success' => true])]);
 
-        $this->signUp()->assertUnprocessable()->assertJsonValidationErrors('captcha_token');
+        $this->signUp()->assertUnprocessable()->assertJsonPath('errors.captcha_token.0', 'Please confirm you’re not a robot.');
         $this->signUp(['captcha_token' => 'refused'])->assertUnprocessable()->assertJsonValidationErrors('captcha_token');
         $this->signUp(['captcha_token' => 'good'])->assertCreated();
 

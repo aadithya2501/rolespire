@@ -60,6 +60,9 @@ final class RegisterRequest extends FormRequest
         return [
             'email.unique' => 'An account with this email already exists.',
             'role.in' => 'Choose whether you are looking for work or hiring.',
+            // Only bots fill the hidden field; a plain message tells them nothing.
+            'website.prohibited' => 'Something went wrong. Please try again.',
+            'captcha_token.required' => 'Please confirm you’re not a robot.',
         ];
     }
 

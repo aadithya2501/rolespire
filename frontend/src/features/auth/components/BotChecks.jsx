@@ -10,7 +10,19 @@ export function HoneypotField({ value, onChange }) {
     <div className={styles.trap} aria-hidden="true">
       <label>
         Leave this empty
-        <input type="text" name="website" tabIndex={-1} autoComplete="off" value={value} onChange={onChange} />
+        {/* The data- attributes ask password managers (1Password, LastPass, Bitwarden, Dashlane) to leave it alone. */}
+        <input
+          type="text"
+          name="website"
+          tabIndex={-1}
+          autoComplete="off"
+          data-1p-ignore=""
+          data-lpignore="true"
+          data-bwignore=""
+          data-form-type="other"
+          value={value}
+          onChange={onChange}
+        />
       </label>
     </div>
   );
@@ -67,16 +79,21 @@ export function useCaptcha() {
         const render = () => {
           if (!active || !container.current || widgetId.current !== null) return;
           api.current = provider;
-          widgetId.current = provider.render(container.current, {
-            sitekey: config.siteKey,
-            theme: 'auto',
-            callback: (value) => setToken(value),
-            'expired-callback': () => setToken(null),
-            'error-callback': () => setToken(null),
-          });
+          try {
+            widgetId.current = provider.render(container.current, {
+              sitekey: config.siteKey,
+              theme: 'auto',
+              callback: (value) => setToken(value),
+              'expired-callback': () => setToken(null),
+              'error-callback': () => setToken(null),
+            });
+          } catch {
+            setFailed(true);
+          }
         };
-        // reCAPTCHA signals when it is ready; Turnstile is ready once its script has run.
-        if (typeof provider.ready === 'function') provider.ready(render);
+        // reCAPTCHA signals when it is ready. Turnstile is ready once its script has run, and its
+        // ready() refuses scripts loaded the way this one is (async), so it is never called.
+        if (config.provider === 'recaptcha') provider.ready(render);
         else render();
       },
       () => active && setFailed(true),
@@ -98,7 +115,9 @@ export function useCaptcha() {
     widget: config ? (
       <div className={styles.captcha}>
         <div ref={container} />
-        {failed && <p className={styles.failed}>The robot check couldn’t load. Check your connection and reload the page.</p>}
+        {failed && (
+          <p className={styles.failed}>The robot check couldn’t load. Check your connection and reload the page.</p>
+        )}
       </div>
     ) : null,
   };

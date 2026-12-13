@@ -7,6 +7,11 @@ import styles from './InstallHelp.module.scss';
 const isAppleMobile = () =>
   /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
+// Browsers inside other apps (WhatsApp, LinkedIn, Instagram, Facebook…) have no Add to Home Screen.
+// Safari, Chrome, Firefox and Edge on iPhone do, and say "Safari/" in their user agent.
+const IN_APP = /FBAN|FBAV|Instagram|LinkedInApp|WhatsApp|Line\/|Twitter|GSA\//i;
+const canAddToHomeScreen = () => isAppleMobile() && /Safari\//.test(navigator.userAgent) && !IN_APP.test(navigator.userAgent);
+
 /**
  * "Install app" (phase 9 design §4): `available` when the browser offers installation, or on
  * iPhone and iPad, which have no prompt (`install` then shows how to Add to Home Screen; render
@@ -17,7 +22,7 @@ const isAppleMobile = () =>
 export function useInstallApp() {
   const offered = useSyncExternalStore(subscribeToInstall, hasInstallOffer, () => false);
   const standalone = useMediaQuery('(display-mode: standalone)') || navigator.standalone === true;
-  const apple = isAppleMobile();
+  const apple = canAddToHomeScreen();
   const [helpOpen, setHelpOpen] = useState(false);
 
   const help = apple ? (

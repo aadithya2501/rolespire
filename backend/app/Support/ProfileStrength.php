@@ -20,6 +20,9 @@ final class ProfileStrength
 
     private const LEVELS = [90 => 'Excellent', 70 => 'Strong', 40 => 'Good', 0 => 'Getting started'];
 
+    /** A next-step tip shows only once its basic check is done, so each field is named once. */
+    private const NEXT_STEP_OF = ['headline_detail' => 'headline', 'skills_five' => 'skills', 'summary_detail' => 'summary', 'resume_recent' => 'resume'];
+
     /**
      * @return array{score: int, level: string, tips: list<array{key: string, label: string, hint: string, points: int, target: string}>}
      */
@@ -45,13 +48,14 @@ final class ProfileStrength
             ['links', 5, filled($profile?->linkedin_url) || filled($profile?->portfolio_url), 'Add LinkedIn or a portfolio', 'A link lets employers see more of your work.', 'profile'],
         ];
 
+        $done = array_column(array_map(static fn (array $check): array => [$check[0], $check[2]], $checks), 1, 0);
+
         $score = 0;
         $tips = [];
-        foreach ($checks as [$key, $points, $done, $label, $hint, $target]) {
-            if ($done) {
+        foreach ($checks as [$key, $points, $met, $label, $hint, $target]) {
+            if ($met) {
                 $score += $points;
-            } elseif ($key !== 'resume_recent' || $newestResume !== null) {
-                // "Refresh your resume" only makes sense once there is one.
+            } elseif (! isset(self::NEXT_STEP_OF[$key]) || $done[self::NEXT_STEP_OF[$key]]) {
                 $tips[] = compact('key', 'label', 'hint', 'points', 'target');
             }
         }

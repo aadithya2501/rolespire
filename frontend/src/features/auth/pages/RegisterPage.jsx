@@ -29,7 +29,7 @@ export function RegisterPage() {
     : '';
 
   const captcha = useCaptcha();
-  const { values, errors, formError, isSubmitting, handleChange, handleSubmit } = useForm(
+  const { values, errors, formError, isSubmitting, handleChange, handleSubmit, setValue } = useForm(
     { role: presetRole, name: '', email: '', password: '', password_confirmation: '', website: '' },
     {
       validate,
@@ -39,6 +39,8 @@ export function RegisterPage() {
           user = await register(captcha.enabled ? { ...data, captcha_token: captcha.token } : data);
         } catch (error) {
           captcha.reset(); // tokens work once
+          // Refused for the hidden field (only bots fill it, but autofill might): empty it for the next try.
+          if (error?.fieldError?.('website')) setValue('website', '');
           throw error;
         }
         // A job seeker who signed up from a job page goes back to apply.
@@ -56,7 +58,7 @@ export function RegisterPage() {
       </header>
 
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
-        {formError && <Alert tone="danger">{formError}</Alert>}
+        {(formError || errors.website) && <Alert tone="danger">{formError ?? errors.website}</Alert>}
 
         <RoleSelector value={values.role} onChange={handleChange} error={errors.role} />
 

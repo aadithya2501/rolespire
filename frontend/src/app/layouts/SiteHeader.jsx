@@ -127,7 +127,6 @@ export function SiteHeader() {
 
       <Sheet open={menuOpen} title="Menu" onClose={closeMenu}>
         <ul className={styles.menuList}>
-          <InstallAppButton className={styles.menuLink} listItem />
           {LINKS.map((link) => (
             <li key={link.to}>
               <NavLink to={link.to} className={styles.menuLink} onClick={closeMenu}>
@@ -136,6 +135,8 @@ export function SiteHeader() {
               </NavLink>
             </li>
           ))}
+          {/* After the places to go. */}
+          <InstallAppButton className={styles.menuLink} listItem />
         </ul>
         {status === 'authenticated' && (
           <ul className={styles.menuList}>
