@@ -11,7 +11,8 @@ describe('session restore', () => {
 
     renderApp('/');
 
-    expect(await screen.findByRole('button', { name: 'Account menu for Asha Verma' })).toBeInTheDocument();
+    // Behind a redirect and two parts that load on demand (the signed-in layout, the seeker area).
+    expect(await screen.findByRole('button', { name: 'Account menu for Asha Verma' }, { timeout: 3000 })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Sign in' })).not.toBeInTheDocument();
   });
 

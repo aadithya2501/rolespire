@@ -24,6 +24,7 @@ use App\Http\Controllers\Api\V1\Seeker\OverviewController as SeekerOverviewContr
 use App\Http\Controllers\Api\V1\Seeker\ProfileController;
 use App\Http\Controllers\Api\V1\Seeker\ResumeController;
 use App\Http\Controllers\Api\V1\Seeker\SavedJobController;
+use App\Http\Controllers\Api\V1\SearchSuggestionsController;
 use App\Http\Controllers\Api\V1\SkillSearchController;
 use Illuminate\Support\Facades\Route;
 
@@ -39,6 +40,7 @@ Route::get('/health', HealthController::class)->name('health');
 // Public reference data
 Route::get('/reference-data', ReferenceDataController::class)->middleware('throttle:120,1')->name('reference-data');
 Route::get('/skills', SkillSearchController::class)->middleware('throttle:60,1')->name('skills.search');
+Route::get('/search-suggestions', SearchSuggestionsController::class)->middleware('throttle:60,1')->name('search-suggestions');
 
 // Public job search and pages
 Route::middleware('throttle:120,1')->group(function (): void {

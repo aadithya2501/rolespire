@@ -72,3 +72,47 @@
 .submit {
   padding-inline: var(--space-6);
 }
+
+// Suggestions under a field (SuggestInput).
+.suggestions {
+  position: absolute;
+  inset: calc(100% + 6px) 0 auto;
+  z-index: 30;
+  max-height: 18rem;
+  margin: 0;
+  padding: var(--space-1);
+  overflow-y: auto;
+  border: var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-2);
+  list-style: none;
+}
+
+.suggestion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  cursor: pointer;
+
+  &:hover,
+  &[aria-selected='true'] {
+    background: var(--color-accent-soft);
+  }
+
+  // The option the arrow keys are on: the same ring as menu items.
+  &[aria-selected='true'] {
+    box-shadow: inset 0 0 0 2px var(--color-accent);
+  }
+}
+
+.kind {
+  flex: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}

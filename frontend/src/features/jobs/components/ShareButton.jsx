@@ -2,7 +2,6 @@ import { Suspense } from 'react';
 import { lazyComponent } from '@/app/lazyRoute';
 import { OptionalBoundary } from '@/app/OptionalBoundary';
 import { Icon } from '@/components';
-import { jobShare } from '@/lib/share';
 // Same look as Save, which it sits beside.
 import styles from './SaveJobButton.module.scss';
 
@@ -34,7 +33,7 @@ export function ShareButton({ job, variant = 'icon' }) {
   return (
     <OptionalBoundary>
       <Suspense fallback={placeholder}>
-        <ShareMenu share={jobShare(job)} name={`Share ${job.title}`} variant={variant} />
+        <ShareMenu job={job} variant={variant} />
       </Suspense>
     </OptionalBoundary>
   );

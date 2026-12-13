@@ -72,6 +72,8 @@ describe('saving jobs', () => {
     mockApi({ ...reference, 'GET auth/me': [200, { data: EMPLOYER }], 'GET jobs': [200, searchPage([JOB], { total: 1 })] });
     renderApp('/jobs');
 
+    // Wait for the signed-in layout (the session check's page is replaced when it arrives).
+    await waitFor(() => expect(screen.queryByRole('navigation', { name: 'Primary' })).not.toBeInTheDocument());
     expect(await screen.findByRole('link', { name: JOB.title })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: `Save ${JOB.title}` })).not.toBeInTheDocument();
   });

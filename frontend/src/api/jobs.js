@@ -6,6 +6,10 @@ import { api } from './client';
  */
 export const searchJobs = (query, options) => api.get('jobs', { ...options, query });
 
+/** GET /search-suggestions?q=&field=what|where — `{ kind, label }[]` while typing in a search box. */
+export const fetchSearchSuggestions = (q, field, options) =>
+  api.get('search-suggestions', { ...options, query: { q, field } }).then((response) => response.data);
+
 /** GET /jobs/{slug} — `{ data: job, more_from_company: job[] }` */
 export const fetchJob = (slug, options) => api.get(`jobs/${encodeURIComponent(slug)}`, options);
 

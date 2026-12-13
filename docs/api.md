@@ -30,6 +30,7 @@ Status codes: `200/201` success, `204` no content, `401` unauthenticated, `403` 
 | GET | `/jobs/{slug}` | public | 3 |
 | GET | `/reference-data` | public | 2 |
 | GET | `/skills?q=` | public | 2 |
+| GET | `/search-suggestions?q=&field=` | public | 9 |
 | GET | `/companies/{slug}` | public | 3 |
 | GET / PUT | `/employer/company` | employer | 2 |
 | GET | `/employer/jobs?status=` | employer | 2 |
@@ -195,6 +196,12 @@ with `Intl.DisplayNames`, so only codes are sent.
 ### `GET /skills?q=react` — public · throttle 60/min
 `{ "data": ["React", "React Native"] }` — up to 10 names, most-used first. Aliases match
 (`reactjs` → React).
+
+### `GET /search-suggestions?q=rea&field=what` — public · throttle 60/min
+Suggestions while typing in the job search boxes. `field`: `what` (default) or `where`; `q`: up to
+60 characters, fewer than 2 return `[]`. `{ "data": [{ "kind": "title", "label": "React Developer" }, …] }`.
+`what`: up to 4 job titles from open jobs (most open jobs first), 3 vetted skills, 2 companies with open
+jobs. `where`: up to 6 cities with open jobs (by prefix), plus "Remote" when it matches. Each label once.
 
 ## Employer: company (Phase 2) — `auth:sanctum` + `role:employer`
 

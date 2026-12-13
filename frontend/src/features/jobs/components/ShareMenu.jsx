@@ -1,5 +1,6 @@
 import { DropdownMenu, Icon, useToast } from '@/components';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { jobShare } from '@/lib/share';
 // Same look as Save, which it sits beside.
 import styles from './SaveJobButton.module.scss';
 
@@ -39,9 +40,11 @@ const TARGET_ICONS = {
  * phone's own share sheet; elsewhere a menu of WhatsApp, LinkedIn, X, Email and
  * Copy link. Works for everyone, signed in or not.
  *
- * @param {{ share: ReturnType<typeof import('@/lib/share').jobShare>, name: string, variant?: 'icon'|'full' }} props
+ * @param {{ job: object, variant?: 'icon'|'full' }} props (job as for ShareButton)
  */
-export function ShareMenu({ share, name, variant = 'icon' }) {
+export function ShareMenu({ job, variant = 'icon' }) {
+  const share = jobShare(job);
+  const name = `Share ${job.title}`;
   const toast = useToast();
   const touch = useMediaQuery('(pointer: coarse)');
   const className = [styles.button, variant === 'full' ? styles.full : styles.icon].join(' ');

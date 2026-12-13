@@ -1,9 +1,13 @@
-import { useState } from 'react';
-import { Button, Icon, Sheet } from '@/components';
+import { Suspense, useState } from 'react';
+import { lazyComponent } from '@/app/lazyRoute';
+import { Button, Icon, Sheet, Skeleton } from '@/components';
 import { formatSalaryShort } from '@/lib/format';
 import { activeFilterCount } from '@/lib/jobFilters';
-import { FilterPanel } from './FilterPanel';
 import styles from './FilterChips.module.scss';
+
+// The filter controls show only in the sheet, so they load on demand (first-load budget),
+// fetched as soon as a pointer or keyboard focus reaches the chips.
+const FilterPanel = lazyComponent(() => import('./FilterPanel'), 'FilterPanel');
 
 /** One chip per filter group, in the order people narrow a search (sample 01). */
 const GROUPS = [
@@ -57,7 +61,7 @@ export function FilterChips({ filters, reference, referenceError, onRetryReferen
 
   return (
     <>
-      <ul className={styles.chips} role="list" aria-label="Filters">
+      <ul className={styles.chips} role="list" aria-label="Filters" onPointerOver={FilterPanel.preload} onFocus={FilterPanel.preload}>
         <li>
           <button
             type="button"
@@ -112,15 +116,17 @@ export function FilterChips({ filters, reference, referenceError, onRetryReferen
           </div>
         }
       >
-        <FilterPanel
-          filters={filters}
-          reference={reference}
-          referenceError={referenceError}
-          onRetry={onRetryReference}
-          onChange={onChange}
-          onClear={onClear}
-          only={group?.key}
-        />
+        <Suspense fallback={<Skeleton height="12rem" radius="12px" />}>
+          <FilterPanel
+            filters={filters}
+            reference={reference}
+            referenceError={referenceError}
+            onRetry={onRetryReference}
+            onChange={onChange}
+            onClear={onClear}
+            only={group?.key}
+          />
+        </Suspense>
       </Sheet>
     </>
   );

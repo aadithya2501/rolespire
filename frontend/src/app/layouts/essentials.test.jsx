@@ -84,10 +84,11 @@ describe('offline notice', () => {
 
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     act(() => window.dispatchEvent(new Event('offline')));
-    expect(screen.getByText(/You’re offline/)).toBeInTheDocument();
+    // The notice may still be subscribing (it mounts with the page); it reads the state when it does.
+    expect(await screen.findByText(/You’re offline/)).toBeInTheDocument();
 
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
     act(() => window.dispatchEvent(new Event('online')));
-    expect(screen.queryByText(/You’re offline/)).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText(/You’re offline/)).not.toBeInTheDocument());
   });
 });
