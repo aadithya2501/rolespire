@@ -168,3 +168,10 @@
   background: var(--color-text);
   color: var(--color-bg);
 }
+
+// An applicant who deleted their account: an empty trace (privacy spec §5.6).
+.card[data-deleted='true'] {
+  border-style: dashed;
+  background: transparent;
+  color: var(--color-text-muted);
+}

@@ -179,6 +179,33 @@ export function ApplicantPage() {
     detail: event.note,
   }));
 
+  // Someone who deleted their account: only the stage and dates remain (privacy spec §5.6).
+  if (application.applicant.deleted) {
+    return (
+      <div className={styles.page}>
+        <Link to={`/employer/jobs/${application.job.id}/applicants`} className={styles.back}>
+          ← Applicants for {application.job.title}
+        </Link>
+        <header className={styles.detailHeader}>
+          <div>
+            <h1>Deleted applicant</h1>
+            <p className={styles.meta}>
+              {application.job.title} · Applied {dateFormat.format(new Date(application.applied_at))}
+            </p>
+          </div>
+          <ApplicationStatusBadge status={application.status} label={application.status_label} />
+        </header>
+        <Alert tone="warning">
+          This person deleted their Hireline account, so their details, resume and cover letter are gone.
+        </Alert>
+        <section className={styles.card} aria-labelledby="history-title">
+          <h2 id="history-title">History</h2>
+          <Timeline items={timeline} label="Application history" />
+        </section>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.page}>
       <Link to={`/employer/jobs/${application.job.id}/applicants`} className={styles.back}>

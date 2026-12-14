@@ -24,6 +24,8 @@ function Card({ application, moves, isSaving, onMove, onDragStart }) {
     <li
       className={styles.card}
       data-application={application.id}
+      // Someone who deleted their account: an empty trace, shown dashed (privacy spec §5.6).
+      data-deleted={applicant.deleted ? 'true' : undefined}
       aria-busy={isSaving || undefined}
       draggable={canMove && !isSaving}
       onDragStart={canMove && !isSaving ? (event) => onDragStart(event, application) : undefined}

@@ -61,21 +61,27 @@ export function ApplicantRow({ application, statusOptions, onChanged, showJob = 
         </Link>
         <p className={styles.meta}>
           {showJob && application.job ? `${application.job.title} · ` : ''}
-          {application.applicant.email} · Applied {formatRelativeTime(application.applied_at)}
+          {application.applicant.email && `${application.applicant.email} · `}
+          Applied {formatRelativeTime(application.applied_at)}
           {application.has_cover_letter && ' · Cover letter'}
         </p>
       </div>
 
-      <button
-        type="button"
-        className={styles.resumeLink}
-        title={application.resume_original_name}
-        aria-label={`Download resume of ${application.applicant.name}`}
-        disabled={isDownloading}
-        onClick={() => download(applicantResumeUrl(application.id), application.resume_original_name)}
-      >
-        <Icon name="download" size={16} /> Resume
-      </button>
+      {application.resume_original_name ? (
+        <button
+          type="button"
+          className={styles.resumeLink}
+          title={application.resume_original_name}
+          aria-label={`Download resume of ${application.applicant.name}`}
+          disabled={isDownloading}
+          onClick={() => download(applicantResumeUrl(application.id), application.resume_original_name)}
+        >
+          <Icon name="download" size={16} /> Resume
+        </button>
+      ) : (
+        // A deleted applicant's resume copy is gone; keep the column.
+        <span className={styles.resumeLink} aria-hidden="true" />
+      )}
 
       <div className={styles.status}>
         {application.can_change_status ? (
