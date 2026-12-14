@@ -84,6 +84,11 @@ class AppServiceProvider extends ServiceProvider
                 : Limit::perMinute(60)->by('writes:'.($request->user()?->id ?? $request->ip()));
         });
 
+        // Download your data: building the ZIP reads every resume, so a few an hour per account.
+        RateLimiter::for('data-export', function (Request $request): Limit {
+            return Limit::perHour(3)->by('data-export:'.($request->user()?->id ?? $request->ip()));
+        });
+
         // Changing password: per account, so a stolen session can't keep
         // guessing the current password by switching networks, and people
         // sharing an office IP don't block each other.

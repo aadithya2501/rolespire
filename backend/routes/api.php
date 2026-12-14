@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\Account\AccountController;
+use App\Http\Controllers\Api\V1\Account\DataExportController;
 use App\Http\Controllers\Api\V1\Account\NotificationSettingsController;
 use App\Http\Controllers\Api\V1\Admin\AccountController as AdminAccountController;
 use App\Http\Controllers\Api\V1\Admin\AccountModerationController as AdminAccountModerationController;
@@ -152,6 +153,7 @@ Route::prefix('account')
     ->middleware(['auth:sanctum', 'throttle:writes'])
     ->group(function (): void {
         Route::put('/', [AccountController::class, 'update'])->name('update');
+        Route::get('data', DataExportController::class)->middleware('throttle:data-export')->name('data');
         Route::put('password', [AccountController::class, 'updatePassword'])->middleware('throttle:password')->name('password');
         Route::get('notifications', [NotificationSettingsController::class, 'show'])->name('notifications.show');
         Route::put('notifications', [NotificationSettingsController::class, 'update'])->name('notifications.update');
