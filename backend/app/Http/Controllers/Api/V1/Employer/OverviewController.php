@@ -26,7 +26,8 @@ final class OverviewController extends Controller
         abort_if($company === null, 409, 'Set up your company profile first.');
 
         $since = now()->subDays(self::NEW_WITHIN_DAYS);
-        $applications = fn (): Builder => Application::query()->whereIn('job_listing_id', $company->jobListings()->select('id'));
+        // A removed listing's applicants are closed to the employer.
+        $applications = fn (): Builder => Application::query()->whereIn('job_listing_id', $company->jobListings()->notRemoved()->select('id'));
 
         $byStatus = $applications()->selectRaw('status, count(*) as aggregate')->groupBy('status')->pluck('aggregate', 'status');
         $pipeline = collect(ApplicationStatus::cases())->map(fn (ApplicationStatus $status) => [

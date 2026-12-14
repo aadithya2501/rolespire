@@ -15,13 +15,16 @@ final class ApplicationPolicy
         return $user->isSeeker() && $application->user_id === $user->id;
     }
 
-    /** The employer whose company posted the job. */
+    /**
+     * The employer whose company posted the job, unless Hireline removed the
+     * listing (a scam listing's applicants and resumes are closed to it).
+     */
     public function manageAsEmployer(User $user, Application $application): bool
     {
         $company = $user->company;
 
         return $user->isEmployer()
             && $company !== null
-            && $application->jobListing()->where('company_id', $company->id)->exists();
+            && $application->jobListing()->where('company_id', $company->id)->notRemoved()->exists();
     }
 }

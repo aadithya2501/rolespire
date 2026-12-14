@@ -28,7 +28,7 @@ final class AllApplicantsController extends Controller
         $company = $request->user()->company;
         abort_if($company === null, 409, 'Set up your company profile first.');
 
-        $jobIds = $company->jobListings()->pluck('id');
+        $jobIds = $company->jobListings()->notRemoved()->pluck('id'); // a removed listing's applicants are closed
         $filters = $request->validate([
             'status' => ['nullable', Rule::enum(ApplicationStatus::class)],
             'job' => ['nullable', 'integer', Rule::in($jobIds->all())],
@@ -59,7 +59,7 @@ final class AllApplicantsController extends Controller
             'meta' => [
                 'counts' => ['all' => $byStatus->sum()] + $byStatus->all(),
                 'statuses' => ApplicationStatus::options(),
-                'jobs' => $company->jobListings()->latest('id')->get(['id', 'title'])->map->only(['id', 'title'])->values(),
+                'jobs' => $company->jobListings()->notRemoved()->latest('id')->get(['id', 'title'])->map->only(['id', 'title'])->values(),
             ],
         ]);
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use App\Enums\ListingModeration;
 use App\Models\Application;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -32,6 +33,8 @@ final class SeekerApplicationResource extends JsonResource
                 'company_name' => $job->company?->name,
                 'is_open' => $job->isOpen(),
             ],
+            // Hireline took the listing down: the application shows a warning (never pay to apply).
+            'job_removed' => $job->moderation === ListingModeration::Removed,
             'resume_original_name' => $this->resume_original_name,
             'cover_letter' => $this->cover_letter,
             'events' => ApplicationEventResource::collection($this->whenLoaded('events')),

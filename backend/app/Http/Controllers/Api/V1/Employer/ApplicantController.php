@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Employer;
 
 use App\Actions\Applications\ChangeApplicationStatus;
 use App\Enums\ApplicationStatus;
+use App\Enums\ListingModeration;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Employer\ChangeApplicationStatusRequest;
 use App\Http\Resources\EmployerApplicationResource;
@@ -36,6 +37,7 @@ final class ApplicantController extends Controller
     public function index(Request $request, JobListing $job): AnonymousResourceCollection
     {
         Gate::authorize('manage', $job);
+        abort_if($job->moderation === ListingModeration::Removed, 403, 'Hireline removed this listing, so its applicants are no longer available.');
         $validated = $request->validate([
             'status' => ['nullable', Rule::enum(ApplicationStatus::class)],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:'.self::MAX_PER_PAGE],

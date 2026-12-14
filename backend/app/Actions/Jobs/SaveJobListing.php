@@ -35,6 +35,11 @@ final class SaveJobListing
     /** @param array<string, mixed> $data Validated fields (see SaveJobListingRequest) */
     public function handle(Company $company, User $author, array $data, ?JobListing $job = null): JobListing
     {
+        // Held or removed by Hireline: no editing a listing out of review.
+        if (($lock = $job?->moderationLock()) !== null) {
+            throw ValidationException::withMessages(['job' => $lock]);
+        }
+
         return DB::transaction(function () use ($company, $author, $data, $job): JobListing {
             $job ??= new JobListing(['status' => JobStatus::Draft]);
             $isNew = ! $job->exists;

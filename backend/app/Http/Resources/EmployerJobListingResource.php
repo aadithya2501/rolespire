@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use App\Enums\ListingModeration;
 use App\Models\JobListing;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -25,7 +26,11 @@ final class EmployerJobListingResource extends JsonResource
             'slug' => $this->slug,
             'status' => $this->status->value,
             'status_label' => $this->status->label(),
-            'allowed_transitions' => array_map(fn ($status) => $status->value, $this->status->allowedTransitions()),
+            'allowed_transitions' => array_map(fn ($status) => $status->value, $this->resource->allowedTransitions()),
+            // Hireline's hold or removal; the reason is shown only for a removal.
+            'moderation' => $this->moderation?->value,
+            'moderation_label' => $this->moderation?->label(),
+            'moderation_reason' => $this->moderation === ListingModeration::Removed ? $this->moderation_reason : null,
             'can_delete' => $request->user()?->can('delete', $this->resource) ?? false,
 
             'industry_id' => $this->industry_id,

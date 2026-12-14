@@ -22,6 +22,11 @@ final class ChangeJobListingStatus
             return $job;
         }
 
+        // Held: nothing until Hireline decides. Removed: only archiving.
+        if (($lock = $job->moderationLock()) !== null && ! in_array($target, $job->allowedTransitions(), true)) {
+            throw ValidationException::withMessages(['status' => $lock]);
+        }
+
         if (! $job->status->canTransitionTo($target)) {
             throw ValidationException::withMessages([
                 'status' => "A {$job->status->label()} job cannot be moved to {$target->label()}.",

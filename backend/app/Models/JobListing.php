@@ -170,6 +170,47 @@ class JobListing extends Model
     }
 
     /**
+     * Why the employer can't edit or move this listing right now, or null if they can.
+     * Held: wait for Hireline. Removed: only archiving is left (checked by the caller).
+     */
+    public function moderationLock(): ?string
+    {
+        return match ($this->moderation) {
+            ListingModeration::Held => 'This listing is under review. You can’t change it until Hireline has checked it.',
+            ListingModeration::Removed => 'Hireline removed this listing. It can’t be edited or republished.',
+            null => null,
+        };
+    }
+
+    /**
+     * Where the employer may move this listing: its status rules, narrowed by
+     * moderation (held: nowhere; removed: archive only).
+     *
+     * @return list<JobStatus>
+     */
+    public function allowedTransitions(): array
+    {
+        $allowed = $this->status->allowedTransitions();
+
+        return match ($this->moderation) {
+            ListingModeration::Held => [],
+            ListingModeration::Removed => in_array(JobStatus::Archived, $allowed, true) ? [JobStatus::Archived] : [],
+            null => $allowed,
+        };
+    }
+
+    /**
+     * Not removed by Hireline: its applicants stay with the employer. (Held
+     * listings keep them; nothing has been decided yet.)
+     *
+     * @param  Builder<JobListing>  $query
+     */
+    public function scopeNotRemoved(Builder $query): void
+    {
+        $query->where(fn (Builder $q) => $q->whereNull('moderation')->orWhere('moderation', '!=', ListingModeration::Removed->value));
+    }
+
+    /**
      * The one public visibility rule (with isOpen): listings accepting
      * applications. Published, not expired, not held or removed, company
      * active and its owner not suspended. Every public list uses this.

@@ -29,6 +29,7 @@ final class ApplicationController extends Controller
     {
         return [
             'jobListing.company' => fn ($query) => $query->withTrashed(),
+            'jobListing.company.owner',
             ...($withEvents ? ['events'] : []),
         ];
     }
