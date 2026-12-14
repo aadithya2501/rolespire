@@ -6,6 +6,7 @@ import { useForm } from '@/hooks/useForm';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { isStrongPassword } from '@/lib/validation';
 import { NotificationSettings } from './NotificationSettings';
+import { YourData } from './YourData';
 import styles from './AccountPage.module.scss';
 
 function NameForm() {
@@ -115,6 +116,7 @@ export function AccountPage() {
       <NameForm />
       <NotificationSettings />
       <PasswordForm />
+      <YourData />
     </div>
   );
 }

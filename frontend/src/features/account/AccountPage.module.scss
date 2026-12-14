@@ -8,3 +8,31 @@
 .header h1 {
   font-size: var(--text-3xl);
 }
+
+// "Your data"
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+
+  a {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+}
+
+.dataRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-3);
+}
+
+.subTitle {
+  font-size: var(--text-base);
+}
+
+.dangerButton {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}

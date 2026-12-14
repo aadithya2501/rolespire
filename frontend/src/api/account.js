@@ -1,3 +1,4 @@
+import { API_BASE } from '@/config';
 import { api } from './client';
 
 /** Change the signed-in user's display name. Resolves to the updated user. */
@@ -15,3 +16,9 @@ export const saveNotificationSettings = (changes) => api.put('account/notificati
 /** Turns one email off from the signed link in that email (no sign-in). */
 export const unsubscribe = ({ user, type, signature }) =>
   api.post(`email/unsubscribe/${encodeURIComponent(user)}/${encodeURIComponent(type)}`, undefined, { query: { signature } });
+
+/** GET /account/data — the person's data as a ZIP (download it with downloadFile). */
+export const MY_DATA_URL = `${API_BASE}/account/data`;
+
+/** DELETE /account { password } — erases the account; the session ends on the server. */
+export const deleteAccount = (password) => api.delete('account', { body: { password } });

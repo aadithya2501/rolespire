@@ -69,6 +69,9 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
+  /** Forget the signed-in user when the server already ended the session (the account was deleted). */
+  const forget = useCallback(() => dispatch({ type: 'signedOut' }), []);
+
   /** Replace the signed-in user after an account change (e.g. a new name). */
   const updateUser = useCallback((user) => dispatch({ type: 'signedIn', user }), []);
 
@@ -80,14 +83,15 @@ export function AuthProvider({ children }) {
       register,
       logout,
       updateUser,
+      forget,
     }),
-    [state, login, register, logout, updateUser],
+    [state, login, register, logout, updateUser, forget],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-/** @returns {{ status: string, user: object|null, isAuthenticated: boolean, login: Function, register: Function, logout: Function, updateUser: Function }} */
+/** @returns {{ status: string, user: object|null, isAuthenticated: boolean, login: Function, register: Function, logout: Function, updateUser: Function, forget: Function }} */
 export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) throw new Error('useAuth must be used inside <AuthProvider>.');
