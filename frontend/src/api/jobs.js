@@ -15,3 +15,7 @@ export const fetchJob = (slug, options) => api.get(`jobs/${encodeURIComponent(sl
 
 /** GET /companies/{slug} — `{ data: company, jobs: job[] }` */
 export const fetchPublicCompany = (slug, options) => api.get(`companies/${encodeURIComponent(slug)}`, options);
+
+/** POST /jobs/{slug}/reports — `{ reason, note }`; 409 when this person already has an open report. */
+export const reportJob = (slug, { reason, note }) =>
+  api.post(`jobs/${encodeURIComponent(slug)}/reports`, { reason, note: note || null });

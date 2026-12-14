@@ -51,7 +51,13 @@ function SelectedJob({ slug, onClose, paneRef }) {
           </Alert>
         )
       ) : job ? (
-        <JobDetails job={job} viewerApplication={data.viewer_application ?? null} variant="pane" />
+        <JobDetails
+          job={job}
+          viewerApplication={data.viewer_application ?? null}
+          viewerReported={Boolean(data.viewer_reported)}
+          viewerIsOwner={Boolean(data.viewer_is_owner)}
+          variant="pane"
+        />
       ) : (
         <div className={styles.loading} aria-busy="true">
           <Skeleton height="1.25rem" width="40%" />

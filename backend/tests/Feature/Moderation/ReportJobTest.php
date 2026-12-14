@@ -201,6 +201,16 @@ final class ReportJobTest extends TestCase
         $this->getJson("/api/v1/jobs/{$this->job->slug}")->assertOk()->assertJsonPath('viewer_reported', false);
     }
 
+    public function test_the_job_page_tells_its_employer_it_is_their_own(): void
+    {
+        $this->actingAs($this->job->company->owner)->getJson("/api/v1/jobs/{$this->job->slug}")
+            ->assertOk()->assertJsonPath('viewer_is_owner', true);
+
+        $this->app['auth']->forgetGuards();
+        $this->actingAs(User::factory()->employer()->create())->getJson("/api/v1/jobs/{$this->job->slug}")
+            ->assertOk()->assertJsonPath('viewer_is_owner', false);
+    }
+
     public function test_concurrent_third_reports_hold_once(): void
     {
         $this->reportFrom(2);

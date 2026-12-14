@@ -6,6 +6,7 @@ import { jobPlace } from '@/lib/locations';
 import { sanitizeHtml } from '@/lib/sanitizeHtml';
 import { ApplyPanel } from './ApplyPanel';
 import { CompanyMark } from './CompanyMark';
+import { ReportJob } from './ReportJob';
 import { SaveJobButton } from './SaveJobButton';
 import { ShareButton } from './ShareButton';
 import styles from './JobDetails.module.scss';
@@ -18,9 +19,17 @@ import styles from './JobDetails.module.scss';
  * On phones the job page leaves the actions out (`showActions` false) and
  * shows them in a bar at the bottom instead.
  *
- * @param {{ job: object, viewerApplication?: object|null, variant?: 'page'|'pane', showActions?: boolean }} props
+ * @param {{ job: object, viewerApplication?: object|null, viewerReported?: boolean, viewerIsOwner?: boolean,
+ *   variant?: 'page'|'pane', showActions?: boolean }} props
  */
-export function JobDetails({ job, viewerApplication = null, variant = 'page', showActions = true }) {
+export function JobDetails({
+  job,
+  viewerApplication = null,
+  viewerReported = false,
+  viewerIsOwner = false,
+  variant = 'page',
+  showActions = true,
+}) {
   const Title = variant === 'page' ? 'h1' : 'h2';
   const Section = variant === 'page' ? 'h2' : 'h3';
 
@@ -92,6 +101,8 @@ export function JobDetails({ job, viewerApplication = null, variant = 'page', sh
           </ul>
         </section>
       )}
+
+      <ReportJob key={job.id} job={job} viewerReported={viewerReported} viewerIsOwner={viewerIsOwner} />
     </article>
   );
 }

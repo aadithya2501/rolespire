@@ -62,6 +62,8 @@ final class PublicJobController extends Controller
                 'status_label' => $own->status->label(),
                 'applied_at' => $own->created_at?->toIso8601String(),
             ] : null,
+            // The job's own employer gets no Report link.
+            'viewer_is_owner' => $viewer !== null && $job->company->user_id === $viewer->id,
             // "Reported" in place of the link, for the person who has an open report.
             'viewer_reported' => $viewer !== null
                 && JobReport::query()->open()->where('job_listing_id', $job->id)->where('user_id', $viewer->id)->exists(),

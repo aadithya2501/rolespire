@@ -24,6 +24,8 @@ export function JobDetailPage() {
   const job = isCurrent ? data.data : null;
   const related = isCurrent ? (data.more_from_company ?? []) : [];
   const viewerApplication = isCurrent ? (data.viewer_application ?? null) : null;
+  const viewerReported = isCurrent && Boolean(data.viewer_reported);
+  const viewerIsOwner = isCurrent && Boolean(data.viewer_is_owner);
 
   usePageTitle(job ? `${job.title} at ${job.company.name}` : error?.status === 404 ? 'Job not found' : 'Job');
 
@@ -59,7 +61,14 @@ export function JobDetailPage() {
         <Icon name="arrowRight" size={16} /> All jobs
       </Link>
 
-      <JobDetails job={job} viewerApplication={viewerApplication} variant="page" showActions={isDesktop} />
+      <JobDetails
+        job={job}
+        viewerApplication={viewerApplication}
+        viewerReported={viewerReported}
+        viewerIsOwner={viewerIsOwner}
+        variant="page"
+        showActions={isDesktop}
+      />
 
       {related.length > 0 && (
         <section aria-labelledby="related-title" className={styles.related}>
