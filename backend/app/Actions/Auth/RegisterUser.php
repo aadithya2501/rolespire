@@ -32,6 +32,9 @@ final class RegisterUser
             'password' => $attributes['password'],
         ]);
         $user->role = $role;
+        // Only reached after the sign-up form's required agreement (RegisterRequest).
+        $user->terms_accepted_at = now();
+        $user->terms_version = (string) config('jobportal.policy_version');
         $user->save();
 
         event(new Registered($user));

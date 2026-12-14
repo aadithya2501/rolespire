@@ -35,6 +35,8 @@ class DatabaseSeeder extends Seeder
             User::firstOrCreate(['email' => $email], User::factory()->{$role}()->raw([
                 'name' => $name,
                 'email' => $email,
+                'terms_accepted_at' => now(),
+                'terms_version' => config('jobportal.policy_version'),
             ]));
         }
 

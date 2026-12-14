@@ -30,6 +30,7 @@ final class BotProtectionTest extends TestCase
             'password' => 'Secret123',
             'password_confirmation' => 'Secret123',
             'role' => 'seeker',
+            'accept_terms' => true,
             ...$extra,
         ]);
     }

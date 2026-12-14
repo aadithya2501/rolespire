@@ -29,6 +29,8 @@ use Illuminate\Support\Carbon;
  * @property array<string, bool>|null $notification_settings
  * @property Carbon|null $suspended_at
  * @property string|null $suspension_reason
+ * @property Carbon|null $terms_accepted_at
+ * @property string|null $terms_version
  */
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -83,6 +85,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'suspended_at' => 'datetime',
+            'terms_accepted_at' => 'datetime',
             'notification_settings' => 'array',
             'password' => 'hashed',
             'role' => UserRole::class,

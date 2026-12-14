@@ -13,6 +13,8 @@ use Illuminate\Validation\Rules\Password;
 
 final class RegisterRequest extends FormRequest
 {
+    public const CONSENT_MESSAGE = 'Please agree to the Terms of use and the Privacy policy to create an account.';
+
     public function authorize(): bool
     {
         return true;
@@ -34,6 +36,8 @@ final class RegisterRequest extends FormRequest
             'email' => ['required', 'string', 'email:rfc', 'max:191', Rule::unique('users', 'email')],
             'password' => ['required', 'string', 'confirmed', Password::defaults()],
             'role' => ['required', 'string', Rule::in(UserRole::selfRegisterableValues())],
+            // The record of consent (privacy spec §5.2): an unticked box they must tick.
+            'accept_terms' => ['required', 'accepted'],
             ...self::botChecks($this->ip()),
         ];
     }
@@ -59,6 +63,8 @@ final class RegisterRequest extends FormRequest
     {
         return [
             'email.unique' => 'An account with this email already exists.',
+            'accept_terms.required' => self::CONSENT_MESSAGE,
+            'accept_terms.accepted' => self::CONSENT_MESSAGE,
             'role.in' => 'Choose whether you are looking for work or hiring.',
             // Only bots fill the hidden field; a plain message tells them nothing.
             'website.prohibited' => 'Something went wrong. Please try again.',

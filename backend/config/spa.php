@@ -33,17 +33,25 @@ return [
     // status (the app still renders its own "Page not found" screen).
     'known_paths' => [
         '', 'jobs', 'companies', 'employers', 'employer', 'seeker', 'account', 'verify-email', 'email',
-        'login', 'register', 'forgot-password', 'reset-password',
+        'login', 'register', 'forgot-password', 'reset-password', 'privacy', 'terms', 'admin',
     ],
 
     // Areas that must never appear in search results.
     'noindex_paths' => [
-        'employer', 'seeker', 'account', 'verify-email', 'email', 'login', 'register', 'forgot-password', 'reset-password',
+        'employer', 'seeker', 'account', 'verify-email', 'email', 'login', 'register', 'forgot-password', 'reset-password', 'admin',
     ],
 
     // Public pages with their own title and description (shown before the app loads,
     // and to search engines and link previews). The app name is appended.
     'pages' => [
+        'privacy' => [
+            'title' => 'Privacy policy',
+            'description' => 'What Hireline keeps about you, why, who sees it, and how to download or delete it.',
+        ],
+        'terms' => [
+            'title' => 'Terms of use',
+            'description' => 'The rules for using Hireline to find work or to hire.',
+        ],
         'employers' => [
             'title' => 'Hire in India and beyond',
             'description' => 'Post jobs with salaries in rupees or any currency, and follow every applicant from applied to hired. Free to start.',

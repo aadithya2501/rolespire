@@ -37,6 +37,9 @@ final class ReferenceDataController extends Controller
                 'listing_expiry' => config('jobportal.listing_expiry'),
                 // Where employers and suspended accounts write to Hireline.
                 'support_email' => config('jobportal.support_email'),
+                // The privacy policy and terms pages: version and the operator's details.
+                'policy_version' => config('jobportal.policy_version'),
+                'legal' => self::legal(),
                 'max_skills_per_job' => config('jobportal.max_skills_per_job'),
                 'employment_types' => EmploymentType::options(),
                 'work_modes' => WorkMode::options(),
@@ -53,5 +56,22 @@ final class ReferenceDataController extends Controller
         // No HTTP caching: SPA requests start a session, so this response
         // carries Set-Cookie and must never be stored by a shared cache.
         // The SPA keeps the data in memory after the first load instead.
+    }
+
+    /**
+     * The operator's details for the policy pages; unset ones are null (shown as blanks).
+     * Complaints go to the support address until a grievance address is set.
+     *
+     * @return array<string, string|null>
+     */
+    private static function legal(): array
+    {
+        $legal = array_map(
+            fn (mixed $value): ?string => is_string($value) && trim($value) !== '' ? trim($value) : null,
+            (array) config('jobportal.legal'),
+        );
+        $legal['grievance_email'] ??= config('jobportal.support_email');
+
+        return $legal;
     }
 }

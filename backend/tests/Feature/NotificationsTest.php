@@ -53,7 +53,7 @@ final class NotificationsTest extends TestCase
     public function test_signing_up_sends_a_confirmation_link_to_the_app(): void
     {
         $this->withHeader('Origin', 'http://localhost:5173')->postJson('/api/v1/auth/register', [
-            'role' => 'seeker', 'name' => 'Asha Verma', 'email' => 'asha@example.com',
+            'role' => 'seeker', 'name' => 'Asha Verma', 'email' => 'asha@example.com', 'accept_terms' => true,
             'password' => 'Password1', 'password_confirmation' => 'Password1',
         ])->assertCreated()->assertJsonPath('data.email_verified', false);
 
