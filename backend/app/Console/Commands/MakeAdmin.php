@@ -54,6 +54,20 @@ final class MakeAdmin extends Command
             return self::SUCCESS;
         }
 
+        // Anyone can sign up with an address they don't own: only a confirmed
+        // email proves the account belongs to the person being made an admin.
+        if ($user->email_verified_at === null) {
+            $this->error("{$email} hasn’t confirmed its email, so it can’t be made an admin. Confirm it first (or use a different address).");
+
+            return self::FAILURE;
+        }
+
+        if ($user->isSuspended()) {
+            $this->error("{$email} is suspended, so it can’t be made an admin.");
+
+            return self::FAILURE;
+        }
+
         $kind = $user->isEmployer() ? 'an employer' : 'a job seeker';
         if (! $this->option('force') && ! $this->confirm("{$email} already has {$kind} account. Make it an admin?")) {
             $this->warn('Nothing changed.');
@@ -61,10 +75,7 @@ final class MakeAdmin extends Command
             return self::FAILURE;
         }
 
-        $user->forceFill([
-            'role' => UserRole::Admin,
-            'email_verified_at' => $user->email_verified_at ?? now(),
-        ])->save();
+        $user->forceFill(['role' => UserRole::Admin])->save();
 
         $this->info("{$email} is now an admin. They sign in with their existing password.");
 
