@@ -74,6 +74,7 @@ export function ReportJobDialog({ job, onClose, onReported }) {
         {error && !error.field && <Alert tone="danger">{error.message}</Alert>}
 
         <fieldset
+          role="radiogroup"
           className={styles.choices}
           aria-invalid={error?.field === 'reason' ? true : undefined}
           aria-describedby={error?.field === 'reason' ? reasonErrorId : undefined}
@@ -95,7 +96,7 @@ export function ReportJobDialog({ job, onClose, onReported }) {
             </label>
           ))}
           {error?.field === 'reason' && (
-            <p id={reasonErrorId} className={styles.error}>
+            <p id={reasonErrorId} className={styles.error} role="alert">
               {error.message}
             </p>
           )}

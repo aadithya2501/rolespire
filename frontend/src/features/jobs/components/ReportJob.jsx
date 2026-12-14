@@ -1,4 +1,4 @@
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { lazyComponent } from '@/app/lazyRoute';
 import { OptionalBoundary } from '@/app/OptionalBoundary';
@@ -21,12 +21,23 @@ export function ReportJob({ job, viewerReported = false, viewerIsOwner = false }
   const location = useLocation();
   const [reported, setReported] = useState(viewerReported);
   const [open, setOpen] = useState(false);
+  const [justReported, setJustReported] = useState(false);
+  const doneRef = useRef(null);
+
+  // The link that had focus is gone once reported: put focus on what replaced it.
+  useEffect(() => {
+    if (justReported) doneRef.current?.focus();
+  }, [justReported]);
 
   if (status === 'loading' || viewerIsOwner || !job.is_open) return null;
 
   let control;
   if (reported) {
-    control = <span className={styles.done}>Reported</span>;
+    control = (
+      <span ref={doneRef} tabIndex={-1} className={styles.done}>
+        Reported
+      </span>
+    );
   } else if (!user) {
     control = (
       <Link to={`/login?next=${encodeURIComponent(location.pathname + location.search)}`} className={styles.link}>
@@ -53,6 +64,7 @@ export function ReportJob({ job, viewerReported = false, viewerIsOwner = false }
               onClose={() => setOpen(false)}
               onReported={() => {
                 setReported(true);
+                setJustReported(true);
                 setOpen(false);
               }}
             />

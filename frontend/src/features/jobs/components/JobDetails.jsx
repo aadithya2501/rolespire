@@ -1,15 +1,20 @@
-import { useMemo } from 'react';
+import { Suspense, useMemo } from 'react';
 import { Link } from 'react-router';
+import { lazyComponent } from '@/app/lazyRoute';
+import { OptionalBoundary } from '@/app/OptionalBoundary';
 import { Badge, PayLine } from '@/components';
 import { formatDateline } from '@/lib/format';
 import { jobPlace } from '@/lib/locations';
 import { sanitizeHtml } from '@/lib/sanitizeHtml';
 import { ApplyPanel } from './ApplyPanel';
 import { CompanyMark } from './CompanyMark';
-import { ReportJob } from './ReportJob';
 import { SaveJobButton } from './SaveJobButton';
 import { ShareButton } from './ShareButton';
 import styles from './JobDetails.module.scss';
+
+// The report link sits at the very end of the details: it loads just after the page
+// appears, outside the first-load budget. Optional: if it can't load, the page stays.
+const ReportJob = lazyComponent(() => import('./ReportJob'), 'ReportJob', { optional: true });
 
 /**
  * One job, pay first (spec 6.2, samples 01/02): company, title, the pay with
@@ -102,7 +107,11 @@ export function JobDetails({
         </section>
       )}
 
-      <ReportJob key={job.id} job={job} viewerReported={viewerReported} viewerIsOwner={viewerIsOwner} />
+      <OptionalBoundary>
+        <Suspense fallback={null}>
+          <ReportJob key={job.id} job={job} viewerReported={viewerReported} viewerIsOwner={viewerIsOwner} />
+        </Suspense>
+      </OptionalBoundary>
     </article>
   );
 }

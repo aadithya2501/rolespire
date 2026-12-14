@@ -1,10 +1,12 @@
-import { useEffect, useId, useRef } from 'react';
+import { useId } from 'react';
 import { Button } from '../Button/Button';
+import { useModalDialog } from '../useModalDialog';
 import styles from './ConfirmDialog.module.scss';
 
 /**
  * Modal confirmation built on the native <dialog> element, which provides
- * focus trapping, Escape-to-close and an inert background for free.
+ * focus trapping, Escape-to-close and an inert background for free; focus goes
+ * back to what opened it when it closes.
  *
  * @param {{ open: boolean, title: string, children?: React.ReactNode, confirmLabel: string,
  *           tone?: 'primary'|'danger', isBusy?: boolean, onConfirm: () => void, onCancel: () => void }} props
@@ -20,16 +22,8 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }) {
-  const dialogRef = useRef(null);
+  const dialogRef = useModalDialog(open);
   const titleId = useId();
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
-  }, [open]);
 
   return (
     <dialog

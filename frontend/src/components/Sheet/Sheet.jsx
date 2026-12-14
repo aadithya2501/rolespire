@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef } from 'react';
+import { useId } from 'react';
 import { Icon } from '../Icon/Icon';
+import { useModalDialog } from '../useModalDialog';
 import styles from './Sheet.module.scss';
 
 /**
@@ -7,15 +8,8 @@ import styles from './Sheet.module.scss';
  * Built on <dialog>, which traps focus and closes on Escape.
  */
 export function Sheet({ open, title, onClose, footer, children }) {
-  const ref = useRef(null);
+  const ref = useModalDialog(open);
   const titleId = useId();
-
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
-  }, [open]);
 
   return (
     <dialog

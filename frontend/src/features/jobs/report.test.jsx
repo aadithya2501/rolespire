@@ -53,7 +53,20 @@ describe('reporting a job', () => {
     });
     expect(screen.queryByRole('dialog', { name: 'Report this job' })).not.toBeInTheDocument();
     expect(screen.getByText('Reported')).toBeInTheDocument();
+    expect(screen.getByText('Reported')).toHaveFocus(); // the link it replaced had focus
     expect(screen.queryByRole('button', { name: 'Report this job' })).not.toBeInTheDocument();
+  });
+
+  it('gives focus back to the link when the dialog is closed', async () => {
+    const user = userEvent.setup();
+    setup();
+    renderApp(`/jobs/${job.slug}`);
+
+    const dialog = await openDialog(user);
+    await user.click(within(dialog).getByRole('button', { name: 'Close' }));
+
+    expect(screen.queryByRole('dialog', { name: 'Report this job' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Report this job' })).toHaveFocus();
   });
 
   it('needs a reason, and a note for "Something else"', async () => {
@@ -63,7 +76,9 @@ describe('reporting a job', () => {
 
     const dialog = await openDialog(user);
     await user.click(within(dialog).getByRole('button', { name: 'Send report' }));
-    expect(within(dialog).getByText('Choose what’s wrong with this job.')).toBeInTheDocument();
+    // Announced, and tied to the reasons, so screen-reader users hear why nothing was sent.
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('Choose what’s wrong with this job.');
+    expect(within(dialog).getByRole('radiogroup', { name: 'Reason' })).toHaveAccessibleDescription('Choose what’s wrong with this job.');
 
     await user.click(within(dialog).getByRole('radio', { name: 'Something else' }));
     await user.click(within(dialog).getByRole('button', { name: 'Send report' }));
@@ -109,6 +124,8 @@ describe('reporting a job', () => {
     setup({ me: [200, { data: EMPLOYER }], viewer: { viewer_is_owner: true } });
     renderApp(`/jobs/${job.slug}`);
 
+    // Signed in, the page moves into the employer's layout: wait for it, then for the job.
+    await screen.findByRole('link', { name: 'Overview' });
     expect(await screen.findByRole('heading', { level: 1, name: job.title })).toBeInTheDocument();
     expect(screen.queryByText('Report this job')).not.toBeInTheDocument();
   });

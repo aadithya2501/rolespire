@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { fetchJobReview, moderateAccount, moderateJob } from '@/api/admin';
 import { Alert, Badge, Button, Icon, PayLine, RetryButton, Skeleton, useToast } from '@/components';
@@ -64,6 +64,8 @@ export function JobReviewPage() {
   const { data, error, reload } = useFetch((signal) => fetchJobReview(jobId, { signal }), jobId);
   const [review, setReview] = useState(null);
   const [decision, setDecision] = useState(null);
+  const [decided, setDecided] = useState(0);
+  const headingRef = useRef(null);
   const current = review?.job.id === Number(jobId) ? review : data;
   const job = current?.job;
   const employer = current?.employer;
@@ -73,6 +75,12 @@ export function JobReviewPage() {
   // The server sanitised it; cleaning it again here means one bug can't become script injection.
   const rawDescription = job?.description ?? '';
   const description = useMemo(() => (rawDescription ? sanitizeHtml(rawDescription) : ''), [rawDescription]);
+
+  // A decision can remove the button that opened it (Remove listing after a removal):
+  // then focus goes to the page heading rather than the top of the page.
+  useEffect(() => {
+    if (decided && (!document.activeElement || document.activeElement === document.body)) headingRef.current?.focus();
+  }, [decided]);
 
   if (error) {
     return (
@@ -100,12 +108,14 @@ export function JobReviewPage() {
       setReview(await fetchJobReview(job.id));
       toast.success(decision === 'suspend' ? `${employer.name} is suspended.` : `${employer.name} is restored.`);
       setDecision(null);
+      setDecided((count) => count + 1);
       return;
     }
     const updated = await moderateJob(job.id, decision, reason);
     setReview(updated);
     toast.success({ dismiss: 'Reports dismissed.', remove: 'Listing removed.', restore: 'Listing restored.' }[decision]);
     setDecision(null);
+    setDecided((count) => count + 1);
   }
 
   return (
@@ -114,7 +124,9 @@ export function JobReviewPage() {
         <Icon name="arrowRight" size={16} /> Reports
       </Link>
       <header>
-        <h1>{job.title}</h1>
+        <h1 ref={headingRef} tabIndex={-1}>
+          {job.title}
+        </h1>
         <p className={styles.sub}>
           {[job.company?.name, job.work_mode_label].filter(Boolean).join(' · ')}{' '}
           <ModerationBadge moderation={job.moderation} long />{' '}

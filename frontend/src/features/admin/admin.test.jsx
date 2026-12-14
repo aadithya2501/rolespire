@@ -226,8 +226,12 @@ describe('admin area', () => {
     renderApp('/admin/jobs/7');
 
     await user.click(await screen.findByRole('button', { name: 'Remove listing' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Remove this listing?' });
+    let dialog = await screen.findByRole('dialog', { name: 'Remove this listing?' });
     expect(dialog).toHaveTextContent('Its 4 applicants see a warning');
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByRole('button', { name: 'Remove listing' })).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: 'Remove listing' }));
+    dialog = await screen.findByRole('dialog', { name: 'Remove this listing?' });
     await user.type(within(dialog).getByLabelText(/Reason/), 'Too short');
     await user.click(within(dialog).getByRole('button', { name: 'Remove listing' }));
     expect(within(dialog).getByText('Give a reason of at least 10 characters.')).toBeInTheDocument();
@@ -238,6 +242,8 @@ describe('admin area', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Remove listing' }));
 
     expect(await screen.findByText('Removed by Hireline')).toBeInTheDocument();
+    // Its button went away with the dialog, so focus goes to the page heading, not the top of the page.
+    expect(screen.getByRole('heading', { level: 1, name: 'Data Entry Operator' })).toHaveFocus();
     expect(sentBody(fetchMock, 'POST', 'admin/jobs/7/remove')).toEqual({ reason: 'Asks applicants to pay a registration fee.' });
     expect(screen.getByRole('button', { name: 'Restore listing' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Remove listing' })).not.toBeInTheDocument();
