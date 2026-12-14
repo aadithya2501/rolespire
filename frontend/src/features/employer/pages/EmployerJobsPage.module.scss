@@ -157,3 +157,14 @@ a.applicants {
     color: var(--color-accent);
   }
 }
+
+// Why Hireline removed a listing: across the row, after everything else.
+.notice {
+  grid-column: 1 / -1;
+  order: 1;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--color-danger) 35%, transparent);
+  border-radius: var(--radius-sm);
+  background: var(--color-danger-soft);
+  font-size: var(--text-sm);
+}

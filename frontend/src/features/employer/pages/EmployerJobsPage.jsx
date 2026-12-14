@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router';
 import { changeJobStatus, deleteJob, fetchEmployerJobs } from '@/api/employer';
 import {
   Alert,
+  Badge,
   Button,
   ConfirmDialog,
   DropdownMenu,
@@ -45,7 +46,8 @@ const EMPTY_MESSAGES = {
 /** Row actions available for a job, derived from the transitions the API allows. */
 function actionsFor(job, open) {
   const can = (status) => job.allowed_transitions.includes(status);
-  const items = [{ label: 'Edit', icon: 'edit', to: `/employer/jobs/${job.id}/edit` }];
+  // Held or removed by Hireline: no editing; the API allows only what is left (archive, once removed).
+  const items = job.moderation ? [] : [{ label: 'Edit', icon: 'edit', to: `/employer/jobs/${job.id}/edit` }];
 
   if (can('published')) {
     items.push({ label: job.status === 'closed' ? 'Reopen' : 'Publish', icon: 'send', onSelect: () => open('publish', job) });
@@ -78,7 +80,7 @@ function publicShape(job, companyName, workModeLabels) {
   };
 }
 
-function JobRow({ job, onAction, employmentLabels, workModeLabels, companyName }) {
+function JobRow({ job, onAction, employmentLabels, workModeLabels, companyName, supportEmail }) {
   const salary = formatSalaryRange({
     min: job.salary_min,
     max: job.salary_max,
@@ -87,6 +89,7 @@ function JobRow({ job, onAction, employmentLabels, workModeLabels, companyName }
   });
   const location = job.work_mode === 'remote' ? 'Remote' : formatLocation({ city: job.location_city, country: job.location_country });
   const meta = [employmentLabels[job.employment_type], location, salary].filter(Boolean);
+  const actions = actionsFor(job, onAction);
 
   return (
     <li className={styles.row}>
@@ -98,20 +101,42 @@ function JobRow({ job, onAction, employmentLabels, workModeLabels, companyName }
       </div>
 
       <div className={styles.status}>
-        <JobStatusBadge status={job.status} label={job.status_label} />
+        {job.moderation ? (
+          <Badge tone={job.moderation === 'removed' ? 'danger' : 'warning'}>{job.moderation_label}</Badge>
+        ) : (
+          <JobStatusBadge status={job.status} label={job.status_label} />
+        )}
         <span className={styles.when}>{expiryText(job) ?? `Updated ${formatRelativeTime(job.updated_at)}`}</span>
       </div>
 
-      <Link to={`/employer/jobs/${job.id}/applicants`} className={styles.applicants} title="View applicants">
-        <Icon name="user" size={16} />
-        {job.applications_count}
-        <span className="visually-hidden"> applicants for {job.title}</span>
-      </Link>
+      {job.moderation === 'removed' ? (
+        // A removed listing's applicants are closed to its employer.
+        <span className={styles.applicants}>
+          <Icon name="user" size={16} />
+          {job.applications_count}
+          <span className="visually-hidden"> applicants (closed)</span>
+        </span>
+      ) : (
+        <Link to={`/employer/jobs/${job.id}/applicants`} className={styles.applicants} title="View applicants">
+          <Icon name="user" size={16} />
+          {job.applications_count}
+          <span className="visually-hidden"> applicants for {job.title}</span>
+        </Link>
+      )}
+
+      {job.moderation === 'removed' && (
+        <p className={styles.notice}>
+          Hireline removed this listing: “{job.moderation_reason}”. It can’t be republished.
+          {supportEmail && <> Questions? Write to {supportEmail}.</>}
+        </p>
+      )}
 
       <div className={styles.rowActions}>
         {/* Published jobs have a public page to share; the others don't yet (or no longer). */}
-        {job.status === 'published' && <ShareButton job={publicShape(job, companyName, workModeLabels)} />}
-        <DropdownMenu label={`Actions for ${job.title}`} trigger={<Icon name="more" size={20} />} items={actionsFor(job, onAction)} />
+        {job.status === 'published' && !job.moderation && <ShareButton job={publicShape(job, companyName, workModeLabels)} />}
+        {actions.length > 0 && (
+          <DropdownMenu label={`Actions for ${job.title}`} trigger={<Icon name="more" size={20} />} items={actions} />
+        )}
       </div>
     </li>
   );
@@ -308,6 +333,7 @@ export function EmployerJobsPage() {
               employmentLabels={employmentLabels}
               workModeLabels={workModeLabels}
               companyName={company.name}
+              supportEmail={reference?.support_email}
               onAction={(type, target) => setDialog({ type, job: target })}
             />
           ))}

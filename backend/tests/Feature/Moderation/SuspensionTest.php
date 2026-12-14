@@ -28,7 +28,8 @@ final class SuspensionTest extends TestCase
 
         $this->postJson('/api/v1/auth/login', ['email' => $user->email, 'password' => 'Password1'])
             ->assertUnprocessable()
-            ->assertJsonPath('errors.email.0', self::MESSAGE);
+            ->assertJsonPath('errors.account.0', self::MESSAGE)
+            ->assertJsonMissingPath('errors.email');
 
         $this->assertGuest('web');
         $this->getJson('/api/v1/auth/me')->assertUnauthorized();

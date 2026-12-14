@@ -5,6 +5,7 @@ import { ApiError } from '@/api/client';
 import { searchSkills } from '@/api/reference';
 import {
   Alert,
+  Badge,
   Button,
   Checkbox,
   ConfirmDialog,
@@ -131,7 +132,9 @@ function JobEditor({ job, reference, defaultIndustryId }) {
   const descriptionLength = useMemo(() => bodyTextLength(values.description), [values.description]);
   const missing = missingForPublishing(values, descriptionLength);
   const status = job?.status ?? 'draft';
-  const canPublish = ['draft', 'closed'].includes(status);
+  // Held or removed by Hireline: shown read-only; the API refuses changes too.
+  const locked = job?.moderation ?? null;
+  const canPublish = !locked && ['draft', 'closed'].includes(status);
 
   const setValue = useCallback((name, value) => {
     setValues((current) => ({ ...current, [name]: value }));
@@ -241,7 +244,19 @@ function JobEditor({ job, reference, defaultIndustryId }) {
 
   return (
     <form className={styles.split} onSubmit={handleSave} noValidate>
-      <div className={styles.page}>
+      {/* A fieldset, so a held or removed listing's fields are all disabled at once. */}
+      <fieldset className={`${styles.page} ${styles.lockable}`} disabled={Boolean(locked)}>
+        {locked === 'held' && (
+          <Alert tone="warning" title="Under review">
+            Hireline is checking this listing after reports. You can’t change it until then.
+          </Alert>
+        )}
+        {locked === 'removed' && (
+          <Alert tone="danger" title="Removed by Hireline">
+            “{job.moderation_reason}” It can’t be edited or republished.
+            {reference?.support_email && <> Questions? Write to {reference.support_email}.</>}
+          </Alert>
+        )}
         {formError && <Alert tone="danger">{formError}</Alert>}
 
         <section className={styles.card} aria-labelledby="basics-title">
@@ -392,13 +407,17 @@ function JobEditor({ job, reference, defaultIndustryId }) {
             placeholder="e.g. React, SQL, Sales"
           />
         </section>
-      </div>
+      </fieldset>
 
       <aside className={`${styles.card} ${styles.sticky}`} aria-label="Publishing">
         <div className={styles.headerRow}>
           <h2 className={styles.cardTitle}>Status</h2>
           {/* A job not yet saved has no API label; it will be created as a draft. */}
-          <JobStatusBadge status={status} label={job?.status_label ?? 'Draft'} />
+          {locked ? (
+            <Badge tone={locked === 'removed' ? 'danger' : 'warning'}>{job.moderation_label}</Badge>
+          ) : (
+            <JobStatusBadge status={status} label={job?.status_label ?? 'Draft'} />
+          )}
         </div>
         {job?.expires_at && status === 'published' && (
           <p className={styles.muted}>Closes {formatRelativeTime(job.expires_at)}.</p>
@@ -429,23 +448,28 @@ function JobEditor({ job, reference, defaultIndustryId }) {
           </>
         )}
 
-        <hr className={styles.divider} />
-        <div className={styles.actions}>
-          <Button type="submit" variant={canPublish ? 'secondary' : 'primary'} block isLoading={busyAction === 'save'} disabled={busyAction === 'publish'}>
-            {status === 'published' ? 'Save changes' : 'Save draft'}
-          </Button>
-          {canPublish && (
-            <Button
-              block
-              iconEnd="send"
-              onClick={handlePublish}
-              isLoading={busyAction === 'publish'}
-              disabled={busyAction === 'save'}
-            >
-              {status === 'closed' ? 'Save & reopen' : 'Publish job'}
-            </Button>
-          )}
-        </div>
+        {/* Nothing to save or publish while Hireline holds or has removed it. */}
+        {!locked && (
+          <>
+            <hr className={styles.divider} />
+            <div className={styles.actions}>
+              <Button type="submit" variant={canPublish ? 'secondary' : 'primary'} block isLoading={busyAction === 'save'} disabled={busyAction === 'publish'}>
+                {status === 'published' ? 'Save changes' : 'Save draft'}
+              </Button>
+              {canPublish && (
+                <Button
+                  block
+                  iconEnd="send"
+                  onClick={handlePublish}
+                  isLoading={busyAction === 'publish'}
+                  disabled={busyAction === 'save'}
+                >
+                  {status === 'closed' ? 'Save & reopen' : 'Publish job'}
+                </Button>
+              )}
+            </div>
+          </>
+        )}
         {isDirty && <p className={styles.muted}>You have unsaved changes.</p>}
       </aside>
 

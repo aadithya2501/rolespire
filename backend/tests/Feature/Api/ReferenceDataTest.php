@@ -23,6 +23,7 @@ final class ReferenceDataTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.defaults', ['country' => 'IN', 'currency' => 'INR'])
             ->assertJsonPath('data.currencies.0', 'INR')
+            ->assertJsonPath('data.support_email', config('jobportal.support_email'))
             ->assertJsonCount(count(IndustrySeeder::INDUSTRIES), 'data.industries')
             ->assertJsonCount(36, 'data.india_states')
             ->assertJsonFragment(['value' => 'full_time', 'label' => 'Full-time']);

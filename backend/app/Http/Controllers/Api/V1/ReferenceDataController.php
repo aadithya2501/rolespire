@@ -35,6 +35,8 @@ final class ReferenceDataController extends Controller
                     'currency' => config('jobportal.default_currency'),
                 ],
                 'listing_expiry' => config('jobportal.listing_expiry'),
+                // Where employers and suspended accounts write to Hireline.
+                'support_email' => config('jobportal.support_email'),
                 'max_skills_per_job' => config('jobportal.max_skills_per_job'),
                 'employment_types' => EmploymentType::options(),
                 'work_modes' => WorkMode::options(),

@@ -81,6 +81,13 @@ export function MyApplicationPage() {
         <ApplicationStatusBadge status={application.status} label={application.status_label} />
       </header>
 
+      {/* Hireline took the listing down (moderation spec §5.3): warn, since these are often fee scams. */}
+      {application.job_removed && (
+        <Alert tone="danger" title="Hireline removed this listing.">
+          Never pay to apply for a job. If you paid anyone, contact your bank and report it at cybercrime.gov.in.
+        </Alert>
+      )}
+
       {/* Where it is on the four steps (nothing once it has ended: the badge says how). */}
       <div className={styles.progress}>
         <ProgressSteps status={application.status} />
@@ -104,9 +111,11 @@ export function MyApplicationPage() {
           )}
 
           <div className={styles.cardActions}>
-            <Button to={`/jobs/${job.slug}`} variant="secondary" size="sm">
-              View job
-            </Button>
+            {!application.job_removed && (
+              <Button to={`/jobs/${job.slug}`} variant="secondary" size="sm">
+                View job
+              </Button>
+            )}
             {application.can_withdraw && (
               <Button variant="ghost" size="sm" onClick={() => setConfirming(true)}>
                 Withdraw application

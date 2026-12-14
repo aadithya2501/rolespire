@@ -44,6 +44,8 @@ export function LoginPage() {
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
         {notice && <Alert tone="success">{notice}</Alert>}
         {formError && <Alert tone="danger">{formError}</Alert>}
+        {/* A suspended account (right password): about the account, not a field. */}
+        {errors.account && <Alert tone="danger">{errors.account}</Alert>}
 
         <TextField
           label="Email"

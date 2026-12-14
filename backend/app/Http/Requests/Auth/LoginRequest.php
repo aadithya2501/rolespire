@@ -74,7 +74,7 @@ final class LoginRequest extends FormRequest
         );
 
         if ($suspended) {
-            throw ValidationException::withMessages(['email' => Suspension::message()]);
+            throw ValidationException::withMessages(['account' => Suspension::message()]);
         }
 
         if (! $signedIn) {

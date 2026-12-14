@@ -161,3 +161,12 @@
   border: 0;
   border-top: var(--border-hairline);
 }
+
+
+// The editor's fields column is a fieldset (a held or removed listing disables it).
+.lockable {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
