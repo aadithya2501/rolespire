@@ -217,6 +217,26 @@ pages allow only that provider's script and frames, and the server checks each t
 provider (a provider that can't be reached counts as a failed check). Turnstile is the
 recommended choice: no tracking, and most people never see a puzzle.
 
+### Moderation: the support address and the first admin
+
+Employers whose listing is removed and suspended accounts are told to write to a support
+address. Set it to a mailbox someone reads:
+
+```dotenv
+HIRELINE_SUPPORT_EMAIL=support@yourdomain.example
+```
+
+Admins can't sign up. Make the first one on the server (the queue worker must be running, since
+it sends the set-password email):
+
+```bash
+php artisan hireline:admin you@yourdomain.example "Your Name"
+```
+
+It creates the account with a confirmed email and emails a link to set the password. For an
+existing account it asks before making it an admin (`--force` skips the question) and keeps its
+password. Admins sign in as usual and land on `/admin`.
+
 ## 9. Backups
 
 Back up nightly, and test a restore now and then:
@@ -249,4 +269,5 @@ sudo systemctl reload php8.3-fpm
 - [ ] SPF, DKIM and DMARC set up for the sending domain
 - [ ] Backups scheduled, and one restore tried
 - [ ] No demo accounts exist (`seeker@jobportal.test`, `employer@jobportal.test`)
+- [ ] `HIRELINE_SUPPORT_EMAIL` is a mailbox someone reads, and an admin exists (`php artisan hireline:admin`)
 - [ ] `https://<domain>/robots.txt` and `/sitemap.xml` show your domain

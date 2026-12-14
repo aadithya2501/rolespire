@@ -415,3 +415,37 @@ Every "contains" search (job search keywords and location, employer job list, ap
 Unconfirmed accounts get `403` from `POST /jobs/{id}/apply` and when publishing a job. `GET /auth/me` has `email_verified`.
 
 Types: `applicant_received` and `listing_expired` (employers), `application_updates` and `application_receipts` (job seekers; receipts off by default). Confirm email, password reset and password changed always go out.
+
+## Moderation (Phase 10)
+
+### Reporting — any signed-in account with a confirmed email
+
+| Method | Path | Notes |
+|---|---|---|
+| POST | `/jobs/{slug}/reports` | `{ reason, note? }`. Reasons: `asks_money`, `fake_company`, `misleading`, `discriminatory`, `spam`, `other` (`other` needs a note); note ≤ 500 characters. `201 { data: { reported: true } }`. Only open (published, not held or removed) jobs: `404` otherwise. `403` for the job's own employer or an unconfirmed email; `409` "You’ve already reported this job." while your report is open; `429` after 10 reports in 24 hours |
+
+`GET /jobs/{slug}` also returns `viewer_reported` (you have an open report) and `viewer_is_owner` (you are its employer). The third open report from different confirmed, unsuspended accounts holds the listing: it disappears everywhere public, the record gets an automatic `held` entry, and the employer isn't told.
+
+### Admin — `auth:sanctum` + `role:admin` (+ the writes limit)
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/admin/reports?state=open\|dismissed\|removed&page=` | Open: held jobs, and jobs with open reports; held first, then most reports, then newest report. Rows: `{ job: { id, title, slug, company_name, location }, status, moderation, open_reports, reasons: [{ reason, label, count }], latest_report_at }`; `meta.open_jobs`, `meta.held_jobs`. 20 per page |
+| GET | `/admin/jobs/{id}` | `{ job (public fields + status, moderation, moderation_reason, applications_count), employer: { id, name, email, joined_at, email_confirmed, suspended, company, other_listings }, reports: [{ id, reason, label, note, status, created_at }], history }`. Reports never say who sent them |
+| POST | `/admin/jobs/{id}/dismiss` | `{ reason }` (10–500 characters, all decisions). Closes the open reports; a held job goes live again. `409` if there is nothing to dismiss or it is removed |
+| POST | `/admin/jobs/{id}/remove` | Hidden for good (until restored), open reports closed as acted on, the employer emailed the reason. `409` if already removed |
+| POST | `/admin/jobs/{id}/restore` | For a held or removed job; closes any open reports. `409` otherwise |
+| GET | `/admin/accounts?q=&role=&state=active\|suspended&page=` | Name or email search; `listings: { total, live }` for employers. 20 per page |
+| POST | `/admin/accounts/{id}/suspend` | Signed out everywhere, refused on any later request, an employer's listings and company page hidden (not changed), open reports on them closed, emailed the reason. `403` for admin accounts |
+| POST | `/admin/accounts/{id}/restore` | Everything comes back as it was; removed listings stay removed |
+| GET | `/admin/activity?action=&admin_id=&page=` | The moderation record, newest first, 30 per page; `admin: null` = automatic. It has no update or delete routes |
+
+The job decisions answer with the updated `/admin/jobs/{id}` payload; the account ones with the account.
+
+### What changes elsewhere
+
+- Every public place (search, job and company pages, suggestions, sitemap, share pictures, saved jobs, Jobs for you, applying) uses one rule: published and not expired (or closed, for viewing), not held or removed, company present, owner not suspended.
+- `GET/PUT /employer/jobs/{id}`: `moderation` (`held`/`removed`), `moderation_label`, `moderation_reason` (removals only). A held listing can't be edited or moved (`422`); a removed one only archived. A removed listing's applicants and resumes answer `403` and leave the employer's lists.
+- `GET /seeker/applications/{id}`: `job_removed`.
+- `POST /auth/login` for a suspended account with the right password: `422`, `errors.account` = "This account is suspended. If you think this is a mistake, write to {support address}." A wrong password gets the usual error.
+- `GET /reference-data`: `support_email`.
