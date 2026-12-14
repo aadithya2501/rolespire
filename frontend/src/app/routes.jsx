@@ -25,6 +25,7 @@ const authScreens = () => import('@/features/auth/screens');
 // Public pages outside the first-visit path (home, search, a job): their own small chunks.
 const employersPage = () => import('@/features/home/EmployersPage');
 const companyPage = () => import('@/features/jobs/pages/CompanyPublicPage');
+const legal = () => import('@/features/legal');
 
 const load = (chunk, name) => lazyRoute(chunk, name);
 
@@ -51,6 +52,8 @@ export const routes = [
           { path: 'employers', lazy: load(employersPage, 'EmployersPage') },
           { path: 'verify-email', lazy: load(account, 'VerifyEmailPage') },
           { path: 'email/unsubscribe', lazy: load(account, 'UnsubscribePage') },
+          { path: 'privacy', lazy: load(legal, 'PrivacyPage') },
+          { path: 'terms', lazy: load(legal, 'TermsPage') },
           { path: '*', element: <NotFoundPage /> },
         ],
       },

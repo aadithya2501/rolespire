@@ -10,6 +10,7 @@ async function fillSignUp(user) {
   await user.type(screen.getByLabelText('Email'), 'asha@example.com');
   await user.type(screen.getByLabelText('Password'), 'Secret123');
   await user.type(screen.getByLabelText('Confirm password'), 'Secret123');
+  await user.click(screen.getByRole('checkbox', { name: /I agree to the Terms of use/ }));
 }
 
 /** What Laravel adds to the page when the captcha is switched on. */

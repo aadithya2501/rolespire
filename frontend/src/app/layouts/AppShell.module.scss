@@ -292,3 +292,29 @@ $tab-bar-height: 3.75rem; // 60px: 46px+ tabs plus breathing room
     left: calc(50% + 0.5rem);
   }
 }
+
+// Privacy policy · Terms of use: small, under the account links.
+.legal,
+.moreLegal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  font-size: var(--text-xs);
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--color-text-muted);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+
+    &:hover {
+      color: var(--color-text);
+    }
+  }
+}
+
+.moreLegal {
+  padding: 0 var(--space-3);
+}

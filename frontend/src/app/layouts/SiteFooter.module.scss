@@ -19,6 +19,27 @@
   }
 }
 
+// Privacy policy · Terms of use
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  font-size: var(--text-sm);
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem; // touch target
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+
+    &:hover {
+      color: var(--color-text);
+    }
+  }
+}
+
 .status {
   display: inline-flex;
   align-items: center;

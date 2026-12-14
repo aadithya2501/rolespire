@@ -122,6 +122,10 @@ export function AppShell({ children, subtitle, showAction = true, counts = {} })
               <ThemeToggle className={styles.iconButton} />
             </div>
             <InstallAppButton className={styles.accountLink} icon />
+            <nav aria-label="Legal" className={styles.legal}>
+              <NavLink to="/privacy">Privacy policy</NavLink>
+              <NavLink to="/terms">Terms of use</NavLink>
+            </nav>
           </div>
         </aside>
         {content}
@@ -187,6 +191,14 @@ export function AppShell({ children, subtitle, showAction = true, counts = {} })
             </li>
           ))}
           <InstallAppButton className={styles.moreLink} icon listItem />
+          <li className={styles.moreLegal}>
+            <NavLink to="/privacy" onClick={() => setMoreOpen(false)}>
+              Privacy policy
+            </NavLink>
+            <NavLink to="/terms" onClick={() => setMoreOpen(false)}>
+              Terms of use
+            </NavLink>
+          </li>
           <li>
             <button type="button" className={styles.moreLink} onClick={signOut}>
               <Icon name="logOut" />

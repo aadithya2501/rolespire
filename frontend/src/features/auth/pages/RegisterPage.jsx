@@ -1,5 +1,5 @@
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import { Alert, Button, PasswordField, TextField } from '@/components';
+import { Alert, Button, Checkbox, PasswordField, TextField } from '@/components';
 import { useForm } from '@/hooks/useForm';
 import { isEmail, isStrongPassword, safeRedirect } from '@/lib/validation';
 import { HoneypotField, useCaptcha } from '../components/BotChecks';
@@ -9,6 +9,8 @@ import { dashboardPath, ROLES } from '../roles';
 import styles from './AuthPage.module.scss';
 import { usePageTitle } from '@/hooks/usePageTitle';
 
+const CONSENT_MESSAGE = 'Please agree to the Terms of use and the Privacy policy to create an account.';
+
 function validate(values) {
   const errors = {};
   if (!values.role) errors.role = 'Choose whether you are looking for work or hiring.';
@@ -16,6 +18,7 @@ function validate(values) {
   if (!isEmail(values.email)) errors.email = 'Enter a valid email address.';
   if (!isStrongPassword(values.password)) errors.password = 'Your password does not meet all the requirements yet.';
   if (values.password_confirmation !== values.password) errors.password_confirmation = 'Passwords do not match.';
+  if (!values.accept_terms) errors.accept_terms = CONSENT_MESSAGE;
   return errors;
 }
 
@@ -30,7 +33,7 @@ export function RegisterPage() {
 
   const captcha = useCaptcha();
   const { values, errors, formError, isSubmitting, handleChange, handleSubmit, setValue } = useForm(
-    { role: presetRole, name: '', email: '', password: '', password_confirmation: '', website: '' },
+    { role: presetRole, name: '', email: '', password: '', password_confirmation: '', accept_terms: false, website: '' },
     {
       validate,
       onSubmit: async (data) => {
@@ -104,6 +107,34 @@ export function RegisterPage() {
           required
         />
 
+        {/* The record of consent (privacy spec §5.2): unticked, required. The pages open in a new tab. */}
+        <div>
+          <Checkbox
+            name="accept_terms"
+            checked={values.accept_terms}
+            onChange={handleChange}
+            aria-invalid={errors.accept_terms ? true : undefined}
+            aria-describedby={errors.accept_terms ? 'accept-terms-error' : undefined}
+            label={
+              <>
+                I agree to the{' '}
+                <a href="/terms" target="_blank" rel="noopener noreferrer">
+                  Terms of use
+                </a>{' '}
+                and the{' '}
+                <a href="/privacy" target="_blank" rel="noopener noreferrer">
+                  Privacy policy
+                </a>
+                .
+              </>
+            }
+          />
+          {errors.accept_terms && (
+            <p id="accept-terms-error" className={styles.fieldError} role="alert">
+              {errors.accept_terms}
+            </p>
+          )}
+        </div>
         <HoneypotField value={values.website} onChange={handleChange} />
         {captcha.widget}
         {errors.captcha_token && (

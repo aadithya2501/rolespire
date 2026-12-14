@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { fetchHealth } from '@/api/system';
 import { InstallAppButton } from '@/app/install/InstallAppButton';
 import { APP_NAME } from '@/config';
@@ -28,6 +29,10 @@ export function SiteFooter() {
         <p className={styles.copy}>
           © {new Date().getFullYear()} {APP_NAME}. Made in India, hiring worldwide.
         </p>
+        <nav aria-label="Legal" className={styles.links}>
+          <Link to="/privacy">Privacy policy</Link>
+          <Link to="/terms">Terms of use</Link>
+        </nav>
         <InstallAppButton className={styles.install} icon />
         {import.meta.env.DEV && <ApiStatus />}
       </div>

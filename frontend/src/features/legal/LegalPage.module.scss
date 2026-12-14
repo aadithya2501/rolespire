@@ -1,0 +1,55 @@
+@use 'abstracts' as *;
+
+// Reading pages (privacy policy, terms): one comfortable column.
+.page {
+  max-width: 46rem;
+  padding-block: var(--space-6) var(--space-8);
+}
+
+.updated {
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.prose {
+  margin-top: var(--space-5);
+  line-height: var(--leading-normal);
+  overflow-wrap: anywhere;
+
+  h2 {
+    margin-top: var(--space-6);
+    font-size: var(--text-xl);
+  }
+
+  p,
+  ul {
+    margin-top: var(--space-3);
+  }
+
+  ul {
+    padding-left: var(--space-5);
+  }
+
+  li + li {
+    margin-top: var(--space-2);
+  }
+
+  a {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+}
+
+.blank {
+  padding: 0 0.25em;
+  border-radius: 4px;
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+  font-weight: 700;
+}
+
+.loading {
+  color: var(--color-text-muted);
+}
