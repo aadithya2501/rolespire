@@ -153,6 +153,7 @@ Route::prefix('account')
     ->middleware(['auth:sanctum', 'throttle:writes'])
     ->group(function (): void {
         Route::put('/', [AccountController::class, 'update'])->name('update');
+        Route::delete('/', [AccountController::class, 'destroy'])->middleware('throttle:password')->name('destroy');
         Route::get('data', DataExportController::class)->middleware('throttle:data-export')->name('data');
         Route::put('password', [AccountController::class, 'updatePassword'])->middleware('throttle:password')->name('password');
         Route::get('notifications', [NotificationSettingsController::class, 'show'])->name('notifications.show');

@@ -17,6 +17,7 @@ enum ModerationActionType: string
     case Restored = 'restored';
     case Suspended = 'suspended';
     case Unsuspended = 'unsuspended';
+    case AccountDeleted = 'account_deleted';
 
     public function label(): string
     {
@@ -27,6 +28,7 @@ enum ModerationActionType: string
             self::Restored => 'Restored',
             self::Suspended => 'Suspended',
             self::Unsuspended => 'Restored account',
+            self::AccountDeleted => 'Deleted their account',
         };
     }
 }

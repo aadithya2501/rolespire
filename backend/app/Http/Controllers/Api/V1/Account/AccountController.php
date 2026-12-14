@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Account;
 
+use App\Actions\Account\DeleteAccount;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
 use App\Notifications\PasswordChangedNotification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -55,5 +57,28 @@ final class AccountController extends Controller
         $user->notify(new PasswordChangedNotification);
 
         return response()->json(['message' => 'Password changed. Other devices have been signed out.']);
+    }
+
+    /**
+     * DELETE /account { password } — erases the account (privacy spec §5.4) and
+     * signs this device out; every other session is already gone.
+     */
+    public function destroy(Request $request, DeleteAccount $delete): Response
+    {
+        abort_if($request->user()->isAdmin(), 403, 'Admin accounts can’t be deleted here.');
+        $request->validate(
+            ['password' => ['required', 'string', 'current_password:web']],
+            ['password.required' => 'Enter your password.', 'password.current_password' => 'That password isn’t right.'],
+        );
+
+        $delete->handle($request->user());
+
+        Auth::guard('web')->logout();
+        if ($request->hasSession()) {
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
+
+        return response()->noContent();
     }
 }

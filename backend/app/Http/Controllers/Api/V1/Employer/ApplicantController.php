@@ -75,6 +75,7 @@ final class ApplicantController extends Controller
     public function updateStatus(ChangeApplicationStatusRequest $request, Application $application, ChangeApplicationStatus $change): EmployerApplicationResource
     {
         Gate::authorize('manageAsEmployer', $application);
+        self::refuseDeletedApplicant($application, 409);
 
         $change->byEmployer($application, $request->targetStatus(), $request->user(), $request->validated('note'));
 
@@ -85,6 +86,7 @@ final class ApplicantController extends Controller
     public function updateNotes(Request $request, Application $application): EmployerApplicationResource
     {
         Gate::authorize('manageAsEmployer', $application);
+        self::refuseDeletedApplicant($application, 409);
         $data = $request->validate(['employer_notes' => ['present', 'nullable', 'string', 'max:5000']]);
 
         $application->employer_notes = filled($data['employer_notes'] ?? null) ? trim($data['employer_notes']) : null;
@@ -97,7 +99,14 @@ final class ApplicantController extends Controller
     public function downloadResume(Application $application): StreamedResponse
     {
         Gate::authorize('manageAsEmployer', $application);
+        self::refuseDeletedApplicant($application, 410);
 
         return ResumeStorage::download($application->resume_snapshot_path, $application->resume_original_name, $application->resume_mime_type);
+    }
+
+    /** An applicant who deleted their account leaves only a trace: nothing to download or change. */
+    private static function refuseDeletedApplicant(Application $application, int $status): void
+    {
+        abort_if($application->isFromDeletedApplicant(), $status, 'This applicant deleted their account.');
     }
 }

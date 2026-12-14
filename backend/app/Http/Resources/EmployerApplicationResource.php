@@ -19,21 +19,23 @@ final class EmployerApplicationResource extends JsonResource
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
+        // The applicant deleted their account: an empty trace, stage and dates only (privacy spec §5.6).
+        $deleted = $this->resource->isFromDeletedApplicant();
+
         return [
             'id' => $this->id,
             'status' => $this->status->value,
             'status_label' => $this->status->label(),
-            'can_change_status' => $this->status->employerCanChange(),
+            'can_change_status' => ! $deleted && $this->status->employerCanChange(),
             'job' => $this->whenLoaded('jobListing', fn () => ['id' => $this->jobListing->id, 'title' => $this->jobListing->title]),
-            'applicant' => [
-                'name' => $this->applicant->name,
-                'email' => $this->applicant->email,
-            ],
+            'applicant' => $deleted
+                ? ['name' => 'Deleted applicant', 'email' => null, 'deleted' => true]
+                : ['name' => $this->applicant->name, 'email' => $this->applicant->email, 'deleted' => false],
             // The applicant's live profile: only for employers they applied to,
             // detail page only, and no longer once they withdraw (the resume
             // copy and cover letter they sent stay).
             'profile' => $this->when(
-                $this->applicant->relationLoaded('seekerProfile'),
+                ! $deleted && $this->applicant->relationLoaded('seekerProfile'),
                 fn () => $this->status !== ApplicationStatus::Withdrawn && $this->applicant->seekerProfile
                     ? SeekerProfileResource::make($this->applicant->seekerProfile)
                     : null,

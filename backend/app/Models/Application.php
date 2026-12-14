@@ -44,16 +44,32 @@ class Application extends Model
         ];
     }
 
-    /** @return BelongsTo<JobListing, $this> */
+    /**
+     * The job, even once its employer deleted their account: the job seeker's
+     * record still shows it.
+     *
+     * @return BelongsTo<JobListing, $this>
+     */
     public function jobListing(): BelongsTo
     {
-        return $this->belongsTo(JobListing::class);
+        return $this->belongsTo(JobListing::class)->withTrashed();
     }
 
-    /** @return BelongsTo<User, $this> */
+    /**
+     * The person who applied, even once they deleted their account (then an
+     * empty trace: see isFromDeletedApplicant()).
+     *
+     * @return BelongsTo<User, $this>
+     */
     public function applicant(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->belongsTo(User::class, 'user_id')->withTrashed();
+    }
+
+    /** The applicant deleted their account: employers see only the stage and dates. */
+    public function isFromDeletedApplicant(): bool
+    {
+        return $this->applicant === null || $this->applicant->trashed();
     }
 
     /** @return BelongsTo<Resume, $this> */

@@ -59,7 +59,8 @@ final class OverviewController extends Controller
                 ->get()
                 ->map(fn (Application $application) => [
                     'id' => $application->id,
-                    'name' => $application->applicant->name,
+                    'name' => $application->isFromDeletedApplicant() ? 'Deleted applicant' : $application->applicant->name,
+                    'applicant_deleted' => $application->isFromDeletedApplicant(),
                     'job_title' => $application->jobListing->title,
                     'status' => $application->status->value,
                     'status_label' => $application->status->label(),

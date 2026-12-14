@@ -146,6 +146,12 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->role === UserRole::Admin;
     }
 
+    /** A deleted account gets no email at all (queued ones are dropped when they run). */
+    public function routeNotificationForMail(): ?string
+    {
+        return $this->trashed() ? null : $this->email;
+    }
+
     /** Suspended by Hireline: can't sign in, and an employer's listings are hidden. */
     public function isSuspended(): bool
     {
