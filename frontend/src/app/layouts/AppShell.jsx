@@ -27,17 +27,30 @@ function ThemeToggle({ className }) {
   );
 }
 
+/** How many things wait behind a nav item; its link is named "Reports, 4 waiting" (see navLabel). */
+function NavCount({ count }) {
+  if (!count) return null;
+  return (
+    <span className={styles.count} aria-hidden="true">
+      {count > 99 ? '99+' : count}
+    </span>
+  );
+}
+
+const navLabel = (item, count) => (count ? `${item.label}, ${count} waiting` : undefined);
+
 /**
- * The signed-in shell for both roles (spec 6.1): a 232px rail on desktop
+ * The signed-in shell for every role (spec 6.1): a 232px rail on desktop
  * (≥ 1024px); a top bar and four bottom tabs below that. Only one "Main"
  * navigation is rendered at a time. Routes can hide the tabs with
  * `handle: { hideTabs: true }` (the phone job page shows its Apply bar there).
  *
- * @param {{ children: React.ReactNode, subtitle?: string, showAction?: boolean }} props
+ * @param {{ children: React.ReactNode, subtitle?: string, showAction?: boolean, counts?: Record<string, number> }} props
  *   subtitle: under the name in the rail (company name for employers);
- *   showAction: false hides "Post a job" (no company yet).
+ *   showAction: false hides "Post a job" (no company yet);
+ *   counts: a number beside a nav item, by its path (an admin's waiting reports).
  */
-export function AppShell({ children, subtitle, showAction = true }) {
+export function AppShell({ children, subtitle, showAction = true, counts = {} }) {
   const { user } = useAuth();
   const leave = useSignOut();
   const { pathname } = useLocation();
@@ -71,9 +84,16 @@ export function AppShell({ children, subtitle, showAction = true }) {
           <Logo className={styles.logo} />
           <nav aria-label="Main" className={styles.railNav}>
             {nav.rail.map((item) => (
-              <NavLink key={item.to} to={item.to} end={item.end} className={railClass}>
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={railClass}
+                aria-label={navLabel(item, counts[item.to])}
+              >
                 <Icon name={item.icon} />
                 {item.label}
+                <NavCount count={counts[item.to]} />
               </NavLink>
             ))}
           </nav>
@@ -131,9 +151,16 @@ export function AppShell({ children, subtitle, showAction = true }) {
       {!hideTabs && (
         <nav aria-label="Main" className={styles.tabs}>
           {nav.tabs.map((item) => (
-            <NavLink key={item.to} to={item.to} end={item.end} className={tabClass}>
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              className={tabClass}
+              aria-label={navLabel(item, counts[item.to])}
+            >
               <Icon name={item.icon} />
               <span>{item.label}</span>
+              <NavCount count={counts[item.to]} />
             </NavLink>
           ))}
           <button

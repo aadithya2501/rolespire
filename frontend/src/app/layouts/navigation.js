@@ -22,6 +22,12 @@ const SEEKER = {
   profile: { to: '/seeker/profile', label: 'Profile', icon: 'user' },
 };
 
+const ADMIN = {
+  reports: { to: '/admin', label: 'Reports', icon: 'flag', end: true },
+  accounts: { to: '/admin/accounts', label: 'Accounts', icon: 'users' },
+  activity: { to: '/admin/activity', label: 'Activity', icon: 'list' },
+};
+
 const EMPLOYER = {
   overview: { to: '/employer', label: 'Overview', icon: 'grid', end: true },
   jobs: { to: '/employer/jobs', label: 'Jobs', icon: 'briefcase' },
@@ -35,6 +41,16 @@ const EMPLOYER = {
  * @returns {Navigation}
  */
 export function navFor(role) {
+  if (role === ROLES.ADMIN) {
+    const { reports, accounts, activity } = ADMIN;
+    return {
+      rail: [reports, accounts, activity],
+      tabs: [reports, accounts, activity],
+      moreTab: { label: 'Me', icon: 'user' },
+      more: [ACCOUNT],
+    };
+  }
+
   if (role === ROLES.EMPLOYER) {
     const { overview, jobs, applicants, company } = EMPLOYER;
     return {

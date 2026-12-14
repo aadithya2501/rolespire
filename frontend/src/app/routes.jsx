@@ -12,7 +12,7 @@ import { JobSearchPage } from '@/features/jobs/pages/JobSearchPage';
 import { NotFoundPage } from '@/features/misc/NotFoundPage';
 
 /*
- * Code splitting: the employer area, the job seeker area and the sign-in
+ * Code splitting: the employer area, the job seeker area, the admin area and the sign-in
  * screens are loaded on demand, so a visitor opening the home page doesn't
  * download the job editor. Each group is one chunk (all its routes import
  * the same module).
@@ -20,6 +20,7 @@ import { NotFoundPage } from '@/features/misc/NotFoundPage';
 const employer = () => import('@/features/employer');
 const seeker = () => import('@/features/seeker');
 const account = () => import('@/features/account');
+const admin = () => import('@/features/admin');
 const authScreens = () => import('@/features/auth/screens');
 // Public pages outside the first-visit path (home, search, a job): their own small chunks.
 const employersPage = () => import('@/features/home/EmployersPage');
@@ -81,6 +82,21 @@ export const routes = [
                   { path: 'saved', lazy: load(seeker, 'SavedJobsPage') },
                   { path: 'resumes', lazy: load(seeker, 'ResumesPage') },
                   { path: 'profile', lazy: load(seeker, 'ProfilePage') },
+                ],
+              },
+            ],
+          },
+          {
+            element: <RequireAuth roles={[ROLES.ADMIN]} />,
+            children: [
+              {
+                path: 'admin',
+                lazy: load(admin, 'AdminLayout'),
+                children: [
+                  { index: true, lazy: load(admin, 'ReportsPage'), handle: WIDE },
+                  { path: 'jobs/:jobId', lazy: load(admin, 'JobReviewPage'), handle: WIDE },
+                  { path: 'accounts', lazy: load(admin, 'AccountsPage'), handle: WIDE },
+                  { path: 'activity', lazy: load(admin, 'ActivityPage'), handle: WIDE },
                 ],
               },
             ],

@@ -265,3 +265,30 @@ $tab-bar-height: 3.75rem; // 60px: 46px+ tabs plus breathing room
     color: var(--color-accent);
   }
 }
+
+// A number beside a nav item (an admin's waiting reports).
+.count {
+  min-width: 1.25rem;
+  padding: 0 0.375rem;
+  border-radius: 999px;
+  background: var(--color-danger);
+  color: #fff;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+.railItem .count {
+  margin-left: auto;
+}
+
+.tab {
+  position: relative;
+
+  .count {
+    position: absolute;
+    top: 0.125rem;
+    left: calc(50% + 0.5rem);
+  }
+}
