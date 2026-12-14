@@ -9,6 +9,8 @@ use App\Models\Application;
 use App\Models\Company;
 use App\Models\JobListing;
 use App\Models\User;
+use App\Notifications\ApplicantWithdrewNotification;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -143,5 +145,27 @@ final class EmployerEffectsTest extends TestCase
             $this->patchJson("/api/v1/seeker/applications/{$application->id}/withdraw")->assertOk();
             $this->assertSame(ApplicationStatus::Withdrawn, $application->fresh()->status);
         }
+    }
+
+    public function test_no_one_is_told_who_withdrew_from_a_removed_listing_or_to_a_suspended_employer(): void
+    {
+        Notification::fake();
+        $seeker = User::factory()->seeker()->create();
+        $this->actingAs($seeker);
+
+        $removed = Application::factory()->for(JobListing::factory()->for($this->company)->removed(), 'jobListing')->for($seeker, 'applicant')->create();
+        $this->patchJson("/api/v1/seeker/applications/{$removed->id}/withdraw")->assertOk();
+        Notification::assertNotSentTo($this->owner, ApplicantWithdrewNotification::class);
+
+        $live = Application::factory()->for(JobListing::factory()->for($this->company)->published(), 'jobListing')->for($seeker, 'applicant')->create();
+        $this->owner->forceFill(['suspended_at' => now()])->save();
+        $this->patchJson("/api/v1/seeker/applications/{$live->id}/withdraw")->assertOk();
+        Notification::assertNotSentTo($this->owner, ApplicantWithdrewNotification::class);
+
+        // Held: nothing is decided yet, so the employer still hears.
+        $this->owner->forceFill(['suspended_at' => null])->save();
+        $held = Application::factory()->for(JobListing::factory()->for($this->company)->held(), 'jobListing')->for($seeker, 'applicant')->create();
+        $this->patchJson("/api/v1/seeker/applications/{$held->id}/withdraw")->assertOk();
+        Notification::assertSentTo($this->owner, ApplicantWithdrewNotification::class);
     }
 }

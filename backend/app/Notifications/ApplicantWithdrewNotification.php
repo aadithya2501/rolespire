@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
+use App\Enums\ListingModeration;
 use App\Enums\NotificationType;
 use App\Models\User;
 use App\Notifications\Concerns\LoadsApplication;
@@ -26,9 +27,15 @@ final class ApplicantWithdrewNotification extends Notification implements Should
         return NotificationType::ApplicantReceived;
     }
 
+    /**
+     * Checked when the email is sent: a listing Hireline removed has its
+     * applicants closed to the employer, and a suspended employer hears nothing.
+     */
     public function shouldSend(User $notifiable, string $channel): bool
     {
-        return $this->applicationExists();
+        return $this->applicationExists()
+            && $this->application()->jobListing->moderation !== ListingModeration::Removed
+            && ! $notifiable->isSuspended();
     }
 
     public function toMail(User $notifiable): MailMessage
