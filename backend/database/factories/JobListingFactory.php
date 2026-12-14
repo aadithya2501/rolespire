@@ -7,6 +7,7 @@ namespace Database\Factories;
 use App\Enums\EmploymentType;
 use App\Enums\ExperienceLevel;
 use App\Enums\JobStatus;
+use App\Enums\ListingModeration;
 use App\Enums\SalaryPeriod;
 use App\Enums\WorkMode;
 use App\Models\Company;
@@ -76,6 +77,25 @@ class JobListingFactory extends Factory
         return $this->state(fn () => [
             'status' => JobStatus::Archived,
             'archived_at' => now(),
+        ]);
+    }
+
+    /** Published, but hidden by Hireline after three reports. */
+    public function held(): static
+    {
+        return $this->published()->state(fn () => [
+            'moderation' => ListingModeration::Held,
+            'moderated_at' => now(),
+        ]);
+    }
+
+    /** Published, but taken down by Hireline. */
+    public function removed(string $reason = 'Asks applicants to pay a registration fee.'): static
+    {
+        return $this->published()->state(fn () => [
+            'moderation' => ListingModeration::Removed,
+            'moderated_at' => now(),
+            'moderation_reason' => $reason,
         ]);
     }
 

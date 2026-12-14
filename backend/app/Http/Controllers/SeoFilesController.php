@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Enums\JobStatus;
 use App\Models\Company;
 use App\Models\JobListing;
 use App\Support\PageMeta;
@@ -40,9 +39,7 @@ final class SeoFilesController extends Controller
         ];
 
         $openJobs = JobListing::query()
-            ->whereHas('company')
-            ->where('status', JobStatus::Published->value)
-            ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+            ->open()
             ->orderByDesc('published_at')
             ->get(['slug', 'company_id', 'updated_at']);
 

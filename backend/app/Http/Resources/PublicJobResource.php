@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
-use App\Enums\JobStatus;
 use App\Models\JobListing;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -64,15 +63,9 @@ final class PublicJobResource extends JsonResource
             'skills' => $this->whenLoaded('skills', fn () => $this->skills->pluck('name')->values()),
             'excerpt' => $this->when(! $this->includeDescription, fn () => Str::limit((string) $this->description_text, self::EXCERPT_LENGTH)),
             'description' => $this->when($this->includeDescription, fn () => $this->description_html),
-            'is_open' => $this->isOpen(),
+            'is_open' => $this->resource->isOpen(),
             'published_at' => $this->published_at?->toIso8601String(),
             'expires_at' => $this->expires_at?->toIso8601String(),
         ];
-    }
-
-    private function isOpen(): bool
-    {
-        return $this->status === JobStatus::Published
-            && ($this->expires_at === null || $this->expires_at->isFuture());
     }
 }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Enums\JobStatus;
 use App\Enums\WorkMode;
 use App\Models\JobListing;
 use Illuminate\Database\Eloquent\Builder;
@@ -38,10 +37,8 @@ final class JobSearch
     public function query(array $filters): Builder
     {
         $query = JobListing::query()
-            ->with(['company', 'industry'])
-            ->whereHas('company') // excludes soft-deleted companies
-            ->where('status', JobStatus::Published->value)
-            ->where(fn (Builder $q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()));
+            ->with(['company.owner', 'industry'])
+            ->open(); // the one public visibility rule
 
         $keywords = trim((string) ($filters['q'] ?? ''));
         $usesFullText = $keywords !== '' && $this->applyKeywords($query, $keywords);

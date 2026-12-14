@@ -18,7 +18,7 @@ final class PublicCompanyController extends Controller
     /** GET /companies/{slug} — public profile plus its open jobs. */
     public function show(string $slug, JobSearch $search): JsonResponse
     {
-        $company = Company::query()->with('industry')->where('slug', $slug)->first();
+        $company = Company::query()->with('industry')->listed()->where('slug', $slug)->first();
         abort_if($company === null, 404, 'This company could not be found.');
 
         $jobs = $search->query(['sort' => 'newest'])

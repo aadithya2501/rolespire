@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Enums\EmploymentType;
 use App\Enums\ExperienceLevel;
 use App\Enums\JobStatus;
+use App\Enums\ListingModeration;
 use App\Enums\SalaryPeriod;
 use App\Enums\WorkMode;
 use Database\Factories\JobListingFactory;
@@ -42,6 +43,9 @@ use Illuminate\Support\Carbon;
  * @property int|null $salary_max_annual
  * @property bool $salary_visible
  * @property JobStatus $status
+ * @property ListingModeration|null $moderation
+ * @property Carbon|null $moderated_at
+ * @property string|null $moderation_reason
  * @property Carbon|null $published_at
  * @property Carbon|null $expires_at
  * @property Carbon|null $archived_at
@@ -86,6 +90,8 @@ class JobListing extends Model
             'experience_level' => ExperienceLevel::class,
             'salary_period' => SalaryPeriod::class,
             'status' => JobStatus::class,
+            'moderation' => ListingModeration::class,
+            'moderated_at' => 'datetime',
             'salary_min' => 'integer',
             'salary_max' => 'integer',
             'salary_min_annual' => 'integer',
@@ -122,10 +128,33 @@ class JobListing extends Model
         return $this->hasMany(Application::class);
     }
 
+    /**
+     * Accepting applications: published, not expired, and nothing hides it.
+     * The same rule as scopeOpen, for one listing.
+     */
     public function isOpen(): bool
     {
         return $this->status === JobStatus::Published
-            && ($this->expires_at === null || $this->expires_at->isFuture());
+            && ($this->expires_at === null || $this->expires_at->isFuture())
+            && $this->isUnhidden();
+    }
+
+    /** Anyone may view it (published or closed) and nothing hides it. Same rule as scopeViewable. */
+    public function isViewable(): bool
+    {
+        return in_array($this->status, [JobStatus::Published, JobStatus::Closed], true)
+            && $this->isUnhidden();
+    }
+
+    /** Not held or removed by Hireline, company active, its owner not suspended. */
+    private function isUnhidden(): bool
+    {
+        $company = $this->company;
+
+        return $this->moderation === null
+            && $company !== null
+            && ! $company->trashed()
+            && ! ($company->owner?->isSuspended() ?? false);
     }
 
     /** @return BelongsToMany<Skill, $this> */
@@ -135,7 +164,9 @@ class JobListing extends Model
     }
 
     /**
-     * Listings accepting applications: published, not expired, company still active.
+     * The one public visibility rule (with isOpen): listings accepting
+     * applications. Published, not expired, not held or removed, company
+     * active and its owner not suspended. Every public list uses this.
      *
      * @param  Builder<JobListing>  $query
      */
@@ -143,7 +174,25 @@ class JobListing extends Model
     {
         $query->where('status', JobStatus::Published->value)
             ->where(fn (Builder $q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
-            ->whereHas('company');
+            ->unhidden();
+    }
+
+    /**
+     * Listings anyone may view: open ones, and closed ones shown as "no longer
+     * accepting applications", under the same moderation and suspension rule.
+     *
+     * @param  Builder<JobListing>  $query
+     */
+    public function scopeViewable(Builder $query): void
+    {
+        $query->whereIn('status', [JobStatus::Published->value, JobStatus::Closed->value])->unhidden();
+    }
+
+    /** @param  Builder<JobListing>  $query */
+    public function scopeUnhidden(Builder $query): void
+    {
+        $query->whereNull('moderation')
+            ->whereHas('company', fn (Builder $company) => $company->listed());
     }
 
     /**

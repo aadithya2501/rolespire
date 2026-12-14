@@ -27,6 +27,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $avatar_path
  * @property Carbon|null $email_verified_at
  * @property array<string, bool>|null $notification_settings
+ * @property Carbon|null $suspended_at
+ * @property string|null $suspension_reason
  */
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -80,6 +82,7 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return [
             'email_verified_at' => 'datetime',
+            'suspended_at' => 'datetime',
             'notification_settings' => 'array',
             'password' => 'hashed',
             'role' => UserRole::class,
@@ -138,5 +141,11 @@ class User extends Authenticatable implements MustVerifyEmail
     public function isAdmin(): bool
     {
         return $this->role === UserRole::Admin;
+    }
+
+    /** Suspended by Hireline: can't sign in, and an employer's listings are hidden. */
+    public function isSuspended(): bool
+    {
+        return $this->suspended_at !== null;
     }
 }

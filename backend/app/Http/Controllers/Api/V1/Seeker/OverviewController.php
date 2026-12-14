@@ -87,7 +87,7 @@ final class OverviewController extends Controller
 
         $base = fn (): Builder => JobListing::query()
             ->open()
-            ->with(['company', 'industry', 'skills'])
+            ->with(['company.owner', 'industry', 'skills'])
             ->whereDoesntHave('applications', fn (Builder $q) => $q->where('user_id', $seeker->id))
             ->latest('published_at')
             ->limit(self::JOBS_FOR_YOU);

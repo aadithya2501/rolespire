@@ -25,6 +25,15 @@ return [
     // Bookmarks a job seeker can keep.
     'max_saved_jobs' => 200,
 
+    // Moderation: where employers and suspended accounts are told to write.
+    'support_email' => env('HIRELINE_SUPPORT_EMAIL', 'support@hireline.in'),
+
+    // Open reports from different people that hide a listing until an admin decides.
+    'reports_to_hold' => 3,
+
+    // Reports one account can send in any 24 hours.
+    'max_reports_per_day' => 10,
+
     // Applications a job seeker can send in any 24 hours (stops scripted spam).
     'max_applications_per_day' => 50,
 

@@ -46,6 +46,11 @@ class UserFactory extends Factory
         return $this->state(fn () => ['role' => UserRole::Admin]);
     }
 
+    public function suspended(string $reason = 'Posts fee-taking listings.'): static
+    {
+        return $this->state(fn () => ['suspended_at' => now(), 'suspension_reason' => $reason]);
+    }
+
     public function unverified(): static
     {
         return $this->state(fn () => ['email_verified_at' => null]);

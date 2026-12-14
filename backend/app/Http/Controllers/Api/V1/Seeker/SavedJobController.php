@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Seeker;
 
-use App\Enums\JobStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PublicJobResource;
 use App\Models\JobListing;
@@ -37,7 +36,7 @@ final class SavedJobController extends Controller
 
         $jobs = $seeker->savedJobs()
             ->withTrashed()
-            ->with(['company' => fn ($query) => $query->withTrashed(), 'industry'])
+            ->with(['company' => fn ($query) => $query->withTrashed(), 'company.owner', 'industry'])
             ->orderByPivot('created_at', 'desc')
             ->get();
 
@@ -48,9 +47,7 @@ final class SavedJobController extends Controller
 
         return response()->json([
             'data' => $jobs->map(function (JobListing $job) use ($applications) {
-                $available = ! $job->trashed()
-                    && in_array($job->status, [JobStatus::Published, JobStatus::Closed], true)
-                    && ! $job->company->trashed();
+                $available = ! $job->trashed() && $job->isViewable();
                 $application = $applications->get($job->id);
 
                 return [
@@ -77,8 +74,7 @@ final class SavedJobController extends Controller
      */
     public function store(Request $request, JobListing $job): Response
     {
-        $viewable = in_array($job->status, [JobStatus::Published, JobStatus::Closed], true) && $job->company()->exists();
-        abort_unless($viewable, 404, 'This job could not be found.');
+        abort_unless($job->isViewable(), 404, 'This job could not be found.');
 
         $seekerId = $request->user()->id;
 

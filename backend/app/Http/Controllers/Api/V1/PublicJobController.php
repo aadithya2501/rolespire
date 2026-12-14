@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Enums\JobStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SearchJobsRequest;
 use App\Http\Resources\PublicJobResource;
@@ -45,11 +44,10 @@ final class PublicJobController extends Controller
         $own = $viewer?->isSeeker() ? $job->applications()->where('user_id', $viewer->id)->first() : null;
 
         $related = JobListing::query()
-            ->with(['company', 'industry'])
+            ->with(['company.owner', 'industry'])
             ->where('company_id', $job->company_id)
             ->whereKeyNot($job->id)
-            ->where('status', JobStatus::Published->value)
-            ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+            ->open()
             ->latest('published_at')
             ->limit(self::RELATED_LIMIT)
             ->get();
@@ -66,14 +64,16 @@ final class PublicJobController extends Controller
         ]);
     }
 
-    /** A job anyone may view (published or closed), with its company loaded. */
+    /**
+     * A job anyone may view (published or closed, not held or removed, owner
+     * not suspended), with its company loaded.
+     */
     public static function findPublic(string $slug): ?JobListing
     {
         return JobListing::query()
-            ->with(['company', 'industry'])
-            ->whereHas('company')
+            ->with(['company.owner', 'industry'])
             ->where('slug', $slug)
-            ->whereIn('status', [JobStatus::Published->value, JobStatus::Closed->value])
+            ->viewable()
             ->first();
     }
 }

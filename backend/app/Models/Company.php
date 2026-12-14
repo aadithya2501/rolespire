@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\CompanySize;
 use Database\Factories\CompanyFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -71,6 +72,17 @@ class Company extends Model
     public function jobListings(): HasMany
     {
         return $this->hasMany(JobListing::class);
+    }
+
+    /**
+     * Companies the public may see: the owner isn't suspended. (SoftDeletes
+     * already leaves out deleted companies.)
+     *
+     * @param  Builder<Company>  $query
+     */
+    public function scopeListed(Builder $query): void
+    {
+        $query->whereDoesntHave('owner', fn (Builder $owner) => $owner->whereNotNull('suspended_at'));
     }
 
     public function logoUrl(): ?string

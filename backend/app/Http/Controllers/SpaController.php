@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Enums\JobStatus;
 use App\Http\Controllers\Api\V1\PublicJobController;
 use App\Http\Middleware\SecurityHeaders;
 use App\Models\Company;
@@ -86,7 +85,7 @@ final class SpaController extends Controller
             ), 404);
         }
 
-        $isOpen = $job->status === JobStatus::Published && ($job->expires_at === null || $job->expires_at->isFuture());
+        $isOpen = $job->isOpen();
         $place = $job->location_city ?? ($job->work_mode?->label() ?? '');
         $summary = JobShare::summary($job);
         $lead = $summary !== '' ? "{$summary}. " : '';
@@ -116,7 +115,7 @@ final class SpaController extends Controller
     /** /companies/{slug}: company name and description. */
     public function company(string $slug): Response
     {
-        $company = Company::query()->where('slug', $slug)->first();
+        $company = Company::query()->listed()->where('slug', $slug)->first();
 
         if ($company === null) {
             return $this->render(new PageMeta(
