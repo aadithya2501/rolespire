@@ -175,7 +175,39 @@ Everyone:
 Column names; JSON field names; the exact layout of the pages and card within the approved
 samples; email wording; how the ZIP is streamed.
 
-## 9. Done means
+## 9. Settled after the builder check
+
+Implementer's calls (marked so the owner can check them):
+
+1. **What "nothing personal" covers.** Erased: the account's name, email, password, avatar,
+   consent and email settings; the job seeker's profile, skills, resumes (rows and files), saved
+   jobs; on their applications the resume copy (file), its file name, the cover letter, employer
+   notes and stage notes; for an employer, the company's description, website, links and logo.
+   Kept, because they are about jobs and safety rather than the person: the company's name and the
+   listings' text (job seekers' own records show the job and company; a removed listing's text is
+   evidence), report reasons and notes (never linked to a person on screen), and the moderation
+   record (reasons included). The privacy policy says exactly this. The "nothing remains" test
+   checks the erased list, on the account, profile, resumes, applications and files.
+2. **An employer with reported, held or removed listings can still delete.** Their listings go
+   offline either way. Open reports on their listings close as acted on, and the moderation record
+   gets an automatic entry "Deleted their account" so the history shows what happened. A suspended
+   account still can't (it can't sign in).
+3. **Queue, sessions, caches.** Sessions and reset tokens are deleted. A deleted account gets no
+   email at all from then on (its mail address resolves to none), so queued emails for it are
+   dropped when they run. The confirmation email is sent straight away to the old address, after
+   the deletion commits, and is not queued (the address never sits in the queue table). Rate-limit
+   counters expire within the hour; server logs keep IP addresses for 14 days (daily logs).
+4. **Facts the policy needs that the code doesn't know** (who hosts the site and where, which email
+   provider sends mail) are settings shown as clearly marked blanks until set:
+   `HIRELINE_HOSTING` (e.g. "DigitalOcean, Bengaluru, India") and `HIRELINE_EMAIL_PROVIDER`.
+   The deployment guide gets the retention the policy states: nightly backups kept 30 days (so
+   deleted data leaves backups within 30 days) and daily logs kept 14 days.
+5. **A job seeker's record after the employer deletes:** job title, company name, stage history
+   with the notes the employer wrote to them, and their own cover letter stay (also in their
+   download); the resume copy sent to that employer is erased, so its columns become optional.
+   They can still withdraw (nobody is emailed).
+
+## 10. Done means
 
 Tests that failed first for each rule above — in particular that after deleting a job seeker and an
 employer no personal value (name, email, phone, cover letter, notes) remains in the database and no
