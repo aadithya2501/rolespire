@@ -29,7 +29,7 @@ function decisionCopy(decision, job, employer) {
     case 'remove':
       return {
         title: 'Remove this listing?',
-        description: `It disappears for job seekers and can’t be republished. Its ${applicants} see a warning. The employer is emailed this reason.`,
+        description: `It disappears for job seekers and can’t be republished.${job.applications_count ? ` Its ${applicants} see a warning.` : ''} The employer is emailed this reason.`,
         confirmLabel: 'Remove listing',
         tone: 'danger',
       };

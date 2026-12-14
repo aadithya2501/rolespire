@@ -43,6 +43,8 @@ describe('moderation as employers see it', () => {
     expect(within(removed).getByText('Removed by Hireline')).toBeInTheDocument();
     expect(removed).toHaveTextContent('Hireline removed this listing: “Asks applicants to pay a registration fee.”');
     expect(removed).toHaveTextContent('support@hireline.in');
+    expect(removed).not.toHaveTextContent('”.'); // the reason's own full stop ends the quote
+    expect(removed).not.toHaveTextContent('Closes'); // not live, so no closing date
     // Its applicants are closed, and it can't be shared: there is no public page.
     expect(within(removed).queryByRole('link', { name: /applicants for/ })).not.toBeInTheDocument();
     expect(within(removed).queryByRole('button', { name: /Share/ })).not.toBeInTheDocument();

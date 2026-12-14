@@ -63,7 +63,8 @@ function actionsFor(job, open) {
 }
 
 function expiryText(job) {
-  if (job.status !== 'published' || !job.expires_at) return null;
+  // A held or removed listing isn't live, so its closing date means nothing to the employer.
+  if (job.status !== 'published' || !job.expires_at || job.moderation) return null;
   return `Closes ${formatRelativeTime(job.expires_at)}`;
 }
 
@@ -126,7 +127,7 @@ function JobRow({ job, onAction, employmentLabels, workModeLabels, companyName, 
 
       {job.moderation === 'removed' && (
         <p className={styles.notice}>
-          Hireline removed this listing: “{job.moderation_reason}”. It can’t be republished.
+          Hireline removed this listing: “{job.moderation_reason}” It can’t be republished.
           {supportEmail && <> Questions? Write to {supportEmail}.</>}
         </p>
       )}

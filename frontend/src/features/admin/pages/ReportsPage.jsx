@@ -64,7 +64,7 @@ export function ReportsPage() {
               <div>
                 <p>
                   <span className={styles.count}>{item.open_reports}</span>{' '}
-                  <span className={styles.muted}>{item.open_reports === 1 ? 'report' : 'reports'}</span>
+                  <span className={styles.countLabel}>{item.open_reports === 1 ? 'report' : 'reports'}</span>
                 </p>
                 <p className={styles.muted}>
                   {item.reasons.map((reason) => `${reason.label}${reason.count > 1 ? ` ×${reason.count}` : ''}`).join(' · ')}
