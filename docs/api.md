@@ -449,3 +449,18 @@ The job decisions answer with the updated `/admin/jobs/{id}` payload; the accoun
 - `GET /seeker/applications/{id}`: `job_removed`.
 - `POST /auth/login` for a suspended account with the right password: `422`, `errors.account` = "This account is suspended. If you think this is a mistake, write to {support address}." A wrong password gets the usual error.
 - `GET /reference-data`: `support_email`.
+
+
+## Privacy (Phase 11)
+
+| Method | Path | Notes |
+|---|---|---|
+| POST | `/auth/register` | Now also needs `accept_terms: true` (422 "Please agree to the Terms of use and the Privacy policy to create an account." otherwise). The time and the policy version are stored on the account |
+| GET | `/account/data` | Signed in. `application/zip` named `hireline-data-YYYY-MM-DD.zip`: `data.json` with your account, and your profile, resumes, applications (with the stage notes shown to you), saved jobs and reports (job seekers) or your company and listings with application counts (employers); plus `resumes/` for job seekers. Never other people's data or employers' private notes. 3 an hour |
+| DELETE | `/account` | `{ password }`. 204, and the session ends. 422 "That password isn’t right."; 403 for admins. Erases the account (see below); 5 a minute (password limiter) |
+
+What deleting does: the account row keeps only its id, with name "Deleted account", an unusable `deleted-{id}@deleted.invalid` email (the real one is free again) and `deleted_at`; profile, skills, resumes (and files), saved jobs, sessions and reset tokens are deleted; the person's applications keep only stage and dates. An employer's company (name kept, description, website and logo erased) and listings are marked deleted, the resume copies sent to them and their notes erased, and open reports on their listings closed (recorded as "Deleted their account"). A confirmation goes to the old address at once; a deleted account gets no other email.
+
+Employers' application JSON: `applicant: { name, email, deleted }`. For a deleted applicant: `name: "Deleted applicant"`, `email: null`, `deleted: true`, `can_change_status: false`, no resume, letter, notes or profile; resume download 410, status and notes changes 409. `GET /employer/overview` latest applicants have `applicant_deleted`.
+
+`GET /reference-data` adds `policy_version` and `legal: { name, address, grievance_name, grievance_email, hosting, email_provider }` (null when not set; the grievance email falls back to the support address). `/privacy` and `/terms` are public pages in the sitemap.

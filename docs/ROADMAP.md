@@ -16,6 +16,7 @@ Each phase follows: **Plan → Feedback → Execute → Unit/feature tests → R
 | R | **Redesign: Pay-first** | New look (Anek Latin + Mukta, peacock + marigold, pay first), signed-in shell with rail and bottom tabs, search with the job beside the list, phone Save · Share · Apply bar, applicant board, loading/empty/error states with retry everywhere, sharing with pay-first link previews and a picture per job, fonts preloaded, first-load budget kept | Done |
 | 9 | Polish & reach | Wider working pages, profile strength, search suggestions, install as an app, bot protection (honeypot; optional captcha) | Done |
 | 10 | **Moderation** | Report a job, automatic hold after three reports, admin area (reports queue, job review, accounts, activity), remove/restore listings, suspend/restore accounts, append-only record, employer and applicant notices, `hireline:admin` command | Done |
+| 11 | **Privacy & deletion** | Privacy policy and terms pages, consent at sign-up, download your data, delete your account (employers keep an empty trace) | Done |
 
 ## Deferred (post-MVP)
 - Multi-recruiter company teams

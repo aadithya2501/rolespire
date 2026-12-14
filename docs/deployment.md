@@ -237,9 +237,29 @@ It creates the account with a confirmed email and emails a link to set the passw
 existing account it asks before making it an admin (`--force` skips the question) and keeps its
 password. Admins sign in as usual and land on `/admin`.
 
+### Privacy policy details
+
+The privacy policy and terms pages show your company's details from these settings, and a
+highlighted "[to be added]" until each is set. Fill them in before going live, and have a lawyer
+check the pages' wording:
+
+```dotenv
+HIRELINE_LEGAL_NAME="Your Company Pvt Ltd"
+HIRELINE_LEGAL_ADDRESS="Street, City PIN, India"
+HIRELINE_GRIEVANCE_NAME="Name of the person who handles complaints"
+HIRELINE_GRIEVANCE_EMAIL=grievance@yourdomain.example   # defaults to HIRELINE_SUPPORT_EMAIL
+HIRELINE_HOSTING="Your host, city, country"           # e.g. DigitalOcean, Bengaluru, India
+HIRELINE_EMAIL_PROVIDER="Your email service"          # e.g. Amazon SES
+```
+
+The policy also states two retention periods, which this guide sets up: backups kept 30 days
+(section 9) and server logs kept 14 days (`LOG_CHANNEL=daily`, `LOG_DAILY_DAYS=14`). Change the
+policy if you change them.
+
 ## 9. Backups
 
-Back up nightly, and test a restore now and then:
+Back up nightly, keep each backup for 30 days and then delete it (the privacy policy promises
+that erased data leaves backups within 30 days), and test a restore now and then:
 
 - **The database:** `mysqldump --single-transaction job_portal | gzip > job_portal-$(date +%F).sql.gz`
 - **`backend/storage/app/private`:** resumes and the copies sent with applications. These exist nowhere else.
@@ -270,4 +290,6 @@ sudo systemctl reload php8.3-fpm
 - [ ] Backups scheduled, and one restore tried
 - [ ] No demo accounts exist (`seeker@jobportal.test`, `employer@jobportal.test`)
 - [ ] `HIRELINE_SUPPORT_EMAIL` is a mailbox someone reads, and an admin exists (`php artisan hireline:admin`)
+- [ ] The privacy settings are filled in (`/privacy` shows no "[to be added]"), and a lawyer has checked `/privacy` and `/terms`
+- [ ] Backups older than 30 days are deleted automatically
 - [ ] `https://<domain>/robots.txt` and `/sitemap.xml` show your domain
