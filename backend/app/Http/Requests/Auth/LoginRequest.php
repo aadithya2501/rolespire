@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
+use App\Support\Suspension;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
@@ -58,7 +60,24 @@ final class LoginRequest extends FormRequest
 
         $credentials = $this->only('email', 'password');
 
-        if (! Auth::guard('web')->attempt($credentials, $this->boolean('remember'))) {
+        // Only after the right password: say the account is suspended. A guesser
+        // gets the usual error, so a suspension isn't revealed to them.
+        $suspended = false;
+        $signedIn = Auth::guard('web')->attemptWhen(
+            $credentials,
+            function (User $user) use (&$suspended): bool {
+                $suspended = $user->isSuspended();
+
+                return ! $suspended;
+            },
+            $this->boolean('remember'),
+        );
+
+        if ($suspended) {
+            throw ValidationException::withMessages(['email' => Suspension::message()]);
+        }
+
+        if (! $signedIn) {
             RateLimiter::hit($this->throttleKey());
             RateLimiter::hit($this->accountKey(), self::ACCOUNT_DECAY_SECONDS);
 

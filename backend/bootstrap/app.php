@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureGuest;
+use App\Http\Middleware\EnsureNotSuspended;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
@@ -19,6 +20,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Sanctum SPA auth: requests from the SPA origin get session + CSRF protection.
         $middleware->statefulApi();
+
+        // A suspended account's session stops working on its next API request.
+        $middleware->api(append: [EnsureNotSuspended::class]);
 
         // Security headers (and the CSP nonce) on every response, web and API.
         $middleware->append(SecurityHeaders::class);
