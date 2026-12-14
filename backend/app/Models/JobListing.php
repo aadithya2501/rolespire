@@ -128,6 +128,12 @@ class JobListing extends Model
         return $this->hasMany(Application::class);
     }
 
+    /** @return HasMany<JobReport, $this> */
+    public function reports(): HasMany
+    {
+        return $this->hasMany(JobReport::class);
+    }
+
     /**
      * Accepting applications: published, not expired, and nothing hides it.
      * The same rule as scopeOpen, for one listing.

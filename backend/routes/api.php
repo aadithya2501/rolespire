@@ -2,6 +2,12 @@
 
 use App\Http\Controllers\Api\V1\Account\AccountController;
 use App\Http\Controllers\Api\V1\Account\NotificationSettingsController;
+use App\Http\Controllers\Api\V1\Admin\AccountController as AdminAccountController;
+use App\Http\Controllers\Api\V1\Admin\AccountModerationController as AdminAccountModerationController;
+use App\Http\Controllers\Api\V1\Admin\ActivityController as AdminActivityController;
+use App\Http\Controllers\Api\V1\Admin\JobModerationController as AdminJobModerationController;
+use App\Http\Controllers\Api\V1\Admin\JobReviewController as AdminJobReviewController;
+use App\Http\Controllers\Api\V1\Admin\ReportQueueController as AdminReportQueueController;
 use App\Http\Controllers\Api\V1\Auth\CurrentUserController;
 use App\Http\Controllers\Api\V1\Auth\EmailVerificationController;
 use App\Http\Controllers\Api\V1\Auth\NewPasswordController;
@@ -156,3 +162,19 @@ Route::match(['get', 'post'], '/email/unsubscribe/{user}/{type}', [NotificationS
     ->whereNumber('user')
     ->middleware(['signed:relative', 'throttle:30,1'])
     ->name('email.unsubscribe');
+
+// Admin area: reported jobs, decisions, accounts and the moderation record.
+Route::prefix('admin')
+    ->name('admin.')
+    ->middleware(['auth:sanctum', 'role:admin', 'throttle:writes'])
+    ->group(function (): void {
+        Route::get('reports', AdminReportQueueController::class)->name('reports');
+        Route::get('jobs/{job}', AdminJobReviewController::class)->whereNumber('job')->name('jobs.show');
+        Route::post('jobs/{job}/dismiss', [AdminJobModerationController::class, 'dismiss'])->whereNumber('job')->name('jobs.dismiss');
+        Route::post('jobs/{job}/remove', [AdminJobModerationController::class, 'remove'])->whereNumber('job')->name('jobs.remove');
+        Route::post('jobs/{job}/restore', [AdminJobModerationController::class, 'restore'])->whereNumber('job')->name('jobs.restore');
+        Route::get('accounts', [AdminAccountController::class, 'index'])->name('accounts.index');
+        Route::post('accounts/{user}/suspend', [AdminAccountModerationController::class, 'suspend'])->whereNumber('user')->name('accounts.suspend');
+        Route::post('accounts/{user}/restore', [AdminAccountModerationController::class, 'restore'])->whereNumber('user')->name('accounts.restore');
+        Route::get('activity', AdminActivityController::class)->name('activity');
+    });
