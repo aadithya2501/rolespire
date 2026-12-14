@@ -10,8 +10,8 @@ use App\Models\Company;
 use App\Models\JobListing;
 use App\Models\User;
 use App\Notifications\ApplicantWithdrewNotification;
-use Illuminate\Support\Facades\Notification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 

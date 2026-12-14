@@ -65,6 +65,19 @@ class JobReport extends Model
     }
 
     /**
+     * Open reports that count (towards a hold, and in the admin queue): from
+     * people with a confirmed email who aren't suspended (spec §5.1, §5.5).
+     *
+     * @param  Builder<JobReport>  $query
+     */
+    public function scopeCounting(Builder $query): void
+    {
+        $query->open()->whereHas('reporter', fn (Builder $people) => $people
+            ->whereNull('suspended_at')
+            ->whereNotNull('email_verified_at'));
+    }
+
+    /**
      * Close every open report on a job (or on many jobs).
      *
      * @param  int|list<int>  $jobIds

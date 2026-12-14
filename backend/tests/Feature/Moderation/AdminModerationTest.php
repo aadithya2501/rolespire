@@ -94,6 +94,22 @@ final class AdminModerationTest extends TestCase
             ->assertJsonCount(1, 'data')->assertJsonPath('data.0.job.title', 'Dismissed');
     }
 
+    public function test_reports_from_suspended_people_stop_counting_in_the_queue(): void
+    {
+        $onlySuspended = $this->job(['title' => 'Only a suspended person reported this']);
+        JobReport::factory()->for($onlySuspended, 'job')->for(User::factory()->seeker()->suspended(), 'reporter')->create();
+        $mixed = $this->job(['title' => 'Mixed reports']);
+        JobReport::factory()->for($mixed, 'job')->for(User::factory()->seeker()->suspended(), 'reporter')->create();
+        JobReport::factory()->for($mixed, 'job')->create();
+
+        $this->asAdmin()->getJson('/api/v1/admin/reports')->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.job.title', 'Mixed reports')
+            ->assertJsonPath('data.0.open_reports', 1)
+            ->assertJsonPath('data.0.reasons.0.count', 1)
+            ->assertJsonPath('meta.open_jobs', 1);
+    }
+
     public function test_reports_never_name_who_sent_them(): void
     {
         $job = $this->job();

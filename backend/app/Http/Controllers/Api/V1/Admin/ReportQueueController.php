@@ -28,10 +28,12 @@ final class ReportQueueController extends Controller
     {
         $state = $request->validate(['state' => ['nullable', Rule::in(['open', 'dismissed', 'removed'])]])['state'] ?? 'open';
 
-        $counted = match ($state) {
-            'open' => ReportStatus::Open,
-            'dismissed' => ReportStatus::Dismissed,
-            'removed' => ReportStatus::Actioned,
+        // Which reports a row counts: in the open queue, those that still count
+        // (not from suspended people); in the other tabs, the closed ones.
+        $counted = fn (Builder $reports): Builder => match ($state) {
+            'open' => $reports->counting(),
+            'dismissed' => $reports->where('status', ReportStatus::Dismissed->value),
+            'removed' => $reports->where('status', ReportStatus::Actioned->value),
         };
 
         $query = match ($state) {
@@ -51,15 +53,14 @@ final class ReportQueueController extends Controller
 
         $page = $query
             ->with('company')
-            ->withCount(['reports as report_count' => fn (Builder $q) => $q->where('status', $counted->value)])
-            ->withMax(['reports as latest_report_at' => fn (Builder $q) => $q->where('status', $counted->value)], 'created_at')
+            ->withCount(['reports as report_count' => $counted])
+            ->withMax(['reports as latest_report_at' => $counted], 'created_at')
             ->orderByDesc('id')
             ->paginate(self::PER_PAGE)
             ->withQueryString();
 
-        $reasons = JobReport::query()
+        $reasons = $counted(JobReport::query())
             ->whereIn('job_listing_id', $page->getCollection()->modelKeys())
-            ->where('status', $counted->value)
             ->selectRaw('job_listing_id, reason, count(*) as aggregate')
             ->groupBy('job_listing_id', 'reason')
             ->orderByDesc('aggregate')
@@ -100,7 +101,7 @@ final class ReportQueueController extends Controller
     }
 
     /**
-     * Jobs waiting for a decision: held, or with open reports (and not removed).
+     * Jobs waiting for a decision: held, or with open reports that count (and not removed).
      *
      * @param  Builder<JobListing>  $query
      * @return Builder<JobListing>
@@ -111,7 +112,7 @@ final class ReportQueueController extends Controller
             ->where('moderation', ListingModeration::Held->value)
             ->orWhere(fn (Builder $live) => $live
                 ->whereNull('moderation')
-                ->whereHas('reports', fn (Builder $reports) => $reports->open())));
+                ->whereHas('reports', fn (Builder $reports) => $reports->counting())));
     }
 
     private static function iso(mixed $value): ?string

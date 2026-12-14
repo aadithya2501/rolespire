@@ -70,9 +70,8 @@ final class ReportJob
             return;
         }
 
-        $counted = JobReport::query()->open()
+        $counted = JobReport::query()->counting()
             ->where('job_listing_id', $listing->id)
-            ->whereHas('reporter', fn ($people) => $people->whereNull('suspended_at')->whereNotNull('email_verified_at'))
             ->distinct()
             ->count('user_id');
 
