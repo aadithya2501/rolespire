@@ -306,7 +306,8 @@ final class AdminModerationTest extends TestCase
         User::factory()->seeker()->create(['name' => 'Asha Verma', 'email' => 'asha@example.com']);
         User::factory()->seeker()->suspended()->create(['name' => 'Spammy Sam']);
 
-        $this->asAdmin()->getJson('/api/v1/admin/accounts?q=ravi')->assertOk()
+        // A distinctive term: random factory names ("Travis") can contain "ravi".
+        $this->asAdmin()->getJson('/api/v1/admin/accounts?q=quickhire.example')->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.email', 'ravi@quickhire.example')
             ->assertJsonPath('data.0.role', 'employer')
