@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\SearchJobsRequest;
 use App\Http\Resources\PublicJobResource;
 use App\Models\JobListing;
+use App\Models\JobReport;
 use App\Support\JobSearch;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -61,6 +62,9 @@ final class PublicJobController extends Controller
                 'status_label' => $own->status->label(),
                 'applied_at' => $own->created_at?->toIso8601String(),
             ] : null,
+            // "Reported" in place of the link, for the person who has an open report.
+            'viewer_reported' => $viewer !== null
+                && JobReport::query()->open()->where('job_listing_id', $job->id)->where('user_id', $viewer->id)->exists(),
         ]);
     }
 

@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\V1\Employer\JobListingController;
 use App\Http\Controllers\Api\V1\Employer\JobListingStatusController;
 use App\Http\Controllers\Api\V1\Employer\OverviewController as EmployerOverviewController;
 use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\JobReportController;
 use App\Http\Controllers\Api\V1\PublicCompanyController;
 use App\Http\Controllers\Api\V1\PublicJobController;
 use App\Http\Controllers\Api\V1\ReferenceDataController;
@@ -126,6 +127,12 @@ Route::prefix('seeker')
         Route::put('saved-jobs/{job}', [SavedJobController::class, 'store'])->whereNumber('job')->name('saved-jobs.store');
         Route::delete('saved-jobs/{job}', [SavedJobController::class, 'destroy'])->whereNumber('job')->name('saved-jobs.destroy');
     });
+
+// Reporting a job (anyone signed in with a confirmed email; daily cap in the action)
+Route::post('/jobs/{slug}/reports', [JobReportController::class, 'store'])
+    ->where('slug', '[A-Za-z0-9-]+')
+    ->middleware(['auth:sanctum', 'verified', 'throttle:writes'])
+    ->name('jobs.reports.store');
 
 // Applying (job seekers only)
 Route::post('/jobs/{job}/apply', [SeekerApplicationController::class, 'store'])
