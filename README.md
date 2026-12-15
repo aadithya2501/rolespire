@@ -157,3 +157,7 @@ the server and again in the browser; a content security policy with a per-reques
 the usual security headers; rate limits on sign-in, uploads, applying, password changes and
 every other change. Details: [docs/decisions.md](docs/decisions.md) and
 [docs/deployment.md](docs/deployment.md).
+
+## Licence
+
+[MIT](LICENSE) © 2026 Aadithya S Bhaskar
