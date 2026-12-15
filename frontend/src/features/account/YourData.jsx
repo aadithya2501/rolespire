@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { deleteAccount, MY_DATA_URL } from '@/api/account';
 import { fetchEmployerJobs } from '@/api/employer';
@@ -40,6 +40,16 @@ export function YourData() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState(null);
   const [isBusy, setIsBusy] = useState(false);
+  const deleted = useRef(false);
+
+  // Forget the deleted account only once this page has left the screen: forgetting
+  // it while the page is still showing would make its guard send a guest to sign in.
+  useEffect(
+    () => () => {
+      if (deleted.current) forget();
+    },
+    [forget],
+  );
 
   function close() {
     setOpen(false);
@@ -61,10 +71,9 @@ export function YourData() {
       setIsBusy(false);
       return;
     }
-    // The server ended the session: leave the account page first (its guard would
-    // send a guest to sign in), then forget the user here.
+    // The server ended the session: go home (the user is forgotten as this page unmounts).
+    deleted.current = true;
     navigate('/', { replace: true, state: { signingOut: true } });
-    forget();
     toast.success('Your account has been deleted. We’ve emailed you a confirmation.');
   }
 

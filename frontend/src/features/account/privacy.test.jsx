@@ -70,6 +70,8 @@ describe('your data', () => {
     const user = userEvent.setup();
     const fetchMock = setup(SEEKER, { 'DELETE account': [204, null], 'GET jobs': [200, { data: [], meta: { total: 0 } }] });
     const router = renderApp('/account');
+    const visited = [];
+    router.subscribe((state) => visited.push(state.location.pathname));
 
     await user.click(await screen.findByRole('button', { name: 'Delete account' }));
     const dialog = await screen.findByRole('dialog', { name: 'Delete your account?' });
@@ -77,6 +79,7 @@ describe('your data', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Delete my account' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+    expect(visited).not.toContain('/login'); // never bounced to sign in on the way out
     expect(sentBody(fetchMock, 'DELETE', 'account')).toEqual({ password: 'Password1' });
     expect(await screen.findByText('Your account has been deleted. We’ve emailed you a confirmation.')).toBeInTheDocument();
     expect(await screen.findByRole('link', { name: /Sign in/ })).toBeInTheDocument(); // a guest now
