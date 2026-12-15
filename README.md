@@ -1,5 +1,7 @@
 # Rolespire
 
+[![Tests](https://github.com/aadithya2501/rolespire/actions/workflows/tests.yml/badge.svg)](https://github.com/aadithya2501/rolespire/actions/workflows/tests.yml)
+
 **A full-stack job portal for India and beyond.** Job seekers search, save and apply with a
 resume; employers post jobs and move applicants through a hiring board; admins moderate scam
 listings. Pay is shown first on every job, in rupees or any currency.
