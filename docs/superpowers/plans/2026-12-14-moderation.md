@@ -17,9 +17,9 @@
 - First-load JavaScript ≤ 126.0 kB (`npm run build && npm run budget`); the admin area and the report dialog load on demand.
 - Reasons for admin actions: required, 10–500 characters. Report note: ≤ 500 characters; required when the reason is "Something else".
 - Reports: email-confirmed accounts only; one open report per account per job; 10 reports per account per day; hold at 3 open reports from different, non-suspended, email-confirmed accounts.
-- Support address: `config('jobportal.support_email')` from `HIRELINE_SUPPORT_EMAIL` (default `support@hireline.in`).
+- Support address: `config('jobportal.support_email')` from `ROLESPIRE_SUPPORT_EMAIL` (default `support@rolespire.in`).
 - Suspended sign-in message: "This account is suspended. If you think this is a mistake, write to {support address}."
-- Applicant warning: "Hireline removed this listing. Never pay to apply for a job. If you paid anyone, contact your bank and report it at cybercrime.gov.in."
+- Applicant warning: "Rolespire removed this listing. Never pay to apply for a job. If you paid anyone, contact your bank and report it at cybercrime.gov.in."
 - The moderation record is append-only: no update/delete routes; the model throws on update and delete.
 - Reporters are never exposed: no reporter id, name or email in any employer or admin response.
 
@@ -59,7 +59,7 @@
 - Modify: `backend/bootstrap/app.php` (append the middleware to the api group), `backend/app/Http/Requests/Auth/LoginRequest.php`
 - Test: `backend/tests/Feature/Moderation/AdminCommandTest.php`, `backend/tests/Feature/Moderation/SuspensionTest.php`
 
-**Interfaces — Produces:** `php artisan hireline:admin {email} {name?} {--force}`; `EnsureNotSuspended` (authenticated + suspended → log out, delete the session, 403 `{ message: <suspended message> }`).
+**Interfaces — Produces:** `php artisan rolespire:admin {email} {name?} {--force}`; `EnsureNotSuspended` (authenticated + suspended → log out, delete the session, 403 `{ message: <suspended message> }`).
 
 - [ ] **Step 1: Write failing tests:** `test_the_command_creates_a_confirmed_admin_and_sends_a_set_password_link` (role admin, `email_verified_at` set, `ResetPassword` notification sent); `test_promoting_an_existing_account_needs_force_without_a_terminal`; `test_a_suspended_account_cannot_sign_in_even_with_the_right_password` (422, `errors.email.0` = the suspended message); `test_a_wrong_password_on_a_suspended_account_gets_the_usual_error`; `test_a_live_session_is_refused_once_suspended` (signed in, then `suspended_at` set → next `GET /api/v1/auth/me` is 403 with the message, and the following request is 401).
 - [ ] **Step 2: Run** `php artisan test --filter="AdminCommandTest|SuspensionTest"` — Expected: FAIL.
@@ -107,7 +107,7 @@
 - Modify: `backend/app/Http/Resources/EmployerJobListingResource.php` (`moderation`, `moderation_reason` only when removed; `allowed_transitions` empty when held, `['archived']` when removed), `backend/app/Actions/Jobs/{SaveJobListing,ChangeJobListingStatus}.php` (refuse), `backend/app/Policies/ApplicationPolicy.php` (`manageAsEmployer` false when the listing is removed), `backend/app/Http/Controllers/Api/V1/Employer/AllApplicantsController.php` (exclude removed listings), `backend/app/Http/Resources/SeekerApplicationResource.php` (`job_removed: bool`)
 - Test: `backend/tests/Feature/Moderation/EmployerEffectsTest.php`
 
-- [ ] **Step 1: Write failing tests:** `test_held_and_removed_listings_are_locked_for_the_employer` (PUT and status changes → 422 "This listing is under review." / "Hireline removed this listing."; removed → archive allowed); `test_the_employer_sees_the_state_and_the_removal_reason`; `test_removed_listing_applicants_are_closed_to_the_employer` (list, detail, resume download → 403/absent; held → still allowed); `test_applicants_see_that_a_listing_was_removed` (`job_removed` true); `test_applicants_can_still_withdraw_from_held_or_removed_listings`.
+- [ ] **Step 1: Write failing tests:** `test_held_and_removed_listings_are_locked_for_the_employer` (PUT and status changes → 422 "This listing is under review." / "Rolespire removed this listing."; removed → archive allowed); `test_the_employer_sees_the_state_and_the_removal_reason`; `test_removed_listing_applicants_are_closed_to_the_employer` (list, detail, resume download → 403/absent; held → still allowed); `test_applicants_see_that_a_listing_was_removed` (`job_removed` true); `test_applicants_can_still_withdraw_from_held_or_removed_listings`.
 - [ ] **Step 2: Run** `php artisan test --filter=EmployerEffectsTest` — Expected: FAIL.
 - [ ] **Step 3: Implement.**
 - [ ] **Step 4: Run** `php artisan test` and `vendor/bin/pint --test` — Expected: all pass.
@@ -141,7 +141,7 @@
 ### Task 8: Employer, applicant and sign-in screens (front end)
 
 **Files:**
-- Modify: `frontend/src/features/employer/pages/EmployerJobsPage.jsx` (badges "Removed by Hireline" / "Under review", the removal notice), `frontend/src/features/employer/pages/JobEditorPage.jsx` (locked with the notice), `frontend/src/features/seeker/pages/MyApplicationPage.jsx` (the warning), `frontend/src/features/auth/pages/LoginPage.jsx` (shows the suspended message as a form message)
+- Modify: `frontend/src/features/employer/pages/EmployerJobsPage.jsx` (badges "Removed by Rolespire" / "Under review", the removal notice), `frontend/src/features/employer/pages/JobEditorPage.jsx` (locked with the notice), `frontend/src/features/seeker/pages/MyApplicationPage.jsx` (the warning), `frontend/src/features/auth/pages/LoginPage.jsx` (shows the suspended message as a form message)
 - Test: extend `frontend/src/features/employer/employer.test.jsx`, `frontend/src/features/seeker/applications.test.jsx`, `frontend/src/features/auth/auth.test.jsx`
 
 - [ ] **Step 1: Write failing tests:** `shows removed and under-review listings with the reason`; `a held or removed listing can't be edited`; `applicants of a removed listing see the warning`; `signing in to a suspended account shows the message`.
@@ -150,7 +150,7 @@
 
 ### Task 9: Docs, checks, review
 
-**Files:** `docs/api.md` (report endpoint, admin section), `docs/decisions.md` (75–78: moderation state beside status; one visibility rule; hold at three; admin command), `docs/deployment.md` (`HIRELINE_SUPPORT_EMAIL`, creating the first admin), `backend/.env.example`, `docs/ROADMAP.md` (moderation done)
+**Files:** `docs/api.md` (report endpoint, admin section), `docs/decisions.md` (75–78: moderation state beside status; one visibility rule; hold at three; admin command), `docs/deployment.md` (`ROLESPIRE_SUPPORT_EMAIL`, creating the first admin), `backend/.env.example`, `docs/ROADMAP.md` (moderation done)
 
 - [ ] **Step 1:** update the docs.
 - [ ] **Step 2:** run every suite, Pint, ESLint, build, budget, `composer audit`, `npm audit --omit=dev`.

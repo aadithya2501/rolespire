@@ -33,7 +33,7 @@ final class SeekerApplicationResource extends JsonResource
                 'company_name' => $job->company?->name,
                 'is_open' => $job->isOpen(),
             ],
-            // Hireline took the listing down: the application shows a warning (never pay to apply).
+            // Rolespire took the listing down: the application shows a warning (never pay to apply).
             'job_removed' => $job->moderation === ListingModeration::Removed,
             'resume_original_name' => $this->resume_original_name,
             'cover_letter' => $this->cover_letter,

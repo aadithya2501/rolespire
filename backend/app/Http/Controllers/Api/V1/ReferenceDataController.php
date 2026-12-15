@@ -35,7 +35,7 @@ final class ReferenceDataController extends Controller
                     'currency' => config('jobportal.default_currency'),
                 ],
                 'listing_expiry' => config('jobportal.listing_expiry'),
-                // Where employers and suspended accounts write to Hireline.
+                // Where employers and suspended accounts write to Rolespire.
                 'support_email' => config('jobportal.support_email'),
                 // The privacy policy and terms pages: version and the operator's details.
                 'policy_version' => config('jobportal.policy_version'),

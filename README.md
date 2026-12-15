@@ -1,4 +1,4 @@
-# Hireline
+# Rolespire
 
 **A full-stack job portal for India and beyond.** Job seekers search, save and apply with a
 resume; employers post jobs and move applicants through a hiring board; admins moderate scam

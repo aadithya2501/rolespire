@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Replace Hireline's whole UI/UX with the approved Pay-first design (new tokens, fonts, components, shells, every screen) while keeping all behaviour and tests working.
+**Goal:** Replace Rolespire's whole UI/UX with the approved Pay-first design (new tokens, fonts, components, shells, every screen) while keeping all behaviour and tests working.
 
 **Architecture:** Keep the data and behaviour layer (API modules, hooks, providers, form logic, routes' URLs). Rebuild the design tokens and shared components first, then a role-aware app shell (left rail ≥ 1024px, bottom tabs below), then each area's screens. Two small back-end additions (search `pay_shown`, per-job applicants `per_page`) and the mail theme.
 
@@ -321,7 +321,7 @@
 
 **Interfaces:**
 - Consumes: `fetchApplicants(jobId, { perPage: 100 })`, `changeApplicantStatus(id, status, note)`, `DropdownMenu`, `useToast`.
-- Produces: `ApplicantsPage` toggle "Board" / "List" (radio group named "View"), choice stored in `localStorage['hireline.applicants.view']` (try/catch). `ApplicantBoard({ applications, statuses, onMoved })`: columns for submitted, reviewing, shortlisted, interview, offered, hired (labels from `statuses`), plus a collapsed "Closed" column (rejected, withdrawn) that expands on click; each card: name (link to `/employer/applicants/:id`), applied date, "Cover letter" mark, "Move to…" menu (all stages except its own, `withdrawn` never offered; no menu for withdrawn cards); cards are `draggable`, columns accept drops. Drop or menu choice opens `MoveConfirm({ applicant, toLabel, onConfirm(note), onCancel })` — a dialog "Move <name> to <stage>?" with an optional "Message to the applicant" field (max 500) and Move / Cancel; Move calls `changeApplicantStatus` and moves the card; failure returns it and toasts the server message. When the total exceeds 100: "Showing 100 of N. Use List to see everyone."
+- Produces: `ApplicantsPage` toggle "Board" / "List" (radio group named "View"), choice stored in `localStorage['rolespire.applicants.view']` (try/catch). `ApplicantBoard({ applications, statuses, onMoved })`: columns for submitted, reviewing, shortlisted, interview, offered, hired (labels from `statuses`), plus a collapsed "Closed" column (rejected, withdrawn) that expands on click; each card: name (link to `/employer/applicants/:id`), applied date, "Cover letter" mark, "Move to…" menu (all stages except its own, `withdrawn` never offered; no menu for withdrawn cards); cards are `draggable`, columns accept drops. Drop or menu choice opens `MoveConfirm({ applicant, toLabel, onConfirm(note), onCancel })` — a dialog "Move <name> to <stage>?" with an optional "Message to the applicant" field (max 500) and Move / Cancel; Move calls `changeApplicantStatus` and moves the card; failure returns it and toasts the server message. When the total exceeds 100: "Showing 100 of N. Use List to see everyone."
 
 - [ ] **Step 1: Write the failing tests:**
   - board shows a column "Interview" containing "Sara Khan";
@@ -342,10 +342,10 @@
 ### Task 17: Email theme
 
 **Files:**
-- Modify: `backend/resources/views/vendor/mail/html/themes/hireline.css`, `backend/resources/views/vendor/mail/html/header.blade.php`
+- Modify: `backend/resources/views/vendor/mail/html/themes/rolespire.css`, `backend/resources/views/vendor/mail/html/header.blade.php`
 - Test: `backend/tests/Feature/NotificationsTest.php`
 
-- [ ] **Step 1: Write the failing test:** in `test_every_email_renders_with_the_hireline_template` change the theme assertion from `#2e3a8c` to `#0B6B6F` (case-insensitive) and add an assertion for `#F5B301` (the header mark).
+- [ ] **Step 1: Write the failing test:** in `test_every_email_renders_with_the_rolespire_template` change the theme assertion from `#2e3a8c` to `#0B6B6F` (case-insensitive) and add an assertion for `#F5B301` (the header mark).
 - [ ] **Step 2: Run** `php artisan test --filter=every_email_renders` — FAIL.
 - [ ] **Step 3: Implement:** buttons and links peacock, header mark marigold with ink "H", text `#14161B`, footer muted `#4A4F59`, background `#FAF9F6`.
 - [ ] **Step 4: Run** `php artisan test`, `vendor/bin/pint --test` — PASS.

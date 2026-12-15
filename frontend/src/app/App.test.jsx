@@ -50,10 +50,10 @@ describe('App shell', () => {
 
 describe('page titles', () => {
   it.each([
-    ['/', 'Hireline · Jobs that fit your life'],
-    ['/login', 'Sign in · Hireline'],
-    ['/register', 'Create an account · Hireline'],
-    ['/definitely-not-a-page', 'Page not found · Hireline'],
+    ['/', 'Rolespire · Jobs that fit your life'],
+    ['/login', 'Sign in · Rolespire'],
+    ['/register', 'Create an account · Rolespire'],
+    ['/definitely-not-a-page', 'Page not found · Rolespire'],
   ])('%s has its own title', async (path, title) => {
     mockApi({ 'GET auth/me': UNAUTHENTICATED });
 

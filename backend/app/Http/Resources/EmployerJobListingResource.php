@@ -27,7 +27,7 @@ final class EmployerJobListingResource extends JsonResource
             'status' => $this->status->value,
             'status_label' => $this->status->label(),
             'allowed_transitions' => array_map(fn ($status) => $status->value, $this->resource->allowedTransitions()),
-            // Hireline's hold or removal; the reason is shown only for a removal.
+            // Rolespire's hold or removal; the reason is shown only for a removal.
             'moderation' => $this->moderation?->value,
             'moderation_label' => $this->moderation?->label(),
             'moderation_reason' => $this->moderation === ListingModeration::Removed ? $this->moderation_reason : null,

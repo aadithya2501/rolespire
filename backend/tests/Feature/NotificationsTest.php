@@ -236,7 +236,7 @@ final class NotificationsTest extends TestCase
         $this->assertNotEmpty($mail->callbacks);
     }
 
-    public function test_every_email_renders_with_the_hireline_template(): void
+    public function test_every_email_renders_with_the_rolespire_template(): void
     {
         $application = Application::factory()->for($this->job)->for($this->seeker, 'applicant')->create(['cover_letter' => 'Hello']);
         $owner = $this->company->owner;

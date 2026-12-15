@@ -38,7 +38,7 @@ trait OptionalEmail
         $url = $this->unsubscribeUrl($notifiable);
 
         return $message
-            ->line('You get these emails because of your Hireline account. [Stop emails about '.mb_strtolower($this->type()->label())."]({$url}) · [Email settings](".config('app.frontend_url').'/account)')
+            ->line('You get these emails because of your Rolespire account. [Stop emails about '.mb_strtolower($this->type()->label())."]({$url}) · [Email settings](".config('app.frontend_url').'/account)')
             ->withSymfonyMessage(function (Email $email) use ($url): void {
                 $email->getHeaders()->addTextHeader('List-Unsubscribe', "<{$url}>");
                 $email->getHeaders()->addTextHeader('List-Unsubscribe-Post', 'List-Unsubscribe=One-Click');

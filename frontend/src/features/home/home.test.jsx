@@ -96,7 +96,7 @@ describe('home page', () => {
   });
 
   it('waits for the session check in a browser that was signed in, so the guest page never flashes', async () => {
-    localStorage.setItem('hireline.session', '1');
+    localStorage.setItem('rolespire.session', '1');
     mockApi({ 'GET auth/me': [200, { data: SEEKER }], 'GET jobs': jobsHandler() });
     const router = renderApp('/');
 
@@ -107,14 +107,14 @@ describe('home page', () => {
   it('remembers whether this browser is signed in', async () => {
     mockApi({ 'GET auth/me': [200, { data: SEEKER }], 'GET jobs': jobsHandler() });
     renderApp('/jobs');
-    await waitFor(() => expect(localStorage.getItem('hireline.session')).toBe('1'));
+    await waitFor(() => expect(localStorage.getItem('rolespire.session')).toBe('1'));
   });
 
   it('forgets it when the session check says signed out', async () => {
-    localStorage.setItem('hireline.session', '1');
+    localStorage.setItem('rolespire.session', '1');
     mockApi({ 'GET auth/me': UNAUTHENTICATED, 'GET jobs': jobsHandler() });
     renderApp('/');
-    await waitFor(() => expect(localStorage.getItem('hireline.session')).toBeNull());
+    await waitFor(() => expect(localStorage.getItem('rolespire.session')).toBeNull());
     expect(await screen.findByRole('heading', { level: 1, name: /pay up front/ })).toBeInTheDocument();
   });
 

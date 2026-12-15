@@ -26,13 +26,13 @@ export function useInstallApp() {
   const [helpOpen, setHelpOpen] = useState(false);
 
   const help = apple ? (
-    <Sheet open={helpOpen} title="Install Hireline" onClose={() => setHelpOpen(false)}>
+    <Sheet open={helpOpen} title="Install Rolespire" onClose={() => setHelpOpen(false)}>
       <ol className={styles.steps}>
         <li>
           Tap the Share button <Icon name="share" size={18} label="Share" /> in the browser.
         </li>
         <li>Choose “Add to Home Screen”.</li>
-        <li>Tap “Add”. Hireline opens from your home screen, full screen.</li>
+        <li>Tap “Add”. Rolespire opens from your home screen, full screen.</li>
       </ol>
     </Sheet>
   ) : null;

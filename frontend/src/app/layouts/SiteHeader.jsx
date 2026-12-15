@@ -21,12 +21,12 @@ const LINKS = [
 
 const navClass = ({ isActive }) => [styles.navLink, isActive && styles.active].filter(Boolean).join(' ');
 
-/** The Hireline logo: peacock mark and wordmark, linking home. Shared with the signed-in shell. */
+/** The Rolespire logo: peacock mark and wordmark, linking home. Shared with the signed-in shell. */
 export function Logo({ className = '' }) {
   return (
     <Link to="/" className={[styles.brand, className].filter(Boolean).join(' ')} aria-label={`${APP_NAME} home`}>
       <span className={styles.mark} aria-hidden="true">
-        H
+        R
       </span>
       {APP_NAME}
     </Link>

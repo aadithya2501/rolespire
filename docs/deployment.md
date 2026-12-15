@@ -1,6 +1,6 @@
 # Deployment
 
-How to put Hireline on a Linux server. The site is one origin: Laravel serves the API under
+How to put Rolespire on a Linux server. The site is one origin: Laravel serves the API under
 `/api/v1`, the built React app from `public/spa`, and per-page HTML (titles, link previews,
 Google for Jobs data) for every other path.
 
@@ -35,7 +35,7 @@ Use this user, not `root`.
 
 ```bash
 cd /var/www
-git clone <your repository> hireline && cd hireline/backend
+git clone <your repository> rolespire && cd rolespire/backend
 composer install --no-dev --optimize-autoloader
 cp .env.production.example .env
 php artisan key:generate
@@ -92,7 +92,7 @@ The document root is `backend/public`.
 server {
     listen 443 ssl http2;
     server_name jobs.example.com;
-    root /var/www/hireline/backend/public;
+    root /var/www/rolespire/backend/public;
     index index.php;
 
     ssl_certificate     /etc/letsencrypt/live/jobs.example.com/fullchain.pem;
@@ -151,22 +151,22 @@ referrer and permissions policies, and HSTS over HTTPS), so the web server doesn
 Closes listings when they expire (hourly). Add to the web user's crontab (`crontab -u www-data -e`):
 
 ```cron
-* * * * * cd /var/www/hireline/backend && php artisan schedule:run >> /dev/null 2>&1
+* * * * * cd /var/www/rolespire/backend && php artisan schedule:run >> /dev/null 2>&1
 ```
 
 ## 8b. Queue worker (sends every email)
 
 Emails are queued so pages never wait on the mail server. A worker sends them; keep it
-running with systemd (`/etc/systemd/system/hireline-queue.service`):
+running with systemd (`/etc/systemd/system/rolespire-queue.service`):
 
 ```ini
 [Unit]
-Description=Hireline queue worker (emails)
+Description=Rolespire queue worker (emails)
 After=network.target mysql.service
 
 [Service]
 User=www-data
-WorkingDirectory=/var/www/hireline/backend
+WorkingDirectory=/var/www/rolespire/backend
 ExecStart=/usr/bin/php artisan queue:work --sleep=3 --tries=3 --max-time=3600
 Restart=always
 RestartSec=5
@@ -176,7 +176,7 @@ WantedBy=multi-user.target
 ```
 
 ```bash
-sudo systemctl daemon-reload && sudo systemctl enable --now hireline-queue
+sudo systemctl daemon-reload && sudo systemctl enable --now rolespire-queue
 ```
 
 After every update run `php artisan queue:restart` so the worker loads the new code. Failed
@@ -223,14 +223,14 @@ Employers whose listing is removed and suspended accounts are told to write to a
 address. Set it to a mailbox someone reads:
 
 ```dotenv
-HIRELINE_SUPPORT_EMAIL=support@yourdomain.example
+ROLESPIRE_SUPPORT_EMAIL=support@yourdomain.example
 ```
 
 Admins can't sign up. Make the first one on the server (the queue worker must be running, since
 it sends the set-password email):
 
 ```bash
-php artisan hireline:admin you@yourdomain.example "Your Name"
+php artisan rolespire:admin you@yourdomain.example "Your Name"
 ```
 
 It creates the account with a confirmed email and emails a link to set the password. For an
@@ -244,12 +244,12 @@ highlighted "[to be added]" until each is set. Fill them in before going live, a
 check the pages' wording:
 
 ```dotenv
-HIRELINE_LEGAL_NAME="Your Company Pvt Ltd"
-HIRELINE_LEGAL_ADDRESS="Street, City PIN, India"
-HIRELINE_GRIEVANCE_NAME="Name of the person who handles complaints"
-HIRELINE_GRIEVANCE_EMAIL=grievance@yourdomain.example   # defaults to HIRELINE_SUPPORT_EMAIL
-HIRELINE_HOSTING="Your host, city, country"           # e.g. DigitalOcean, Bengaluru, India
-HIRELINE_EMAIL_PROVIDER="Your email service"          # e.g. Amazon SES
+ROLESPIRE_LEGAL_NAME="Your Company Pvt Ltd"
+ROLESPIRE_LEGAL_ADDRESS="Street, City PIN, India"
+ROLESPIRE_GRIEVANCE_NAME="Name of the person who handles complaints"
+ROLESPIRE_GRIEVANCE_EMAIL=grievance@yourdomain.example   # defaults to ROLESPIRE_SUPPORT_EMAIL
+ROLESPIRE_HOSTING="Your host, city, country"           # e.g. DigitalOcean, Bengaluru, India
+ROLESPIRE_EMAIL_PROVIDER="Your email service"          # e.g. Amazon SES
 ```
 
 The policy also states two retention periods, which this guide sets up: backups kept 30 days
@@ -269,7 +269,7 @@ that erased data leaves backups within 30 days), and test a restore now and then
 ## 10. Updating
 
 ```bash
-cd /var/www/hireline && git pull
+cd /var/www/rolespire && git pull
 cd backend && composer install --no-dev --optimize-autoloader && php artisan migrate --force
 cd ../frontend && npm ci && npm run build
 cd ../backend && php artisan config:cache && php artisan route:cache && php artisan view:cache && php artisan queue:restart
@@ -285,11 +285,11 @@ sudo systemctl reload php8.3-fpm
 - [ ] A 5 MB PDF resume uploads (if not, check `upload_max_filesize`, `post_max_size` and `client_max_body_size`)
 - [ ] `composer audit` and `npm audit --omit=dev` (in `frontend`) report nothing
 - [ ] Cron entry added; `php artisan schedule:list` shows the expiry task
-- [ ] Queue worker running (`systemctl status hireline-queue`); a password reset email arrives
+- [ ] Queue worker running (`systemctl status rolespire-queue`); a password reset email arrives
 - [ ] SPF, DKIM and DMARC set up for the sending domain
 - [ ] Backups scheduled, and one restore tried
 - [ ] No demo accounts exist (`seeker@jobportal.test`, `employer@jobportal.test`)
-- [ ] `HIRELINE_SUPPORT_EMAIL` is a mailbox someone reads, and an admin exists (`php artisan hireline:admin`)
+- [ ] `ROLESPIRE_SUPPORT_EMAIL` is a mailbox someone reads, and an admin exists (`php artisan rolespire:admin`)
 - [ ] The privacy settings are filled in (`/privacy` shows no "[to be added]"), and a lawyer has checked `/privacy` and `/terms`
 - [ ] Backups older than 30 days are deleted automatically
 - [ ] `https://<domain>/robots.txt` and `/sitemap.xml` show your domain

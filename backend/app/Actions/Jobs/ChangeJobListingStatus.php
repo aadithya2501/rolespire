@@ -22,7 +22,7 @@ final class ChangeJobListingStatus
             return $job;
         }
 
-        // Held: nothing until Hireline decides. Removed: only archiving.
+        // Held: nothing until Rolespire decides. Removed: only archiving.
         if (($lock = $job->moderationLock()) !== null && ! in_array($target, $job->allowedTransitions(), true)) {
             throw ValidationException::withMessages(['status' => $lock]);
         }

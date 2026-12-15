@@ -30,7 +30,7 @@ describe('applicants for one job', () => {
       }],
     });
     const user = userEvent.setup();
-    localStorage.setItem('hireline.applicants.view', 'list'); // paging is a List feature
+    localStorage.setItem('rolespire.applicants.view', 'list'); // paging is a List feature
     const router = renderApp('/employer/jobs/41/applicants');
 
     expect(await screen.findByRole('link', { name: 'Applicant 1' })).toBeInTheDocument();

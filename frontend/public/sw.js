@@ -1,9 +1,9 @@
-// Hireline service worker (phase 9 design §4). It keeps one thing, an offline page, and shows
+// Rolespire service worker (phase 9 design §4). It keeps one thing, an offline page, and shows
 // it when a page can't load. Everything else goes straight to the network, so a new deploy is
 // always what people get. Served by Laravel at /sw.js so it can look after the whole site.
 //
 // Change CACHE (v2, v3…) whenever offline.html changes, or browsers keep the old copy.
-const CACHE = 'hireline-offline-v1';
+const CACHE = 'rolespire-offline-v1';
 const OFFLINE_URL = '/spa/offline.html';
 
 self.addEventListener('install', (event) => {

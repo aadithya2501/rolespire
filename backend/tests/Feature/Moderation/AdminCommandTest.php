@@ -11,7 +11,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
-/** Admins are made only by `php artisan hireline:admin` (spec §5.6). */
+/** Admins are made only by `php artisan rolespire:admin` (spec §5.6). */
 final class AdminCommandTest extends TestCase
 {
     use RefreshDatabase;
@@ -20,7 +20,7 @@ final class AdminCommandTest extends TestCase
     {
         Notification::fake();
 
-        $this->artisan('hireline:admin', ['email' => ' Aadi@Example.com ', 'name' => 'Aadi'])
+        $this->artisan('rolespire:admin', ['email' => ' Aadi@Example.com ', 'name' => 'Aadi'])
             ->expectsOutputToContain('aadi@example.com is now an admin')
             ->assertSuccessful();
 
@@ -33,13 +33,13 @@ final class AdminCommandTest extends TestCase
 
     public function test_a_new_admin_needs_a_name(): void
     {
-        $this->artisan('hireline:admin', ['email' => 'aadi@example.com'])->assertFailed();
+        $this->artisan('rolespire:admin', ['email' => 'aadi@example.com'])->assertFailed();
         $this->assertDatabaseCount('users', 0);
     }
 
     public function test_a_bad_email_is_refused(): void
     {
-        $this->artisan('hireline:admin', ['email' => 'not-an-email', 'name' => 'Aadi'])->assertFailed();
+        $this->artisan('rolespire:admin', ['email' => 'not-an-email', 'name' => 'Aadi'])->assertFailed();
         $this->assertDatabaseCount('users', 0);
     }
 
@@ -48,12 +48,12 @@ final class AdminCommandTest extends TestCase
         Notification::fake();
         $seeker = User::factory()->seeker()->create(['email' => 'asha@example.com']);
 
-        $this->artisan('hireline:admin', ['email' => 'asha@example.com'])
+        $this->artisan('rolespire:admin', ['email' => 'asha@example.com'])
             ->expectsConfirmation('asha@example.com already has a job seeker account. Make it an admin?', 'no')
             ->assertFailed();
         $this->assertSame(UserRole::Seeker, $seeker->fresh()->role);
 
-        $this->artisan('hireline:admin', ['email' => 'asha@example.com', '--force' => true])->assertSuccessful();
+        $this->artisan('rolespire:admin', ['email' => 'asha@example.com', '--force' => true])->assertSuccessful();
         $this->assertSame(UserRole::Admin, $seeker->fresh()->role);
         Notification::assertNothingSent(); // keeps their password
     }
@@ -63,7 +63,7 @@ final class AdminCommandTest extends TestCase
         // Anyone can sign up with an address they don't own; only a confirmed one proves it.
         $squatter = User::factory()->seeker()->unverified()->create(['email' => 'owner@example.com']);
 
-        $this->artisan('hireline:admin', ['email' => 'owner@example.com', '--force' => true])
+        $this->artisan('rolespire:admin', ['email' => 'owner@example.com', '--force' => true])
             ->expectsOutputToContain('hasn’t confirmed its email')
             ->assertFailed();
 
@@ -75,7 +75,7 @@ final class AdminCommandTest extends TestCase
     {
         $suspended = User::factory()->seeker()->suspended()->create(['email' => 'sam@example.com']);
 
-        $this->artisan('hireline:admin', ['email' => 'sam@example.com', '--force' => true])
+        $this->artisan('rolespire:admin', ['email' => 'sam@example.com', '--force' => true])
             ->expectsOutputToContain('is suspended')
             ->assertFailed();
 
@@ -87,7 +87,7 @@ final class AdminCommandTest extends TestCase
         Notification::fake();
         User::factory()->admin()->create(['email' => 'aadi@example.com']);
 
-        $this->artisan('hireline:admin', ['email' => 'aadi@example.com'])
+        $this->artisan('rolespire:admin', ['email' => 'aadi@example.com'])
             ->expectsOutputToContain('already an admin')
             ->assertSuccessful();
         Notification::assertNothingSent();

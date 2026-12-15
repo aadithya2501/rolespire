@@ -5,7 +5,7 @@ the screen samples); plan `docs/superpowers/plans/2026-12-14-moderation.md`; dec
 
 Built: reporting a job, the automatic hold after three reports, the admin area (Reports, job review,
 Accounts, Activity), remove/restore listings, suspend/restore accounts, the append-only record,
-employer and applicant notices, the suspended sign-in message and `php artisan hireline:admin`.
+employer and applicant notices, the suspended sign-in message and `php artisan rolespire:admin`.
 One visibility rule decides every public place.
 
 A fresh whole-branch review (Opus) found no critical issues, 2 important and 11 minor ones, and said
@@ -18,7 +18,7 @@ screen was checked in the running app (screenshots in the conversation).
 
 ## Fixed after the review
 
-- **Admin command (security):** `hireline:admin` no longer promotes an account whose email isn't
+- **Admin command (security):** `rolespire:admin` no longer promotes an account whose email isn't
   confirmed (anyone can sign up with an address they don't own) or that is suspended.
 - **Keyboard focus (WCAG 2.4.3):** closing a dialog or sheet, including one taken off the page while
   open, returns focus to what opened it (shared `useModalDialog`). When a decision removes its own

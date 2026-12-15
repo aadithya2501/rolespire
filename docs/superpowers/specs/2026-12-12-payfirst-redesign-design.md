@@ -1,4 +1,4 @@
-# Hireline "Pay-first" redesign
+# Rolespire "Pay-first" redesign
 
 Status: draft for approval (builder check done) · 2026-12-12 · replaces the Phase 3 "newspaper
 jobs column" design.
@@ -16,7 +16,7 @@ transparency*, that is phone-first for job seekers, fast on desktop, accessible 
 and ready for Indian scripts.
 
 Why pay-first: many Indian job ads hide the salary. Making pay the first thing on every card,
-badging jobs that show it, and offering "Pay shown only" as the first filter gives Hireline a
+badging jobs that show it, and offering "Pay shown only" as the first filter gives Rolespire a
 product identity, not just a look.
 
 ## 2. Goals, non-goals, anti-goals
@@ -245,7 +245,7 @@ feedback (toast). Offline/network errors use the existing client messages.
 
 ### 6.6 Emails
 
-Mail theme (`resources/views/vendor/mail/html/themes/hireline.css` + header) switches to
+Mail theme (`resources/views/vendor/mail/html/themes/rolespire.css` + header) switches to
 peacock buttons, marigold header mark, ink text; contrast as in 5.1.
 
 ### 6.7 Sharing a job (added 2026-12-11; owner approved samples A + P)
@@ -259,7 +259,7 @@ peacock buttons, marigold header mark, ink text; contrast as in 5.1.
   job page ("₹18–24 LPA", "AED 14,000 – AED 18,000 a month"); left out when the employer hides pay.
 - **Link previews** (job pages): the description leads with pay, place, work mode and job type; a
   1200 × 630 PNG drawn on the server for each job (company, title, pay or "Pay not shown", place and type,
-  the Hireline mark) at `/jobs/{slug}/share.png`, cached until the job's shown details change, with
+  the Rolespire mark) at `/jobs/{slug}/share.png`, cached until the job's shown details change, with
   `og:image` size and alt tags and a large Twitter/X card. Picture text in Mukta (the server can only
   draw TrueType; Anek ships as WOFF2 only).
 - Samples: `.superpowers/sdd/2026-12-12-payfirst-redesign/share-options/index.html` (not committed).

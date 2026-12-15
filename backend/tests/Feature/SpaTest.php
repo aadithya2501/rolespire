@@ -18,8 +18,8 @@ final class SpaTest extends TestCase
         parent::setUp();
         config([
             'spa.index_path' => base_path('tests/fixtures/spa-index.html'),
-            'app.url' => 'https://hireline.test',
-            'app.name' => 'Hireline',
+            'app.url' => 'https://rolespire.test',
+            'app.name' => 'Rolespire',
         ]);
     }
 
@@ -36,9 +36,9 @@ final class SpaTest extends TestCase
         $html = $this->get('/')->assertOk()->getContent();
 
         $this->assertSame(1, substr_count($html, '<title>'));
-        $this->assertStringContainsString('<title>Hireline · Jobs that fit your life</title>', $html);
+        $this->assertStringContainsString('<title>Rolespire · Jobs that fit your life</title>', $html);
         $this->assertStringNotContainsString('Build default', $html);
-        $this->assertStringContainsString('<link rel="canonical" href="https://hireline.test/" />', $html);
+        $this->assertStringContainsString('<link rel="canonical" href="https://rolespire.test/" />', $html);
         $this->assertStringContainsString('/spa/assets/index-test.js', $html);
         $this->assertStringNotContainsString('noindex', $html);
     }
@@ -56,17 +56,17 @@ final class SpaTest extends TestCase
 
         $html = $this->get("/jobs/{$job->slug}")->assertOk()->getContent();
 
-        $this->assertStringContainsString('<title>React Developer at Kaveri Labs, Bengaluru · Hireline</title>', $html);
+        $this->assertStringContainsString('<title>React Developer at Kaveri Labs, Bengaluru · Rolespire</title>', $html);
         // Pay first, then where, how and what kind of job (spec 6.7).
         $this->assertStringContainsString('<meta property="og:description" content="₹18–28 LPA · Bengaluru · Hybrid · Full-time. Build the merchant dashboard." />', $html);
 
         // A picture drawn for this job, versioned so chat apps fetch it again after the job changes.
-        $this->assertMatchesRegularExpression('#<meta property="og:image" content="https://hireline.test/jobs/'.$job->slug.'/share.png\?v=[0-9a-f]{8}" />#', $html);
+        $this->assertMatchesRegularExpression('#<meta property="og:image" content="https://rolespire.test/jobs/'.$job->slug.'/share.png\?v=[0-9a-f]{8}" />#', $html);
         $this->assertStringContainsString('<meta property="og:image:width" content="1200" />', $html);
         $this->assertStringContainsString('<meta property="og:image:height" content="630" />', $html);
         $this->assertStringContainsString('<meta property="og:image:alt" content="React Developer at Kaveri Labs: ₹18–28 LPA" />', $html);
         $this->assertStringContainsString('<meta name="twitter:card" content="summary_large_image" />', $html);
-        $this->assertStringContainsString("href=\"https://hireline.test/jobs/{$job->slug}\"", $html);
+        $this->assertStringContainsString("href=\"https://rolespire.test/jobs/{$job->slug}\"", $html);
 
         $schema = $this->jsonLd($html);
         $this->assertSame('JobPosting', $schema['@type']);
@@ -255,7 +255,7 @@ final class SpaTest extends TestCase
         foreach (['/', '/jobs', '/jobs/react-dev-abc123', '/companies/kaveri', '/employers'] as $path) {
             $this->assertFalse($blocked($path), "{$path} should be indexable");
         }
-        $this->assertStringContainsString('Sitemap: https://hireline.test/sitemap.xml', $robots);
+        $this->assertStringContainsString('Sitemap: https://rolespire.test/sitemap.xml', $robots);
     }
 
     public function test_sitemap_lists_open_jobs_and_their_companies(): void
@@ -270,18 +270,18 @@ final class SpaTest extends TestCase
             $urls[] = (string) $url->loc;
         }
 
-        $this->assertContains("https://hireline.test/jobs/{$open->slug}", $urls);
-        $this->assertContains("https://hireline.test/companies/{$open->company->slug}", $urls);
-        $this->assertNotContains("https://hireline.test/jobs/{$draft->slug}", $urls);
-        $this->assertNotContains("https://hireline.test/jobs/{$closed->slug}", $urls);
-        $this->assertContains('https://hireline.test/employers', $urls);
+        $this->assertContains("https://rolespire.test/jobs/{$open->slug}", $urls);
+        $this->assertContains("https://rolespire.test/companies/{$open->company->slug}", $urls);
+        $this->assertNotContains("https://rolespire.test/jobs/{$draft->slug}", $urls);
+        $this->assertNotContains("https://rolespire.test/jobs/{$closed->slug}", $urls);
+        $this->assertContains('https://rolespire.test/employers', $urls);
     }
 
     public function test_the_employers_page_has_its_own_title_and_is_indexed(): void
     {
         $html = $this->get('/employers')->assertOk()->getContent();
 
-        $this->assertStringContainsString('<title>Hire in India and beyond · Hireline</title>', $html);
+        $this->assertStringContainsString('<title>Hire in India and beyond · Rolespire</title>', $html);
         $this->assertStringContainsString('Post jobs with salaries in rupees or any currency', $html);
         $this->assertStringNotContainsString('noindex', $html);
     }

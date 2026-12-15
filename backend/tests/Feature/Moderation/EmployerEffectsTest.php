@@ -56,13 +56,13 @@ final class EmployerEffectsTest extends TestCase
         $this->actingAs($this->owner);
 
         $this->putJson("/api/v1/employer/jobs/{$held->id}", $this->payload())
-            ->assertUnprocessable()->assertJsonPath('message', 'This listing is under review. You can’t change it until Hireline has checked it.');
+            ->assertUnprocessable()->assertJsonPath('message', 'This listing is under review. You can’t change it until Rolespire has checked it.');
         foreach (['closed', 'archived'] as $status) {
             $this->patchJson("/api/v1/employer/jobs/{$held->id}/status", ['status' => $status])->assertUnprocessable();
         }
 
         $this->putJson("/api/v1/employer/jobs/{$removed->id}", $this->payload())
-            ->assertUnprocessable()->assertJsonPath('message', 'Hireline removed this listing. It can’t be edited or republished.');
+            ->assertUnprocessable()->assertJsonPath('message', 'Rolespire removed this listing. It can’t be edited or republished.');
         $this->patchJson("/api/v1/employer/jobs/{$removed->id}/status", ['status' => 'closed'])->assertUnprocessable();
 
         // Archiving a removed listing is the one thing left to do with it, and it stays removed.
@@ -89,7 +89,7 @@ final class EmployerEffectsTest extends TestCase
 
         $this->getJson("/api/v1/employer/jobs/{$removed->id}")->assertOk()
             ->assertJsonPath('data.moderation', 'removed')
-            ->assertJsonPath('data.moderation_label', 'Removed by Hireline')
+            ->assertJsonPath('data.moderation_label', 'Removed by Rolespire')
             ->assertJsonPath('data.moderation_reason', 'Asks applicants to pay a registration fee.')
             ->assertJsonPath('data.allowed_transitions', ['archived']);
 
@@ -97,7 +97,7 @@ final class EmployerEffectsTest extends TestCase
             ->assertJsonPath('data.moderation', null)
             ->assertJsonPath('data.allowed_transitions', ['closed', 'archived']);
 
-        $this->getJson('/api/v1/employer/jobs')->assertOk()->assertSee('Removed by Hireline')->assertSee('Under review');
+        $this->getJson('/api/v1/employer/jobs')->assertOk()->assertSee('Removed by Rolespire')->assertSee('Under review');
     }
 
     public function test_removed_listing_applicants_are_closed_to_the_employer(): void

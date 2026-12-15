@@ -14,7 +14,7 @@ final class SecurityHeadersTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['spa.index_path' => base_path('tests/fixtures/spa-index.html'), 'app.url' => 'https://hireline.test']);
+        config(['spa.index_path' => base_path('tests/fixtures/spa-index.html'), 'app.url' => 'https://rolespire.test']);
     }
 
     public function test_every_response_carries_the_basic_headers(): void
@@ -72,7 +72,7 @@ final class SecurityHeadersTest extends TestCase
         $this->get('/api/v1/health')->assertHeaderMissing('Strict-Transport-Security');
 
         $this->app['env'] = 'production';
-        $this->get('https://hireline.test/api/v1/health')->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
-        $this->get('http://hireline.test/api/v1/health')->assertHeaderMissing('Strict-Transport-Security');
+        $this->get('https://rolespire.test/api/v1/health')->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+        $this->get('http://rolespire.test/api/v1/health')->assertHeaderMissing('Strict-Transport-Security');
     }
 }

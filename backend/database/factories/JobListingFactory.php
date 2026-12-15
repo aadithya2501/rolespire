@@ -80,7 +80,7 @@ class JobListingFactory extends Factory
         ]);
     }
 
-    /** Published, but hidden by Hireline after three reports. */
+    /** Published, but hidden by Rolespire after three reports. */
     public function held(): static
     {
         return $this->published()->state(fn () => [
@@ -89,7 +89,7 @@ class JobListingFactory extends Factory
         ]);
     }
 
-    /** Published, but taken down by Hireline. */
+    /** Published, but taken down by Rolespire. */
     public function removed(string $reason = 'Asks applicants to pay a registration fee.'): static
     {
         return $this->published()->state(fn () => [

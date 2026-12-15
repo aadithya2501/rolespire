@@ -12,7 +12,7 @@ describe('first-load preloader', () => {
     const root = /<div id="root">([\s\S]*?)<\/div>\s*<script/.exec(html)?.[1] ?? '';
     expect(root).toMatch(/class="boot"/);
     expect(root).toMatch(/role="status"/);
-    expect(root).toMatch(/Loading Hireline/);
+    expect(root).toMatch(/Loading Rolespire/);
   });
 
   it('has its own inline style: light, dark, saved theme and reduced motion', () => {

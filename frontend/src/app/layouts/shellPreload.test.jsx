@@ -24,7 +24,7 @@ describe('fetching the signed-in layout early', () => {
   });
 
   it('starts at start-up, on any page, in a browser that was signed in', async () => {
-    localStorage.setItem('hireline.session', '1');
+    localStorage.setItem('rolespire.session', '1');
     mockApi({
       'GET auth/me': UNAUTHENTICATED,
       'GET jobs': [200, { data: [], meta: { total: 0, last_page: 1, current_page: 1 } }],

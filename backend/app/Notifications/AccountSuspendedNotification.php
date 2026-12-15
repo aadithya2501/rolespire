@@ -11,7 +11,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-/** To the account holder: Hireline suspended their account, and why (spec §5.5). Always sent. */
+/** To the account holder: Rolespire suspended their account, and why (spec §5.5). Always sent. */
 final class AccountSuspendedNotification extends Notification implements ShouldQueue
 {
     use Queueable;
@@ -30,7 +30,7 @@ final class AccountSuspendedNotification extends Notification implements ShouldQ
         $hidden = $notifiable->isEmployer() ? ' Your job listings are hidden while it’s suspended.' : '';
 
         return (new MailMessage)
-            ->subject('Your Hireline account is suspended')
+            ->subject('Your Rolespire account is suspended')
             ->greeting('Your account is suspended')
             ->line('Reason: '.MailText::plain($this->reason))
             ->line('You can’t sign in while it’s suspended.'.$hidden)

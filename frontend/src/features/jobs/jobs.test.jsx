@@ -47,7 +47,7 @@ describe('job search page', () => {
     expect(screen.getByText('a month')).toBeInTheDocument();
     expect(screen.getByText('Pay not shown')).toBeInTheDocument();
     expect(screen.getByText('Kaveri Labs · Dubai, United Arab Emirates · On-site')).toBeInTheDocument();
-    expect(document.title).toBe('Find jobs · Hireline');
+    expect(document.title).toBe('Find jobs · Rolespire');
   });
 
   it('puts the pay before the title on each card', async () => {
@@ -103,7 +103,7 @@ describe('job search page', () => {
       expect(last.searchParams.getAll('employment_type[]')).toEqual(['internship']);
       expect(last.searchParams.get('q')).toBe('react');
     });
-    expect(document.title).toBe('react jobs · Hireline');
+    expect(document.title).toBe('react jobs · Rolespire');
   });
 
   it('applies the salary slider after a pause, with the currency', async () => {
@@ -515,7 +515,7 @@ describe('job page', () => {
     expect(screen.getByRole('heading', { name: 'More from Kaveri Labs' })).toBeInTheDocument();
     expect(screen.getByText('TypeScript')).toBeInTheDocument();
     // The title is set in an effect after the heading renders.
-    await waitFor(() => expect(document.title).toBe('Senior React Developer at Kaveri Labs · Hireline'));
+    await waitFor(() => expect(document.title).toBe('Senior React Developer at Kaveri Labs · Rolespire'));
   });
 
   it('says when a salary is hidden and when a job has closed', async () => {
@@ -568,7 +568,7 @@ describe('job page', () => {
 
     expect(await screen.findByRole('heading', { name: 'Job not found' })).toBeInTheDocument();
     // The title is set just after the page draws: wait for it rather than racing it.
-    await waitFor(() => expect(document.title).toBe('Job not found · Hireline'));
+    await waitFor(() => expect(document.title).toBe('Job not found · Rolespire'));
   });
 });
 

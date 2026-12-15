@@ -5,13 +5,13 @@ job seeker deletes their account, employers keep an empty trace ("An empty trace
 
 ## 1. Why
 
-Hireline holds resumes, phone numbers, work history and applications. Before it is public, people
+Rolespire holds resumes, phone numbers, work history and applications. Before it is public, people
 need to know what is kept and why, be able to take a copy, and be able to remove it. India's
 Digital Personal Data Protection Act (2023) expects a clear notice, a way to correct and erase
 personal data, and a contact for complaints. Today there are no privacy or terms pages, sign-up
 asks for no agreement, and accounts can't be deleted at all.
 
-Success: anyone can read in plain language what Hireline keeps, agrees to it at sign-up, can
+Success: anyone can read in plain language what Rolespire keeps, agrees to it at sign-up, can
 download their data in one click, and can delete their account themselves, after which nothing
 personal about them remains in the database or the file store.
 
@@ -60,7 +60,7 @@ personal about them remains in the database or the file store.
 
 - Public pages `/privacy` and `/terms`, readable signed in or out, served with proper page titles
   (and listed in the sitemap). "Last updated" date and a version string (`2026-12-15`).
-- Privacy policy covers, in plain words: who runs Hireline (legal name, address); what is collected
+- Privacy policy covers, in plain words: who runs Rolespire (legal name, address); what is collected
   per role (accounts, job-seeker profiles and resumes, applications, employer companies and
   listings, reports, technical data like IP for rate limits and logs); why (to run job search and
   applications, to keep the site safe, to send the emails the person chose); who sees what (an
@@ -72,9 +72,9 @@ personal about them remains in the database or the file store.
   Data Protection Board of India; changes to the policy.
 - Terms of use cover: who may use it (18+), honest listings and profiles, no fees from job seekers,
   what gets reported and removed, suspension, no guarantee of jobs or hires, the content people
-  post stays theirs but Hireline may show it to do its job, limits of liability, contact.
-- Settings: `HIRELINE_LEGAL_NAME`, `HIRELINE_LEGAL_ADDRESS`, `HIRELINE_GRIEVANCE_NAME`,
-  `HIRELINE_GRIEVANCE_EMAIL` (defaults to the support address). Unset values show as
+  post stays theirs but Rolespire may show it to do its job, limits of liability, contact.
+- Settings: `ROLESPIRE_LEGAL_NAME`, `ROLESPIRE_LEGAL_ADDRESS`, `ROLESPIRE_GRIEVANCE_NAME`,
+  `ROLESPIRE_GRIEVANCE_EMAIL` (defaults to the support address). Unset values show as
   "[to be added]" on the pages.
 
 ### 5.2 Consent at sign-up
@@ -82,13 +82,13 @@ personal about them remains in the database or the file store.
 - The box is required for both roles; without it the form says "Please agree to the Terms of use and
   the Privacy policy to create an account." The links open the pages in a new tab.
 - Stored on the user: `terms_accepted_at`, `terms_version`.
-- Accounts made by `hireline:admin` record no consent (the owner runs it); seeded demo accounts get
+- Accounts made by `rolespire:admin` record no consent (the owner runs it); seeded demo accounts get
   it set.
 
 ### 5.3 Download your data
 
 - Account page, "Your data" card: "Download your data" (any role, including admins).
-- A ZIP named `hireline-data-YYYY-MM-DD.zip` with `data.json` and, for job seekers, `resumes/`.
+- A ZIP named `rolespire-data-YYYY-MM-DD.zip` with `data.json` and, for job seekers, `resumes/`.
 - `data.json`: the account (name, email, role, joined, email confirmed, consent time and version,
   email settings); job seekers: profile and skills, resumes (labels, names, sizes, dates),
   applications (job title, company, stage, dates, cover letter, the stage history with the notes
@@ -113,7 +113,7 @@ personal about them remains in the database or the file store.
 - Suspended accounts can't sign in, so they can't delete; the policy says to write to the
   grievance contact.
 - On success: every session ends, the person lands on the home page with "Your account has been
-  deleted.", and an email "Your Hireline account has been deleted" goes to the address they had.
+  deleted.", and an email "Your Rolespire account has been deleted" goes to the address they had.
 - The email address is free for a new sign-up afterwards.
 
 ### 5.5 What deletion does
@@ -199,7 +199,7 @@ Implementer's calls (marked so the owner can check them):
    counters expire within the hour; server logs keep IP addresses for 14 days (daily logs).
 4. **Facts the policy needs that the code doesn't know** (who hosts the site and where, which email
    provider sends mail) are settings shown as clearly marked blanks until set:
-   `HIRELINE_HOSTING` (e.g. "DigitalOcean, Bengaluru, India") and `HIRELINE_EMAIL_PROVIDER`.
+   `ROLESPIRE_HOSTING` (e.g. "DigitalOcean, Bengaluru, India") and `ROLESPIRE_EMAIL_PROVIDER`.
    The deployment guide gets the retention the policy states: nightly backups kept 30 days (so
    deleted data leaves backups within 30 days) and daily logs kept 14 days.
 5. **A job seeker's record after the employer deletes:** job title, company name, stage history

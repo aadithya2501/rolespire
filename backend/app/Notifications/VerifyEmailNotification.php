@@ -46,9 +46,9 @@ final class VerifyEmailNotification extends VerifyEmail implements ShouldQueue
         return (new MailMessage)
             ->subject('Confirm your email')
             ->greeting('Confirm your email')
-            ->line('Confirm this address to apply for jobs and publish job listings on Hireline.')
+            ->line('Confirm this address to apply for jobs and publish job listings on Rolespire.')
             ->action('Confirm email', $url)
-            ->line('The link works for 24 hours. If you didn’t create a Hireline account, you can ignore this email.')
+            ->line('The link works for 24 hours. If you didn’t create a Rolespire account, you can ignore this email.')
             ->salutation(' ');
     }
 }

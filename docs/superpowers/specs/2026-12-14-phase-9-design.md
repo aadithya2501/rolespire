@@ -49,7 +49,7 @@ results from typos.
 Why: people who check jobs every day get an icon on their phone or desktop and a full-screen
 window, without an app store.
 
-- Web app manifest (`/spa/manifest.webmanifest`): name Hireline, standalone, start `/`, theme
+- Web app manifest (`/spa/manifest.webmanifest`): name Rolespire, standalone, start `/`, theme
   colours from the palette, PNG icons 192 / 512 / maskable 512 and an apple-touch-icon, drawn
   from the site's peacock "H" logo mark (implementer's call: the header logo and loading screen are peacock; marigold appears only in emails and share pictures) (the favicon gets the same mark; it was still the pre-redesign
   indigo).

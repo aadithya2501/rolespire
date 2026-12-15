@@ -72,7 +72,7 @@ describe('moving between pages', () => {
     await act(() => router.navigate('/jobs'));
 
     // A polite live region, read out after the new page's title is set.
-    await waitFor(() => expect(document.querySelector('[data-route-announcer]')).toHaveTextContent('Find jobs · Hireline'));
+    await waitFor(() => expect(document.querySelector('[data-route-announcer]')).toHaveTextContent('Find jobs · Rolespire'));
   });
 });
 

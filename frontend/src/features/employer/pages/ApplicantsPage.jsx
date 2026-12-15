@@ -11,7 +11,7 @@ import { formatRelativeTime } from '@/lib/format';
 import styles from '@/features/seeker/Seeker.module.scss';
 import { ApplicantBoard, ViewToggle } from '../components/ApplicantBoard';
 
-const VIEW_KEY = 'hireline.applicants.view';
+const VIEW_KEY = 'rolespire.applicants.view';
 
 /** The remembered view (Board unless List was chosen); storage may be off. */
 function readView() {

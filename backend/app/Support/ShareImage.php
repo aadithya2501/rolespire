@@ -10,7 +10,7 @@ use RuntimeException;
 
 /**
  * The 1200 × 630 picture chat apps and social sites show for a shared job link
- * (spec 6.7): company, title, pay, place and type, and the Hireline mark. Drawn
+ * (spec 6.7): company, title, pay, place and type, and the Rolespire mark. Drawn
  * with GD once per version of what it shows, then served from disk.
  */
 final class ShareImage
@@ -143,14 +143,14 @@ final class ShareImage
             }
         }
 
-        // Footer: place and type on the left, the Hireline mark on the right.
+        // Footer: place and type on the left, the Rolespire mark on the right.
         $footer = (self::HEIGHT - 72) * $s;
         $markSize = 60 * $s;
-        $brand = 'Hireline';
+        $brand = 'Rolespire';
         $brandWidth = self::width($brand, 40 * $s, '800');
         $markLeft = $right - $brandWidth - 16 * $s - $markSize;
         self::roundedRect($image, $markLeft, $footer - 46 * $s, $markLeft + $markSize, $footer - 46 * $s + $markSize, 14 * $s, self::MARIGOLD);
-        self::centered($image, 'H', 34 * $s, '800', self::INK, $markLeft + intdiv($markSize, 2), $footer - 46 * $s + intdiv($markSize, 2));
+        self::centered($image, 'R', 34 * $s, '800', self::INK, $markLeft + intdiv($markSize, 2), $footer - 46 * $s + intdiv($markSize, 2));
         self::text($image, $brand, 40 * $s, '800', self::INK, $right - $brandWidth, $footer);
         $details = JobShare::details($job);
         if ($details !== '') {

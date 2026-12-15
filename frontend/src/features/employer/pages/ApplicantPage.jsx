@@ -196,7 +196,7 @@ export function ApplicantPage() {
           <ApplicationStatusBadge status={application.status} label={application.status_label} />
         </header>
         <Alert tone="warning">
-          This person deleted their Hireline account, so their details, resume and cover letter are gone.
+          This person deleted their Rolespire account, so their details, resume and cover letter are gone.
         </Alert>
         <section className={styles.card} aria-labelledby="history-title">
           <h2 id="history-title">History</h2>

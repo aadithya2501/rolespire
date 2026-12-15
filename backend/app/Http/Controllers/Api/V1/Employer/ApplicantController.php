@@ -37,7 +37,7 @@ final class ApplicantController extends Controller
     public function index(Request $request, JobListing $job): AnonymousResourceCollection
     {
         Gate::authorize('manage', $job);
-        abort_if($job->moderation === ListingModeration::Removed, 403, 'Hireline removed this listing, so its applicants are no longer available.');
+        abort_if($job->moderation === ListingModeration::Removed, 403, 'Rolespire removed this listing, so its applicants are no longer available.');
         $validated = $request->validate([
             'status' => ['nullable', Rule::enum(ApplicationStatus::class)],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:'.self::MAX_PER_PAGE],

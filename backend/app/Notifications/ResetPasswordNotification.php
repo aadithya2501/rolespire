@@ -19,7 +19,7 @@ final class ResetPasswordNotification extends ResetPassword implements ShouldQue
         return (new MailMessage)
             ->subject('Reset your password')
             ->greeting('Reset your password')
-            ->line('Someone asked to reset the password for your Hireline account.')
+            ->line('Someone asked to reset the password for your Rolespire account.')
             ->action('Choose a new password', $url)
             ->line('The link works for '.config('auth.passwords.'.config('auth.defaults.passwords').'.expire').' minutes. If you didn’t ask for this, ignore this email; your password stays the same.')
             ->salutation(' ');

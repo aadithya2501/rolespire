@@ -1,7 +1,7 @@
 /**
  * App-wide constants. The brand name is a working placeholder — change it here.
  */
-export const APP_NAME = 'Hireline';
+export const APP_NAME = 'Rolespire';
 
 /**
  * Laravel API origin, without trailing slash. Empty in production builds,

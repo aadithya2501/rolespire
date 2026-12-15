@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Enums;
 
 /**
- * Hireline's own hold on a listing, kept apart from the employer's status
+ * Rolespire's own hold on a listing, kept apart from the employer's status
  * (no value = nothing hides it).
  */
 enum ListingModeration: string
@@ -18,7 +18,7 @@ enum ListingModeration: string
     {
         return match ($this) {
             self::Held => 'Under review',
-            self::Removed => 'Removed by Hireline',
+            self::Removed => 'Removed by Rolespire',
         };
     }
 }

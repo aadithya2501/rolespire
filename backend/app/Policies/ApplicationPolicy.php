@@ -16,7 +16,7 @@ final class ApplicationPolicy
     }
 
     /**
-     * The employer whose company posted the job, unless Hireline removed the
+     * The employer whose company posted the job, unless Rolespire removed the
      * listing (a scam listing's applicants and resumes are closed to it).
      */
     public function manageAsEmployer(User $user, Application $application): bool

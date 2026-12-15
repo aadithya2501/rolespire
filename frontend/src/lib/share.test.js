@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { jobShare } from './share';
 
-const ORIGIN = 'https://hireline.in';
+const ORIGIN = 'https://rolespire.in';
 const job = {
   slug: 'frontend-engineer-k3x9',
   title: 'Frontend Engineer',
@@ -14,7 +14,7 @@ const job = {
 describe('jobShare', () => {
   it('writes "title at company", then pay, place and work mode (spec 6.7)', () => {
     expect(jobShare(job, ORIGIN)).toMatchObject({
-      url: 'https://hireline.in/jobs/frontend-engineer-k3x9',
+      url: 'https://rolespire.in/jobs/frontend-engineer-k3x9',
       title: 'Frontend Engineer at Kaveri Labs',
       text: 'Frontend Engineer at Kaveri Labs\n₹18–24 LPA · Bengaluru · Hybrid',
     });

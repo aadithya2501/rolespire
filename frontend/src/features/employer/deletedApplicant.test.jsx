@@ -78,7 +78,7 @@ describe('an applicant who deleted their account', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Deleted applicant' })).toBeInTheDocument();
     expect(
-      screen.getByText('This person deleted their Hireline account, so their details, resume and cover letter are gone.'),
+      screen.getByText('This person deleted their Rolespire account, so their details, resume and cover letter are gone.'),
     ).toBeInTheDocument();
     expect(screen.getByRole('main')).toHaveTextContent('Senior React Developer');
     expect(screen.queryByRole('button', { name: /Download/ })).not.toBeInTheDocument();

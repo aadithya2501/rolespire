@@ -113,9 +113,9 @@ return [
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
 
-    // Notification emails use the Hireline theme (resources/views/vendor/mail).
+    // Notification emails use the Rolespire theme (resources/views/vendor/mail).
     'markdown' => [
-        'theme' => 'hireline',
+        'theme' => 'rolespire',
         'paths' => [resource_path('views/vendor/mail')],
     ],
 

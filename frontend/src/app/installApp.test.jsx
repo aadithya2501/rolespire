@@ -20,7 +20,7 @@ describe('the app definition', () => {
   const manifest = JSON.parse(publicFile('manifest.webmanifest').toString());
 
   it('describes an installable app that opens at the home page', () => {
-    expect(manifest).toMatchObject({ name: 'Hireline', short_name: 'Hireline', id: '/', start_url: '/', scope: '/', display: 'standalone' });
+    expect(manifest).toMatchObject({ name: 'Rolespire', short_name: 'Rolespire', id: '/', start_url: '/', scope: '/', display: 'standalone' });
     expect(manifest.theme_color).toMatch(/^#[0-9A-F]{6}$/i);
     expect(manifest.background_color).toMatch(/^#[0-9A-F]{6}$/i);
   });
@@ -146,7 +146,7 @@ describe('the Install app button', () => {
     renderApp('/employers');
 
     await user.click(within(await screen.findByRole('contentinfo')).getByRole('button', { name: 'Install app' }));
-    const help = screen.getByRole('dialog', { name: 'Install Hireline' });
+    const help = screen.getByRole('dialog', { name: 'Install Rolespire' });
     expect(within(help).getByText(/Add to Home Screen/)).toBeInTheDocument();
   });
 

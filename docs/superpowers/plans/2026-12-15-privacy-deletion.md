@@ -16,7 +16,7 @@
 - WCAG 2.2 AA; Pay-first design; copy as in the approved samples.
 - First-load JavaScript ≤ 126.0 kB (`npm run build && npm run budget`); the policy pages and the "Your data" card load on demand.
 - Policy version `2026-12-15`; "Last updated 15 December 2026".
-- Settings (blank → shown as "[to be added]"): `HIRELINE_LEGAL_NAME`, `HIRELINE_LEGAL_ADDRESS`, `HIRELINE_GRIEVANCE_NAME`, `HIRELINE_GRIEVANCE_EMAIL` (default: the support address), `HIRELINE_HOSTING`, `HIRELINE_EMAIL_PROVIDER`.
+- Settings (blank → shown as "[to be added]"): `ROLESPIRE_LEGAL_NAME`, `ROLESPIRE_LEGAL_ADDRESS`, `ROLESPIRE_GRIEVANCE_NAME`, `ROLESPIRE_GRIEVANCE_EMAIL` (default: the support address), `ROLESPIRE_HOSTING`, `ROLESPIRE_EMAIL_PROVIDER`.
 - Sign-up message: "Please agree to the Terms of use and the Privacy policy to create an account."
 - Delete: password required ("That password isn’t right."); admins refused ("Admin accounts can’t be deleted here."); after success "Your account has been deleted. We’ve emailed you a confirmation."
 - Erased on deletion (spec §9.1): name, email, password, avatar (file), consent, email settings; profile + skills; resumes (rows + files); saved jobs; sessions; reset tokens; on applications: resume copy (file), its name and type, cover letter, employer notes, stage-event notes. Employer: company description, website, logo (file); company and listings soft-deleted; resume copies sent to them (files) and employer notes. Kept: company name, listing text, reports, moderation record.
@@ -41,7 +41,7 @@
 
 **Interfaces — Produces:** `users.terms_accepted_at` (timestamp null), `users.terms_version` (string(20) null); `config('jobportal.policy_version')`; `config('jobportal.legal')` = `{name, address, grievance_name, grievance_email, hosting, email_provider}`; reference data `legal` (same keys, null when unset; grievance_email falls back to support_email) and `policy_version`.
 
-- [ ] **Step 1: Write failing tests:** `test_sign_up_needs_the_agreement` (no `accept_terms` → 422, `errors.accept_terms.0` = the sign-up message; `accept_terms: true` → 201, `terms_accepted_at` set, `terms_version` = `2026-12-15`); `test_reference_data_carries_the_policy_facts` (unset → nulls, grievance email = support email; set → values); `test_the_policy_pages_and_admin_open_directly` (GET `/privacy` 200 title "Privacy policy · Hireline", `/terms` 200 "Terms of use · Hireline", `/admin` 200 and noindex); `test_the_sitemap_lists_the_policy_pages`.
+- [ ] **Step 1: Write failing tests:** `test_sign_up_needs_the_agreement` (no `accept_terms` → 422, `errors.accept_terms.0` = the sign-up message; `accept_terms: true` → 201, `terms_accepted_at` set, `terms_version` = `2026-12-15`); `test_reference_data_carries_the_policy_facts` (unset → nulls, grievance email = support email; set → values); `test_the_policy_pages_and_admin_open_directly` (GET `/privacy` 200 title "Privacy policy · Rolespire", `/terms` 200 "Terms of use · Rolespire", `/admin` 200 and noindex); `test_the_sitemap_lists_the_policy_pages`.
 - [ ] **Step 2: Run** `php artisan test --filter=ConsentAndPagesTest` — Expected: FAIL.
 - [ ] **Step 3: Implement** (update existing registration tests' payloads to send `accept_terms: true`).
 - [ ] **Step 4: Run** `php artisan test` and `vendor/bin/pint --test` — Expected: pass.
@@ -54,7 +54,7 @@
 - Modify: `backend/routes/api.php` (`GET /account/data`, `throttle:data-export`), `backend/app/Providers/AppServiceProvider.php` (limiter `data-export`: 3 per hour per user)
 - Test: `backend/tests/Feature/Privacy/DataExportTest.php`
 
-**Interfaces — Produces:** `ExportPersonalData::data(User $user): array` (keys: `account`, and per role `profile`, `resumes`, `applications`, `saved_jobs`, `reports` / `company`, `listings`); `ExportPersonalData::files(User $user): array<string, string>` (zip path => storage path, job seekers' saved resumes); `GET /account/data` → `application/zip`, `Content-Disposition: attachment; filename="hireline-data-YYYY-MM-DD.zip"`.
+**Interfaces — Produces:** `ExportPersonalData::data(User $user): array` (keys: `account`, and per role `profile`, `resumes`, `applications`, `saved_jobs`, `reports` / `company`, `listings`); `ExportPersonalData::files(User $user): array<string, string>` (zip path => storage path, job seekers' saved resumes); `GET /account/data` → `application/zip`, `Content-Disposition: attachment; filename="rolespire-data-YYYY-MM-DD.zip"`.
 
 - [ ] **Step 1: Write failing tests:** `test_a_job_seeker_downloads_their_data_and_resumes` (zip has `data.json` with account email, profile phone, skills, application with cover letter and stage notes, saved job title, report reason; and `resumes/<name>` bytes equal the stored file); `test_an_employer_gets_their_company_and_listings_but_no_applicants` (company description, listing titles with `applications_count`; no applicant name/email/cover letter anywhere in the JSON); `test_export_never_contains_other_people` (seeker applied to a removed and to a deleted-company job; employer has held listing; JSON contains no `employer_notes`, no other user's email or name, no reporter ids); `test_an_admin_gets_their_account`; `test_four_downloads_an_hour_is_too_many` (4th → 429); `test_guests_get_401`.
 - [ ] **Step 2: Run** `php artisan test --filter=DataExportTest` — Expected: FAIL.
@@ -113,7 +113,7 @@
 - Modify: `frontend/src/features/employer/components/ApplicantBoard.jsx`, `frontend/src/features/employer/pages/{ApplicantsPage,ApplicantPage,AllApplicantsPage,EmployerOverviewPage}.jsx`, their SCSS
 - Test: `frontend/src/features/employer/deletedApplicant.test.jsx`
 
-- [ ] **Step 1: Write failing tests:** `the board shows a deleted applicant that can't be moved` (dashed card "Deleted applicant", no move menu, not draggable); `the detail page explains and offers nothing to do` (notice "This person deleted their Hireline account, so their details, resume and cover letter are gone."; no email, no resume link, no stage control, no notes); `lists show no email or resume link for them`.
+- [ ] **Step 1: Write failing tests:** `the board shows a deleted applicant that can't be moved` (dashed card "Deleted applicant", no move menu, not draggable); `the detail page explains and offers nothing to do` (notice "This person deleted their Rolespire account, so their details, resume and cover letter are gone."; no email, no resume link, no stage control, no notes); `lists show no email or resume link for them`.
 - [ ] **Step 2–4:** run, implement, run all, lint, build, budget.
 - [ ] **Step 5: Commit** "Deleted applicants on employer screens".
 

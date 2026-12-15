@@ -37,7 +37,7 @@ final class DataExportTest extends TestCase
     {
         $response->assertOk()
             ->assertHeader('Content-Type', 'application/zip')
-            ->assertDownload('hireline-data-2026-12-15.zip');
+            ->assertDownload('rolespire-data-2026-12-15.zip');
 
         $path = $response->baseResponse->getFile()->getPathname();
         $zip = new ZipArchive;

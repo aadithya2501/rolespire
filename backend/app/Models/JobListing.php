@@ -152,7 +152,7 @@ class JobListing extends Model
             && $this->isUnhidden();
     }
 
-    /** Not held or removed by Hireline, company active, its owner not suspended. */
+    /** Not held or removed by Rolespire, company active, its owner not suspended. */
     private function isUnhidden(): bool
     {
         $company = $this->company;
@@ -171,13 +171,13 @@ class JobListing extends Model
 
     /**
      * Why the employer can't edit or move this listing right now, or null if they can.
-     * Held: wait for Hireline. Removed: only archiving is left (checked by the caller).
+     * Held: wait for Rolespire. Removed: only archiving is left (checked by the caller).
      */
     public function moderationLock(): ?string
     {
         return match ($this->moderation) {
-            ListingModeration::Held => 'This listing is under review. You can’t change it until Hireline has checked it.',
-            ListingModeration::Removed => 'Hireline removed this listing. It can’t be edited or republished.',
+            ListingModeration::Held => 'This listing is under review. You can’t change it until Rolespire has checked it.',
+            ListingModeration::Removed => 'Rolespire removed this listing. It can’t be edited or republished.',
             null => null,
         };
     }
@@ -200,7 +200,7 @@ class JobListing extends Model
     }
 
     /**
-     * Not removed by Hireline: its applicants stay with the employer. (Held
+     * Not removed by Rolespire: its applicants stay with the employer. (Held
      * listings keep them; nothing has been decided yet.)
      *
      * @param  Builder<JobListing>  $query

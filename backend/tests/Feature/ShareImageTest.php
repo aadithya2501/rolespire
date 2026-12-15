@@ -21,8 +21,8 @@ final class ShareImageTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->dir = sys_get_temp_dir().'/hireline-share-test-'.bin2hex(random_bytes(4));
-        config(['spa.share_image_path' => $this->dir, 'app.url' => 'https://hireline.test']);
+        $this->dir = sys_get_temp_dir().'/rolespire-share-test-'.bin2hex(random_bytes(4));
+        config(['spa.share_image_path' => $this->dir, 'app.url' => 'https://rolespire.test']);
     }
 
     protected function tearDown(): void

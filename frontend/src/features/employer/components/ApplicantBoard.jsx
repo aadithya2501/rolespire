@@ -13,7 +13,7 @@ const CLOSED = ['rejected', 'withdrawn'];
 /** Dropping on "Closed" means not selected; nobody can be moved to withdrawn. */
 const CLOSED_TARGET = 'rejected';
 /** What a dragged card carries (so dragged text or files are ignored). */
-const DRAG_TYPE = 'application/x-hireline-application';
+const DRAG_TYPE = 'application/x-rolespire-application';
 
 function Card({ application, moves, isSaving, onMove, onDragStart }) {
   const { applicant } = application;

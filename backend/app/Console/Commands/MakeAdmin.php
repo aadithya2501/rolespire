@@ -18,12 +18,12 @@ use Illuminate\Support\Str;
  */
 final class MakeAdmin extends Command
 {
-    protected $signature = 'hireline:admin
+    protected $signature = 'rolespire:admin
         {email : The admin\'s email address}
         {name? : Their name (needed for a new account)}
         {--force : Promote an existing account without asking}';
 
-    protected $description = 'Create a Hireline admin, or make an existing account an admin';
+    protected $description = 'Create a Rolespire admin, or make an existing account an admin';
 
     public function handle(): int
     {
@@ -85,7 +85,7 @@ final class MakeAdmin extends Command
     private function create(string $email, string $name): int
     {
         if ($name === '' || mb_strlen($name) > 120) {
-            $this->error('Give a name for the new admin, for example: php artisan hireline:admin '.$email.' "Your Name"');
+            $this->error('Give a name for the new admin, for example: php artisan rolespire:admin '.$email.' "Your Name"');
 
             return self::FAILURE;
         }

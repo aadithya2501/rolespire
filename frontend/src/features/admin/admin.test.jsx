@@ -221,7 +221,7 @@ describe('admin area', () => {
   it('asks for a reason before removing, then shows the job as removed', async () => {
     const user = userEvent.setup();
     const fetchMock = setup({
-      'POST admin/jobs/7/remove': [200, review({ moderation: 'removed', moderation_label: 'Removed by Hireline', moderation_reason: 'Asks applicants to pay a registration fee.' })],
+      'POST admin/jobs/7/remove': [200, review({ moderation: 'removed', moderation_label: 'Removed by Rolespire', moderation_reason: 'Asks applicants to pay a registration fee.' })],
     });
     renderApp('/admin/jobs/7');
 
@@ -241,7 +241,7 @@ describe('admin area', () => {
     await user.type(within(dialog).getByLabelText(/Reason/), 'Asks applicants to pay a registration fee.');
     await user.click(within(dialog).getByRole('button', { name: 'Remove listing' }));
 
-    expect(await screen.findByText('Removed by Hireline')).toBeInTheDocument();
+    expect(await screen.findByText('Removed by Rolespire')).toBeInTheDocument();
     // Its button went away with the dialog, so focus goes to the page heading, not the top of the page.
     expect(screen.getByRole('heading', { level: 1, name: 'Data Entry Operator' })).toHaveFocus();
     expect(sentBody(fetchMock, 'POST', 'admin/jobs/7/remove')).toEqual({ reason: 'Asks applicants to pay a registration fee.' });

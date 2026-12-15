@@ -13,12 +13,12 @@ final class SuspensionTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const MESSAGE = 'This account is suspended. If you think this is a mistake, write to help@hireline.test.';
+    private const MESSAGE = 'This account is suspended. If you think this is a mistake, write to help@rolespire.test.';
 
     protected function setUp(): void
     {
         parent::setUp();
-        config(['jobportal.support_email' => 'help@hireline.test']);
+        config(['jobportal.support_email' => 'help@rolespire.test']);
         $this->withHeader('Origin', 'http://localhost:5173');
     }
 

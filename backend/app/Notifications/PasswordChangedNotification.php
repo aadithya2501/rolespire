@@ -26,7 +26,7 @@ final class PasswordChangedNotification extends Notification implements ShouldQu
         return (new MailMessage)
             ->subject('Your password was changed')
             ->greeting('Your password was changed')
-            ->line('The password for your Hireline account ('.$notifiable->email.') was just changed, and other devices were signed out.')
+            ->line('The password for your Rolespire account ('.$notifiable->email.') was just changed, and other devices were signed out.')
             ->line('If this wasn’t you, reset your password now: someone else may know it.')
             ->action('Reset password', config('app.frontend_url').'/forgot-password')
             ->salutation(' ');

@@ -73,7 +73,7 @@ describe('First visit to a page that loads on demand', () => {
     mockApi({ 'GET auth/me': UNAUTHENTICATED });
     renderApp('/employers');
 
-    expect(screen.getByText('Loading Hireline…')).toBeInTheDocument();
+    expect(screen.getByText('Loading Rolespire…')).toBeInTheDocument();
   });
 });
 
@@ -311,7 +311,7 @@ describe('Which shell each page uses', () => {
     // once the session check answers (and its code has loaded).
     await waitFor(() => expect(screen.queryByRole('navigation', { name: 'Primary' })).not.toBeInTheDocument());
     expect(await screen.findByRole('heading', { level: 1, name: job.title })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Hireline home' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Rolespire home' })).toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument();
   });
 });

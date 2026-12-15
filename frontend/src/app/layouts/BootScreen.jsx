@@ -10,7 +10,7 @@ export function BootScreen() {
         H
       </span>
       <span className="boot-bar" aria-hidden="true" />
-      <span className="boot-text">Loading Hireline…</span>
+      <span className="boot-text">Loading Rolespire…</span>
     </div>
   );
 }

@@ -46,11 +46,11 @@ return [
     'pages' => [
         'privacy' => [
             'title' => 'Privacy policy',
-            'description' => 'What Hireline keeps about you, why, who sees it, and how to download or delete it.',
+            'description' => 'What Rolespire keeps about you, why, who sees it, and how to download or delete it.',
         ],
         'terms' => [
             'title' => 'Terms of use',
-            'description' => 'The rules for using Hireline to find work or to hire.',
+            'description' => 'The rules for using Rolespire to find work or to hire.',
         ],
         'employers' => [
             'title' => 'Hire in India and beyond',

@@ -11,7 +11,7 @@ import { useFetch } from '@/hooks/useFetch';
 import styles from './AccountPage.module.scss';
 
 function fileName() {
-  return `hireline-data-${new Date().toISOString().slice(0, 10)}.zip`;
+  return `rolespire-data-${new Date().toISOString().slice(0, 10)}.zip`;
 }
 
 /** What deleting does, for this person's role (privacy spec §5.4). */
@@ -90,7 +90,7 @@ export function YourData() {
         Your data
       </h2>
       <p className={styles.muted}>
-        See what Hireline keeps and why in the <Link to="/privacy">Privacy policy</Link>.
+        See what Rolespire keeps and why in the <Link to="/privacy">Privacy policy</Link>.
       </p>
       <div className={styles.dataRow}>
         <Button variant="secondary" iconStart="download" isLoading={isDownloading} onClick={() => download(MY_DATA_URL, fileName())}>

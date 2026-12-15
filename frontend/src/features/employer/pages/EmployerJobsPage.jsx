@@ -46,7 +46,7 @@ const EMPTY_MESSAGES = {
 /** Row actions available for a job, derived from the transitions the API allows. */
 function actionsFor(job, open) {
   const can = (status) => job.allowed_transitions.includes(status);
-  // Held or removed by Hireline: no editing; the API allows only what is left (archive, once removed).
+  // Held or removed by Rolespire: no editing; the API allows only what is left (archive, once removed).
   const items = job.moderation ? [] : [{ label: 'Edit', icon: 'edit', to: `/employer/jobs/${job.id}/edit` }];
 
   if (can('published')) {
@@ -127,7 +127,7 @@ function JobRow({ job, onAction, employmentLabels, workModeLabels, companyName, 
 
       {job.moderation === 'removed' && (
         <p className={styles.notice}>
-          Hireline removed this listing: “{job.moderation_reason}” It can’t be republished.
+          Rolespire removed this listing: “{job.moderation_reason}” It can’t be republished.
           {supportEmail && <> Questions? Write to {supportEmail}.</>}
         </p>
       )}

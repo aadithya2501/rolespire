@@ -28,7 +28,7 @@ final class ApplicantWithdrewNotification extends Notification implements Should
     }
 
     /**
-     * Checked when the email is sent: a listing Hireline removed has its
+     * Checked when the email is sent: a listing Rolespire removed has its
      * applicants closed to the employer, and a suspended employer hears nothing.
      */
     public function shouldSend(User $notifiable, string $channel): bool

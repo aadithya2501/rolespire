@@ -42,33 +42,33 @@ final class ConsentAndPagesTest extends TestCase
 
     public function test_reference_data_carries_the_policy_facts(): void
     {
-        config(['jobportal.support_email' => 'support@hireline.test']);
+        config(['jobportal.support_email' => 'support@rolespire.test']);
 
         $this->getJson('/api/v1/reference-data')->assertOk()
             ->assertJsonPath('data.policy_version', '2026-12-15')
             ->assertJsonPath('data.legal.name', null)
             ->assertJsonPath('data.legal.address', null)
             ->assertJsonPath('data.legal.grievance_name', null)
-            ->assertJsonPath('data.legal.grievance_email', 'support@hireline.test')
+            ->assertJsonPath('data.legal.grievance_email', 'support@rolespire.test')
             ->assertJsonPath('data.legal.hosting', null)
             ->assertJsonPath('data.legal.email_provider', null);
 
         config(['jobportal.legal' => [
-            'name' => 'Hireline Technologies Pvt Ltd', 'address' => '12 MG Road, Bengaluru 560001',
-            'grievance_name' => 'Meera Rao', 'grievance_email' => 'grievance@hireline.test',
+            'name' => 'Rolespire Technologies Pvt Ltd', 'address' => '12 MG Road, Bengaluru 560001',
+            'grievance_name' => 'Meera Rao', 'grievance_email' => 'grievance@rolespire.test',
             'hosting' => 'DigitalOcean, Bengaluru, India', 'email_provider' => 'Amazon SES',
         ]]);
 
         $this->getJson('/api/v1/reference-data')->assertOk()
-            ->assertJsonPath('data.legal.name', 'Hireline Technologies Pvt Ltd')
-            ->assertJsonPath('data.legal.grievance_email', 'grievance@hireline.test')
+            ->assertJsonPath('data.legal.name', 'Rolespire Technologies Pvt Ltd')
+            ->assertJsonPath('data.legal.grievance_email', 'grievance@rolespire.test')
             ->assertJsonPath('data.legal.hosting', 'DigitalOcean, Bengaluru, India');
     }
 
     public function test_the_policy_pages_and_admin_open_directly(): void
     {
-        $this->get('/privacy')->assertOk()->assertSee('<title>Privacy policy · Hireline</title>', false);
-        $this->get('/terms')->assertOk()->assertSee('<title>Terms of use · Hireline</title>', false);
+        $this->get('/privacy')->assertOk()->assertSee('<title>Privacy policy · Rolespire</title>', false);
+        $this->get('/terms')->assertOk()->assertSee('<title>Terms of use · Rolespire</title>', false);
 
         $admin = $this->get('/admin');
         $admin->assertOk();

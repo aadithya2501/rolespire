@@ -6,7 +6,7 @@ import { EMPLOYER, mockApi, SEEKER, UNAUTHENTICATED } from '@/test/http';
 import { renderApp } from '@/test/renderApp';
 import { DESKTOP, setViewport } from '@/test/viewport';
 
-const reference = [200, { data: { ...REFERENCE_DATA, support_email: 'support@hireline.in' } }];
+const reference = [200, { data: { ...REFERENCE_DATA, support_email: 'support@rolespire.in' } }];
 const asEmployer = { 'GET auth/me': [200, { data: EMPLOYER }], 'GET reference-data': reference, 'GET employer/company': [200, { data: COMPANY }] };
 
 const REMOVED = makeJob({
@@ -17,7 +17,7 @@ const REMOVED = makeJob({
   allowed_transitions: ['archived'],
   can_delete: false,
   moderation: 'removed',
-  moderation_label: 'Removed by Hireline',
+  moderation_label: 'Removed by Rolespire',
   moderation_reason: 'Asks applicants to pay a registration fee.',
   applications_count: 4,
 });
@@ -40,9 +40,9 @@ describe('moderation as employers see it', () => {
     renderApp('/employer/jobs');
 
     const removed = (await screen.findByText('Data Entry Operator')).closest('li');
-    expect(within(removed).getByText('Removed by Hireline')).toBeInTheDocument();
-    expect(removed).toHaveTextContent('Hireline removed this listing: “Asks applicants to pay a registration fee.”');
-    expect(removed).toHaveTextContent('support@hireline.in');
+    expect(within(removed).getByText('Removed by Rolespire')).toBeInTheDocument();
+    expect(removed).toHaveTextContent('Rolespire removed this listing: “Asks applicants to pay a registration fee.”');
+    expect(removed).toHaveTextContent('support@rolespire.in');
     expect(removed).not.toHaveTextContent('”.'); // the reason's own full stop ends the quote
     expect(removed).not.toHaveTextContent('Closes'); // not live, so no closing date
     // Its applicants are closed, and it can't be shared: there is no public page.
@@ -72,7 +72,7 @@ describe('moderation as employers see it', () => {
     mockApi({ ...asEmployer, 'GET employer/jobs/52': [200, { data: HELD }] });
     renderApp('/employer/jobs/52/edit');
 
-    expect(await screen.findByText('Hireline is checking this listing after reports. You can’t change it until then.')).toBeInTheDocument();
+    expect(await screen.findByText('Rolespire is checking this listing after reports. You can’t change it until then.')).toBeInTheDocument();
     expect(screen.getByLabelText(/Job title/)).toBeDisabled();
     expect(screen.queryByRole('button', { name: /Save/ })).not.toBeInTheDocument();
   });
@@ -104,7 +104,7 @@ describe('moderation as applicants see it', () => {
     });
     renderApp('/seeker/applications/501');
 
-    expect(await screen.findByText('Hireline removed this listing.')).toBeInTheDocument();
+    expect(await screen.findByText('Rolespire removed this listing.')).toBeInTheDocument();
     expect(screen.getByText(/Never pay to apply for a job\. If you paid anyone, contact your bank and report it at cybercrime\.gov\.in\./)).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'View job' })).not.toBeInTheDocument();
   });
@@ -113,7 +113,7 @@ describe('moderation as applicants see it', () => {
 describe('a suspended account', () => {
   it('sees why it can’t sign in', async () => {
     const user = userEvent.setup();
-    const message = 'This account is suspended. If you think this is a mistake, write to support@hireline.in.';
+    const message = 'This account is suspended. If you think this is a mistake, write to support@rolespire.in.';
     mockApi({
       'GET auth/me': UNAUTHENTICATED,
       'GET reference-data': reference,

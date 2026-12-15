@@ -10,7 +10,7 @@ const BLANK_LEGAL = {
   name: null,
   address: null,
   grievance_name: null,
-  grievance_email: 'support@hireline.in',
+  grievance_email: 'support@rolespire.in',
   hosting: null,
   email_provider: null,
 };
@@ -32,29 +32,29 @@ describe('privacy policy and terms', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Privacy policy' })).toBeInTheDocument();
     expect(screen.getByText('Last updated 15 December 2026')).toBeInTheDocument();
     expect((await screen.findAllByText('[to be added]')).length).toBeGreaterThanOrEqual(3);
-    for (const link of screen.getAllByRole('link', { name: 'support@hireline.in' })) {
-      expect(link).toHaveAttribute('href', 'mailto:support@hireline.in');
+    for (const link of screen.getAllByRole('link', { name: 'support@rolespire.in' })) {
+      expect(link).toHaveAttribute('href', 'mailto:support@rolespire.in');
     }
     const page = screen.getByRole('main');
     expect(page).toHaveTextContent('Data Protection Board of India');
     expect(page).toHaveTextContent('30 days'); // backups
     expect(page).toHaveTextContent('14 days'); // logs
     expect(page).toHaveTextContent('Deleted applicant');
-    expect(document.title).toBe('Privacy policy · Hireline');
+    expect(document.title).toBe('Privacy policy · Rolespire');
   });
 
   it('fills in the operator’s details once they are set', async () => {
     setup({
-      name: 'Hireline Technologies Pvt Ltd',
+      name: 'Rolespire Technologies Pvt Ltd',
       address: '12 MG Road, Bengaluru 560001',
       grievance_name: 'Meera Rao',
-      grievance_email: 'grievance@hireline.in',
+      grievance_email: 'grievance@rolespire.in',
       hosting: 'DigitalOcean, Bengaluru, India',
       email_provider: 'Amazon SES',
     });
     renderApp('/privacy');
 
-    expect(await screen.findByText(/Hireline Technologies Pvt Ltd/)).toBeInTheDocument();
+    expect(await screen.findByText(/Rolespire Technologies Pvt Ltd/)).toBeInTheDocument();
     expect(screen.getByRole('main')).toHaveTextContent('DigitalOcean, Bengaluru, India');
     expect(screen.getByRole('main')).toHaveTextContent('Amazon SES');
     expect(screen.getByRole('main')).toHaveTextContent('Meera Rao');

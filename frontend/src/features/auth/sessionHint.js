@@ -1,7 +1,7 @@
 // A note in this browser that someone was signed in last time. It holds no account data
 // and grants nothing: it only lets "/" show the guest home page at once to browsers that
 // were never signed in, while signed-in people still wait for the session check.
-const KEY = 'hireline.session';
+const KEY = 'rolespire.session';
 
 export function mightBeSignedIn() {
   try {

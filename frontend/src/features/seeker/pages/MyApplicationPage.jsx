@@ -81,9 +81,9 @@ export function MyApplicationPage() {
         <ApplicationStatusBadge status={application.status} label={application.status_label} />
       </header>
 
-      {/* Hireline took the listing down (moderation spec §5.3): warn, since these are often fee scams. */}
+      {/* Rolespire took the listing down (moderation spec §5.3): warn, since these are often fee scams. */}
       {application.job_removed && (
-        <Alert tone="danger" title="Hireline removed this listing.">
+        <Alert tone="danger" title="Rolespire removed this listing.">
           Never pay to apply for a job. If you paid anyone, contact your bank and report it at cybercrime.gov.in.
         </Alert>
       )}

@@ -132,7 +132,7 @@ function JobEditor({ job, reference, defaultIndustryId }) {
   const descriptionLength = useMemo(() => bodyTextLength(values.description), [values.description]);
   const missing = missingForPublishing(values, descriptionLength);
   const status = job?.status ?? 'draft';
-  // Held or removed by Hireline: shown read-only; the API refuses changes too.
+  // Held or removed by Rolespire: shown read-only; the API refuses changes too.
   const locked = job?.moderation ?? null;
   const canPublish = !locked && ['draft', 'closed'].includes(status);
 
@@ -248,11 +248,11 @@ function JobEditor({ job, reference, defaultIndustryId }) {
       <fieldset className={`${styles.page} ${styles.lockable}`} disabled={Boolean(locked)}>
         {locked === 'held' && (
           <Alert tone="warning" title="Under review">
-            Hireline is checking this listing after reports. You can’t change it until then.
+            Rolespire is checking this listing after reports. You can’t change it until then.
           </Alert>
         )}
         {locked === 'removed' && (
-          <Alert tone="danger" title="Removed by Hireline">
+          <Alert tone="danger" title="Removed by Rolespire">
             “{job.moderation_reason}” It can’t be edited or republished.
             {reference?.support_email && <> Questions? Write to {reference.support_email}.</>}
           </Alert>
@@ -448,7 +448,7 @@ function JobEditor({ job, reference, defaultIndustryId }) {
           </>
         )}
 
-        {/* Nothing to save or publish while Hireline holds or has removed it. */}
+        {/* Nothing to save or publish while Rolespire holds or has removed it. */}
         {!locked && (
           <>
             <hr className={styles.divider} />

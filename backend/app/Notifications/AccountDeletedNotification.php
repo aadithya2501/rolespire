@@ -25,9 +25,9 @@ final class AccountDeletedNotification extends Notification
         $contact = (string) (config('jobportal.legal.grievance_email') ?: config('jobportal.support_email'));
 
         return (new MailMessage)
-            ->subject('Your Hireline account has been deleted')
+            ->subject('Your Rolespire account has been deleted')
             ->greeting('Your account has been deleted')
-            ->line('Your Hireline account and the personal details in it have been erased, as you asked.')
+            ->line('Your Rolespire account and the personal details in it have been erased, as you asked.')
             ->line('If you didn’t do this, write to '.MailText::plain($contact).' straight away.')
             ->salutation(' ');
     }

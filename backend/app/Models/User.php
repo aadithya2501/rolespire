@@ -152,7 +152,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->trashed() ? null : $this->email;
     }
 
-    /** Suspended by Hireline: can't sign in, and an employer's listings are hidden. */
+    /** Suspended by Rolespire: can't sign in, and an employer's listings are hidden. */
     public function isSuspended(): bool
     {
         return $this->suspended_at !== null;

@@ -26,18 +26,18 @@ return [
     'max_saved_jobs' => 200,
 
     // Moderation: where employers and suspended accounts are told to write.
-    'support_email' => env('HIRELINE_SUPPORT_EMAIL', 'support@hireline.in'),
+    'support_email' => env('ROLESPIRE_SUPPORT_EMAIL', 'support@rolespire.in'),
 
     // Privacy policy and terms: the version people agree to at sign-up, and the operator's
     // details shown on those pages (blank → shown as "[to be added]"). See docs/deployment.md.
     'policy_version' => '2026-12-15',
     'legal' => [
-        'name' => env('HIRELINE_LEGAL_NAME'),
-        'address' => env('HIRELINE_LEGAL_ADDRESS'),
-        'grievance_name' => env('HIRELINE_GRIEVANCE_NAME'),
-        'grievance_email' => env('HIRELINE_GRIEVANCE_EMAIL'),
-        'hosting' => env('HIRELINE_HOSTING'),
-        'email_provider' => env('HIRELINE_EMAIL_PROVIDER'),
+        'name' => env('ROLESPIRE_LEGAL_NAME'),
+        'address' => env('ROLESPIRE_LEGAL_ADDRESS'),
+        'grievance_name' => env('ROLESPIRE_GRIEVANCE_NAME'),
+        'grievance_email' => env('ROLESPIRE_GRIEVANCE_EMAIL'),
+        'hosting' => env('ROLESPIRE_HOSTING'),
+        'email_provider' => env('ROLESPIRE_EMAIL_PROVIDER'),
     ],
 
     // Open reports from different people that hide a listing until an admin decides.

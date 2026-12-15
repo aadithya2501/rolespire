@@ -12,7 +12,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-/** To the employer: Hireline removed one of their listings, and why (spec §5.3). Always sent. */
+/** To the employer: Rolespire removed one of their listings, and why (spec §5.3). Always sent. */
 final class ListingRemovedNotification extends Notification implements ShouldQueue
 {
     use Queueable;
@@ -36,7 +36,7 @@ final class ListingRemovedNotification extends Notification implements ShouldQue
         $support = (string) config('jobportal.support_email');
 
         return (new MailMessage)
-            ->subject("Hireline removed your listing “{$job->title}”")
+            ->subject("Rolespire removed your listing “{$job->title}”")
             ->greeting('We removed '.MailText::plain($job->title))
             ->line('Reason: '.MailText::plain($job->moderation_reason))
             ->line('Job seekers can no longer see it, and it can’t be republished.')

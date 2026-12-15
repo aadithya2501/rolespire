@@ -8,7 +8,7 @@ jobs hidden automatically after three reports.
 
 Job sites attract fake listings and scam "employers" (asking for fees, harvesting personal data),
 and job scams are common in India. Today nobody can take a listing down or stop an account, and
-the `admin` role has no screens. Before Hireline is public, job seekers need a way to flag a bad
+the `admin` role has no screens. Before Rolespire is public, job seekers need a way to flag a bad
 job, and the owner needs a place to review flags, act on them, and see who did what.
 
 Success: a scam listing reported by job seekers is out of sight quickly (automatically after
@@ -92,10 +92,10 @@ Uses the signed-in shell (rail / bottom tabs) with admin navigation; an admin's 
 
 - Hidden everywhere public (anti-goal list in §4). The public job page answers like a missing job
   ("no longer listed", 404 status for the page shell).
-- The employer still sees it in their job list with a "Removed by Hireline" badge and the reason;
+- The employer still sees it in their job list with a "Removed by Rolespire" badge and the reason;
   they can't publish, edit-to-republish or reopen it (the API refuses). They can archive it.
 - The employer is emailed: which listing, the reason, and the support address.
-- Applicants see on their application: "Hireline removed this listing. Never pay to apply for a
+- Applicants see on their application: "Rolespire removed this listing. Never pay to apply for a
   job." The application keeps its history.
 
 ### 5.4 Held listings
@@ -119,7 +119,7 @@ Uses the signed-in shell (rail / bottom tabs) with admin navigation; an admin's 
 
 ### 5.6 Admin accounts
 
-- `php artisan hireline:admin {email} {name}` creates an admin (or promotes an existing account
+- `php artisan rolespire:admin {email} {name}` creates an admin (or promotes an existing account
   after confirmation) and emails a link to set the password (the reset-password flow).
 - The admin role is never offered at sign-up (already true).
 
@@ -133,7 +133,7 @@ Uses the signed-in shell (rail / bottom tabs) with admin navigation; an admin's 
   (10 characters) so the record says something.
 - The record is append-only (no update or delete routes; the model refuses updates).
 - Emails are queued like all others; the support address is a setting
-  (`HIRELINE_SUPPORT_EMAIL`).
+  (`ROLESPIRE_SUPPORT_EMAIL`).
 
 ## 7. Approaches (for taking a listing down)
 

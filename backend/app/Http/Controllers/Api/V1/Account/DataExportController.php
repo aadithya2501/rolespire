@@ -21,7 +21,7 @@ final class DataExportController extends Controller
     public function __invoke(Request $request, ExportPersonalData $export): BinaryFileResponse
     {
         $user = $request->user();
-        $path = tempnam(sys_get_temp_dir(), 'hireline-export-');
+        $path = tempnam(sys_get_temp_dir(), 'rolespire-export-');
         if ($path === false) {
             throw new RuntimeException('Could not create a temporary file for the export.');
         }
@@ -42,7 +42,7 @@ final class DataExportController extends Controller
         $zip->close();
 
         return response()
-            ->download($path, 'hireline-data-'.now()->format('Y-m-d').'.zip', ['Content-Type' => 'application/zip'])
+            ->download($path, 'rolespire-data-'.now()->format('Y-m-d').'.zip', ['Content-Type' => 'application/zip'])
             ->deleteFileAfterSend();
     }
 }
