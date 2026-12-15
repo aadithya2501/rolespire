@@ -20,9 +20,11 @@ use App\Notifications\NewApplicantNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\SendQueuedNotifications;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Mockery;
 use Tests\TestCase;
 
 /** Deleting your account (privacy spec §5.4–5.6): nothing personal left; employers keep an empty trace. */
@@ -302,5 +304,18 @@ final class DeleteAccountTest extends TestCase
         $this->deleteAccount($seeker)->assertNoContent();
 
         $this->assertDatabaseCount('resumes', 0);
+    }
+
+    public function test_a_file_that_cannot_be_removed_is_logged(): void
+    {
+        [$seeker] = $this->seeker();
+        $disk = Mockery::mock(Storage::disk('local'))->makePartial();
+        $disk->shouldReceive('delete')->andReturn(false); // what the disk reports when it can't (it doesn't throw)
+        Storage::set('local', $disk);
+        Log::spy();
+
+        $this->deleteAccount($seeker)->assertNoContent();
+
+        Log::shouldHaveReceived('warning')->withArgs(fn ($message) => str_contains($message, 'left a file'))->atLeast()->once();
     }
 }

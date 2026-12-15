@@ -16,6 +16,7 @@ use App\Models\SeekerProfile;
 use App\Models\User;
 use App\Notifications\AccountDeletedNotification;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -72,10 +73,16 @@ final class DeleteAccount
 
         foreach ($files as $disk => $paths) {
             foreach (array_unique(array_filter($paths)) as $path) {
+                // The rows are erased; a file that can't go is logged, not fatal. These disks
+                // report failure by returning false rather than throwing, so check both.
                 try {
-                    Storage::disk($disk)->delete($path);
+                    $removed = Storage::disk($disk)->delete($path);
                 } catch (Throwable $e) {
-                    report($e); // the rows are erased; a file that can't go is logged, not fatal
+                    report($e);
+                    $removed = false;
+                }
+                if (! $removed && Storage::disk($disk)->exists($path)) {
+                    Log::warning('Account deletion left a file behind', ['disk' => $disk, 'path' => $path]);
                 }
             }
         }
