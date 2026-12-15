@@ -61,6 +61,37 @@ describe('privacy policy and terms', () => {
     expect(screen.queryByText('[to be added]')).not.toBeInTheDocument();
   });
 
+  it('says what stays after an employer deletes, and how to change an email address', async () => {
+    setup();
+    renderApp('/privacy');
+
+    const page = await screen.findByRole('main');
+    await screen.findByRole('heading', { level: 1, name: 'Privacy policy' });
+    expect(page).toHaveTextContent('your company’s description, website and logo, and your notes about applicants, are erased');
+    expect(page).toHaveTextContent('your job titles and the messages you sent applicants stay in the records of people who applied');
+    expect(page).toHaveTextContent('the text of your listings is kept for our moderators');
+    expect(page).toHaveTextContent('To change your email address, write to us.');
+    expect(page).not.toHaveTextContent('reCAPTCHA'); // the robot check is off
+  });
+
+  it('names the robot check’s provider when it is on', async () => {
+    const meta = document.createElement('meta');
+    meta.name = 'captcha-provider';
+    meta.content = 'recaptcha';
+    document.head.append(meta);
+    try {
+      setup();
+      renderApp('/privacy');
+
+      const page = await screen.findByRole('main');
+      await screen.findByRole('heading', { level: 1, name: 'Privacy policy' });
+      expect(page).toHaveTextContent('Google reCAPTCHA');
+      expect(page).toHaveTextContent('may set its own cookies');
+    } finally {
+      meta.remove();
+    }
+  });
+
   it('shows the terms of use', async () => {
     setup();
     renderApp('/terms');

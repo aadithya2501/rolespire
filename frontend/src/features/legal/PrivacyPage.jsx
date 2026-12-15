@@ -7,6 +7,14 @@ import styles from './LegalPage.module.scss';
 
 export const POLICY_UPDATED = 'Last updated 15 December 2026';
 
+const CAPTCHA_NAMES = { turnstile: 'Cloudflare Turnstile', recaptcha: 'Google reCAPTCHA' };
+
+/** The robot check switched on for this site (Laravel's meta tag), by name, or null when it is off. */
+function captchaProvider() {
+  const provider = document.querySelector('meta[name="captcha-provider"]')?.content;
+  return CAPTCHA_NAMES[provider] ?? null;
+}
+
 /**
  * The privacy policy (privacy spec §5.1): what the site actually keeps, why, who
  * sees it, for how long, and what people can do. A plain-language draft; the
@@ -18,6 +26,7 @@ export function PrivacyPage() {
   const legal = data?.legal ?? {};
   const known = Boolean(data);
   const detail = (key) => <LegalDetail value={known ? legal[key] : undefined} />;
+  const captcha = captchaProvider();
 
   return (
     <article className={`container ${styles.page}`}>
@@ -71,11 +80,22 @@ export function PrivacyPage() {
             Our hosting provider ({detail('hosting')}) stores the data, and our email provider ({detail('email_provider')})
             sends our emails. They act only on our instructions.
           </li>
+          {captcha && (
+            <li>
+              To stop robots signing up, the sign-up and password reset pages use {captcha}, which sees your IP
+              address and browser.
+            </li>
+          )}
         </ul>
 
         <h2>How long we keep it</h2>
         <ul>
           <li>Until you delete your account. Then your personal details are erased straight away.</li>
+          <li>
+            If you hire: your company’s description, website and logo, and your notes about applicants, are erased.
+            The company’s name, your job titles and the messages you sent applicants stay in the records of people who
+            applied, and the text of your listings is kept for our moderators, to fight scams.
+          </li>
           <li>
             Employers you applied to keep only an entry that says “Deleted applicant”, with the stage it reached and
             the dates. Your name, contact details, resume and cover letter are erased.
@@ -95,7 +115,8 @@ export function PrivacyPage() {
             page gives you a file with everything above that is about you.
           </li>
           <li>
-            <strong>Correct it:</strong> change your profile, company, jobs and account details at any time.
+            <strong>Correct it:</strong> change your profile, company, jobs and name at any time. To change your email
+            address, write to us.
           </li>
           <li>
             <strong>Delete it:</strong> “Delete account” on your Account page. This also withdraws your agreement to
@@ -112,8 +133,13 @@ export function PrivacyPage() {
         <h2>Cookies</h2>
         <p>
           We use only the cookies the site needs to work: one that keeps you signed in and one that protects forms
-          from forgery. No tracking or advertising cookies.
+          from forgery (and, if you ask us to, one that keeps you signed in for longer). No tracking or advertising
+          cookies from us.
         </p>
+
+        {captcha && (
+          <p>On the sign-up and password reset pages, {captcha} may set its own cookies to tell people from robots.</p>
+        )}
 
         <h2>Who can use {APP_NAME}</h2>
         <p>You must be 18 or older to create an account.</p>
