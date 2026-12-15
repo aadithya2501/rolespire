@@ -1,13 +1,71 @@
 # Hireline
 
-A job portal for India and beyond: job seekers search jobs (by city, pay, job type and work
-mode, with salaries in rupees or any currency), save them, apply with a resume and follow each
-application; employers post jobs and move applicants through stages. Pay is shown first on
-every job, and job links can be shared to WhatsApp, LinkedIn, X or email, previewing with the
-pay and a picture of the job.
+**A full-stack job portal for India and beyond.** Job seekers search, save and apply with a
+resume; employers post jobs and move applicants through a hiring board; admins moderate scam
+listings. Pay is shown first on every job, in rupees or any currency.
 
-Laravel 12 API + React 19 app, built with as few libraries as possible (no UI kit, no icon
-or date library). Laravel serves the built app, so the whole site is one origin.
+Laravel 12 API + React 19 single-page app, built with as few libraries as possible: no UI kit,
+no icon, date or state library. 330 backend and 472 frontend tests.
+
+![Job search with filters](docs/screenshots/02-search.png)
+
+| Job page | On a phone | Applicant board |
+|---|---|---|
+| ![Job page](docs/screenshots/03-job.png) | ![Job page on a phone](docs/screenshots/04-job-phone.png) | ![Employer's applicant board](docs/screenshots/07-applicant-board.png) |
+| **Job seeker's home** | **Employer overview** | **Admin: reported jobs** |
+| ![Job seeker home](docs/screenshots/05-seeker-home.png) | ![Employer overview](docs/screenshots/06-employer-overview.png) | ![Admin reports queue](docs/screenshots/08-admin-reports.png) |
+
+## What it does
+
+- **Job seekers:**
+  - search by keyword, city, pay, job type, work mode, experience and industry, with suggestions as they type;
+  - save jobs, keep up to five resumes (PDF/DOCX), apply in a minute, and follow each application's stages;
+  - see a profile-strength score with tips.
+- **Employers:**
+  - a company page, a rich-text job editor, publish / close / reopen / archive, and auto-expiry;
+  - an applicant board (drag or keyboard) with notes, and a dashboard.
+- **Admins:**
+  - a queue of reported jobs (held automatically after three reports);
+  - remove or restore listings, suspend or restore accounts, and an append-only activity record.
+- **Privacy:**
+  - consent at sign-up, "Download your data" (a ZIP) and "Delete account";
+  - deletion erases every personal field and file, while employers keep an empty "Deleted applicant" trace.
+- **Everywhere:**
+  - email notifications with per-type settings and one-click unsubscribe;
+  - sharing with pay-first link previews and a generated picture per job;
+  - installable as an app, light and dark themes, WCAG 2.2 AA.
+
+## Engineering highlights
+
+- **One visibility rule** decides every public place (search, job pages, sitemap, share pictures,
+  saved jobs…), so a held or removed listing can't leak anywhere; a test walks every place.
+- **Security:**
+  - Sanctum cookie sessions with CSRF, per-record policies, and rate limits on every change;
+  - a content security policy with a per-request nonce;
+  - resumes checked by content and stored privately;
+  - job descriptions sanitised on the server and again in the browser;
+  - a honeypot plus an optional captcha.
+- **Concurrency:** row locks make three simultaneous reports hold a listing exactly once; the
+  database enforces one application per job.
+- **Performance budget:** first-load JavaScript stays under 126 kB (gzip), checked by
+  `npm run budget`; pages and rarely used parts load on demand.
+- **Accessibility:**
+  - the board, combobox and dialogs all work by keyboard;
+  - focus goes back to what opened a dialog;
+  - errors are announced to screen readers.
+- **Documented decisions:** 81 numbered decisions with their reasons
+  ([docs/decisions.md](docs/decisions.md)), and a design note, plan, review and report for each
+  phase ([docs/superpowers](docs/superpowers)).
+
+## Tech stack
+
+| | |
+|---|---|
+| Backend | PHP 8.3, Laravel 12, Sanctum, MySQL (FULLTEXT search), queues, scheduler |
+| Frontend | React 19, React Router 8, Vite, SCSS modules, design tokens |
+| Testing | PHPUnit (SQLite + MySQL), Vitest + Testing Library, Pint, ESLint |
+
+## Documentation
 
 - Architecture & schema: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - API reference: [docs/api.md](docs/api.md)
@@ -84,7 +142,7 @@ backend/
 frontend/src/
   api/                fetch-based API client (cookies + CSRF) and one module per area
   components/         hand-built UI kit (buttons, fields, dialogs, tabs, timeline…)
-  features/           pages by area: jobs, seeker, employer, account, auth, home
+  features/           pages by area: jobs, seeker, employer, admin, account, legal, auth, home
   styles/             design tokens (light and dark), base styles
 docs/                 architecture, API, decisions, roadmap, deployment
 ```
